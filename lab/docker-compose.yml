@@ -1,6 +1,9 @@
 # SipSaaS lab — tek takım, üç halka.
 #   docker compose -f lab/docker-compose.yml up --build
+# Docker Compose >= 2.24 gerekir (env_file "required: false").
 # Portlar: SaaSBot 8080, ops terminali 7681, Bubbles 8000 (ekran: /screen)
+# Varsayılan olarak yalnızca 127.0.0.1'e bağlanır; LAN'a açmak için
+# lab/.env içinde SIPSAAS_BIND=0.0.0.0 (yalnızca güvendiğiniz yerel ağda).
 name: sipsaas
 
 x-story: &story
@@ -48,7 +51,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "8080:8080"
+      - "${SIPSAAS_BIND:-127.0.0.1}:8080:8080"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -63,7 +66,7 @@ services:
       - *story
       - secrets:/secrets:ro
     ports:
-      - "8000:8000"
+      - "${SIPSAAS_BIND:-127.0.0.1}:8000:8000"
     networks:
       - default
       - opsnet
@@ -76,6 +79,8 @@ services:
   # portları host'a yayınlamaz; terminal host'a ops-gateway üzerinden açılır.
   ops:
     build: ./services/ops
+    # terraform/ttyd/provider'lar yalnızca linux_amd64; Apple Silicon'da emülasyonla çalışır.
+    platform: linux/amd64
     hostname: ops
     volumes:
       - secrets:/run/sipsaas/secrets:ro
@@ -96,7 +101,7 @@ services:
       - ./gateway/tcp_forward.py:/gateway/tcp_forward.py:ro
     command: ["python", "-u", "/gateway/tcp_forward.py", "7681", "ops", "7681"]
     ports:
-      - "7681:7681"
+      - "${SIPSAAS_BIND:-127.0.0.1}:7681:7681"
     networks:
       - default
       - opsnet

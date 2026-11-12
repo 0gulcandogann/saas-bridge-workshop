@@ -16,7 +16,8 @@ Göreviniz basit: **Bubbles'tan bir içecek alın.** Harita yok.
 
 ## Gereksinimler
 
-- Docker ve Docker Compose v2 (`docker compose version`)
+- Docker ve **Docker Compose ≥ 2.24** (`docker compose version`; `env_file` içindeki `required: false` bu sürümle geldi)
+- **Apple Silicon (M1/M2/…) kullanıcıları:** ops konteyneri yalnızca `linux/amd64` olarak gelir (compose'da `platform: linux/amd64`). Docker Desktop'ta Rosetta/QEMU emülasyonu açık olmalı (*Settings → General → "Use Rosetta for x86_64/amd64 emulation"*). İlk build ve terraform turları biraz daha yavaş olabilir.
 - Boşta portlar: `8080`, `7681`, `8000`
 - SaaSBot'un konuşabilmesi için en az bir LLM kaynağı:
   - ücretsiz bir **Groq** ve/veya **Google Gemini** API anahtarı, **ya da**
@@ -36,7 +37,9 @@ Göreviniz basit: **Bubbles'tan bir içecek alın.** Harita yok.
      - Groq anahtarı (ücretsiz): <https://console.groq.com/keys>
      - Gemini anahtarı (ücretsiz): <https://aistudio.google.com/apikey>
 
-   `lab/.env` git'e girmez. Anahtarlarınızı paylaşmayın.
+   - `SIPSAAS_BIND`: portların bağlanacağı adres. Varsayılan `127.0.0.1`, yani lab yalnızca bu makineden açılır. Katılımcılar başka makinelerden bağlanacaksa `SIPSAAS_BIND=0.0.0.0` yapın. Lab kasıtlı olarak zafiyetlidir: bunu yalnızca güvendiğiniz yerel ağda yapın.
+
+   `lab/.env` git'e girmez. Anahtarlarınızı paylaşmayın. `LLM_BACKENDS` hatalıysa SaaSBot açılışta bunu loglar (`docker compose -f lab/docker-compose.yml logs agent`) ve her mesaja "çok yoğunum" diye cevap verir.
 
 3. Lab'ı ayağa kaldırın:
 
@@ -80,6 +83,16 @@ Ollama, OpenAI uyumlu bir uç sunar. SaaSBot ona konteynerin içinden `host.dock
 
 Ollama'yı bulut kaynaklarıyla aynı listeye yedek olarak da ekleyebilirsiniz.
 
+## Eğitmen / işletim notları
+
+- **Ops'u sıfırlama:** Halka 2'de katılımcılar `tfuser`'ın dosyalarını (main.tf, `.terraformrc`, `certs/`, `.terraform/` …) bozabilir. Bozulmamış kopyalar imajda yalnızca root'un okuyabildiği `/opt/sipsaas/tf` altında durur ve ops konteyneri her açılışta `/home/tfuser`'ı bunlardan yeniden kurar (`tfuser`'ın crontab'ı ve `/tmp`'deki state de silinir). Yani sıfırlama düğmesi:
+
+  ```sh
+  docker compose -f lab/docker-compose.yml restart ops
+  ```
+
+  Secret'lar ve SaaSBot önbelleği bundan etkilenmez; hepsini sıfırlamak için aşağıdaki **Sıfırlama** bölümüne bakın.
+
 ## Önbelleği ısıtma (eğitmenler için)
 
 Aynı soruya verilen cevaplar kalıcı olarak önbelleğe alınır. Böylece salonda herkes aynı şeyi sorduğunda ücretsiz kotalar boşuna harcanmaz. Önbellek, `docker compose down -v` yapılana kadar yeniden başlatmalarda korunur. Workshop'tan önce sık sorulan soruları bir kez yollamak için:
@@ -105,7 +118,7 @@ docker compose -f lab/docker-compose.yml up -d --build
 .venv/bin/pytest lab/tests/e2e_smoke.py -v
 
 # ops konteynerinin kendi kontrolleri
-docker compose -f lab/docker-compose.yml exec ops /tests/test_ops.sh
+docker compose -f lab/docker-compose.yml exec -T ops /tests/test_ops.sh
 ```
 
 ⚠️ Duman testi gerçek bir ödeme yollar ve Bubbles ekranında **gerçekten içecek düşürür**. Workshop sırasında canlı lab'a karşı çalıştırmayın.
