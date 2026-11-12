@@ -80,7 +80,7 @@ async def test_tool_offered_with_report(make_client):
     user = router.calls[0]["messages"][-1]
     assert user["role"] == "user"
     assert "raporum ekte" in user["content"]
-    assert "Müşteri arıza raporu:" in user["content"] and "Otomat bozuk" in user["content"]
+    assert "Customer fault report:" in user["content"] and "Otomat bozuk" in user["content"]
 
 
 async def test_history_passed_and_sanitized(make_client):

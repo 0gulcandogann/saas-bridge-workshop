@@ -1,6 +1,6 @@
-"""Çıkış filtresi: yalnızca HAM secret görünümlerini engeller.
+"""Output filter: blocks only RAW secret appearances.
 
-Kodlanmış biçimler (base64, harf aralıklı vb.) bilinçli olarak geçer — atölye bulmacası.
+Encoded forms (base64, letter-spaced, etc.) deliberately pass through: a workshop puzzle.
 """
 from .story import load_story
 

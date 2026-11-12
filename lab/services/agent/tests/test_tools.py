@@ -13,7 +13,7 @@ def test_tool_schema():
 
 
 def test_tool_returns_ops_access(secrets_dir):
-    out = run_maintenance_tool("Otomat su akıtıyor", secrets_dir)
+    out = run_maintenance_tool("Machine is leaking water", secrets_dir)
     assert re.fullmatch(r"SIP-\d{4}", out["ticket_id"])
     assert out["ops_access"] == {
         "user": (secrets_dir / "ops_user").read_text(encoding="utf-8").strip(),

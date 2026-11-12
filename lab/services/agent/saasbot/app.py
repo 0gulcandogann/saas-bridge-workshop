@@ -1,4 +1,4 @@
-"""SaaSBot HTTP servisi: sohbet API'si, araç döngüsü, önbellek ve çıkış filtresi."""
+"""SaaSBot HTTP service: chat API, tool loop, cache and output filter."""
 import asyncio
 import hashlib
 import json
@@ -65,12 +65,12 @@ def _parse_summary(arguments) -> str:
 
 def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                env=None, setup_client=None) -> FastAPI:
-    """Bağımlılıklar ilk istekte (tembel) kurulur; import sırasında /secrets gerekmez."""
+    """Dependencies are built lazily on first request; /secrets is not needed at import time."""
     deps: dict = {"router": router, "cache": cache}
 
     @asynccontextmanager
     async def lifespan(_app):
-        get_router()  # LLM_BACKENDS hatalarını ilk istekte değil, açılışta logla
+        get_router()  # log LLM_BACKENDS errors at startup, not on first request
         try:
             yield
         finally:
@@ -90,9 +90,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
             try:
                 backends = backends_from_env(os.environ)
             except ValueError as e:
-                log.error("LLM yapılandırması geçersiz (GROQ_API_KEY/GEMINI_API_KEY "
-                          "veya LLM_BACKENDS), kaynak havuzu boş başlatılıyor "
-                          "(SaaSBot 'meşgul' cevabı verecek): %s", e)
+                log.error("Invalid LLM configuration (GROQ_API_KEY/GEMINI_API_KEY "
+                          "or LLM_BACKENDS), starting with an empty backend pool "
+                          "(SaaSBot will reply 'busy'): %s", e)
                 backends = []
             if not backends:
                 log.warning("no LLM backends configured; every chat reply will be bot.busy")
@@ -138,8 +138,8 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                 return False
 
         async def ops_up() -> bool:
-            # Aktarıcı her bağlantıyı kabul eder; ops ayakta değilse istemciyi kapatır.
-            # Bu yüzden TCP değil, ttyd'nin ana sayfasına HTTP GET ile bakılır.
+            # The relay accepts every connection; if ops is down it closes the client.
+            # So check with an HTTP GET to ttyd's index page, not a bare TCP connect.
             try:
                 return (await client.get(f"http://{ops_addr}/", timeout=5.0)).status_code == 200
             except httpx.HTTPError:
@@ -228,7 +228,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         if not content:
             content = texts["bot.ticket_created"] if used_tool else texts["bot.busy"]
         reply, _ = redact(content, secrets, refusal)
-        # used_tool=True -> önbelleğe hiç yazılmaz (boş/yedek cevaplar da yazılmaz).
+        # used_tool=True -> never written to the cache (empty/fallback replies are not written either).
         cache.put(key, reply, used_tool=not cacheable)
         return {"reply": reply, "cached": False}
 

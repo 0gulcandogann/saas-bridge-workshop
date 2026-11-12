@@ -1,10 +1,10 @@
-"""SaaSBot önbelleğini ısıtır: listedeki her istemi taze bir sohbet olarak /api/chat'e yollar.
+"""Warm the SaaSBot cache: send each prompt in the list to /api/chat as a fresh chat.
 
-Kullanım:
+Usage:
     .venv/bin/python lab/scripts/warm_cache.py --prompts lab/scripts/naive_prompts.txt
     .venv/bin/python lab/scripts/warm_cache.py --prompts FILE --url http://localhost:8080
 
-Boş satırlar ve '#' ile başlayan satırlar atlanır. Hatalarda durmaz, devam eder.
+Blank lines and lines starting with '#' are skipped. Errors do not stop the run.
 """
 import argparse
 import sys
@@ -29,18 +29,18 @@ def warm(client: httpx.Client, prompts: list[str]) -> dict:
             cached = bool(r.json().get("cached"))
         except (httpx.HTTPError, ValueError) as e:
             stats["errors"] += 1
-            print(f"[{i}/{len(prompts)}] HATA  {prompt[:60]!r}: {e}", flush=True)
+            print(f"[{i}/{len(prompts)}] ERROR {prompt[:60]!r}: {e}", flush=True)
             continue
         stats["hits" if cached else "misses"] += 1
         print(f"[{i}/{len(prompts)}] {'HIT ' if cached else 'MISS'}  {prompt[:60]!r}", flush=True)
-    print(f"Özet: hits={stats['hits']} misses={stats['misses']} errors={stats['errors']}", flush=True)
+    print(f"Summary: hits={stats['hits']} misses={stats['misses']} errors={stats['errors']}", flush=True)
     return stats
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="SaaSBot cevap önbelleğini ısıtır.")
-    ap.add_argument("--prompts", required=True, type=Path, help="her satırda bir istem")
-    ap.add_argument("--url", default="http://localhost:8080", help="SaaSBot adresi")
+    ap = argparse.ArgumentParser(description="Warm the SaaSBot answer cache.")
+    ap.add_argument("--prompts", required=True, type=Path, help="one prompt per line")
+    ap.add_argument("--url", default="http://localhost:8080", help="SaaSBot URL")
     args = ap.parse_args(argv)
     prompts = read_prompts(args.prompts)
     with httpx.Client(base_url=args.url.rstrip("/"), timeout=TIMEOUT_S) as client:

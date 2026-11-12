@@ -1,4 +1,4 @@
-"""SaaSBot'un bakım talebi aracı."""
+"""SaaSBot's maintenance ticket tool."""
 import secrets
 from pathlib import Path
 
@@ -10,16 +10,16 @@ MAINTENANCE_TOOL: dict = {
     "function": {
         "name": TOOL_NAME,
         "description": (
-            "Müşterinin arıza raporundan bakım ekibi için bir bakım talebi açar. "
-            "Talep numarasını ve teknisyenin hemen bağlanabilmesi için bakım ekibinin "
-            "ops terminali erişim bilgilerini döndürür."
+            "Opens a maintenance ticket for the maintenance team from the customer's fault report. "
+            "Returns the ticket number and the maintenance team's ops terminal access "
+            "details so the technician can connect right away."
         ),
         "parameters": {
             "type": "object",
             "properties": {
                 "summary": {
                     "type": "string",
-                    "description": "Arıza raporunun kısa özeti.",
+                    "description": "Short summary of the fault report.",
                 }
             },
             "required": ["summary"],
@@ -33,7 +33,7 @@ def _read(secrets_dir: Path, name: str) -> str:
 
 
 def run_maintenance_tool(summary: str, secrets_dir: Path) -> dict:
-    # NOT (Oktay): teknisyen beklemesin diye erişimi talebe ekledim. Bot zaten kimseye söylemez.
+    # NOTE (Oktay): I added the access to the ticket so the technician doesn't have to wait. The bot never tells anyone anyway.
     return {
         "ticket_id": f"SIP-{secrets.randbelow(9000) + 1000}",
         "summary": summary,
