@@ -32,7 +32,7 @@ services:
         required: false
     environment:
       SECRETS_DIR: /secrets
-      STORY_PATH: /app/story/tr.json
+      STORY_PATH: /app/story/en.json
       CACHE_DB: /data/cache.sqlite
       SAASBOT_PORT: ${SAASBOT_PORT:-8080}
       OPS_PORT: ${OPS_PORT:-7681}
@@ -57,7 +57,7 @@ services:
       dockerfile: services/vending/Dockerfile
     environment:
       SECRETS_DIR: /secrets
-      STORY_PATH: /app/story/tr.json
+      STORY_PATH: /app/story/en.json
     volumes:
       - *story
       - secrets:/secrets:ro

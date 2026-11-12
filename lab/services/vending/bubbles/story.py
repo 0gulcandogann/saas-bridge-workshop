@@ -1,4 +1,4 @@
-"""tr.json metinlerini düz ("bot.busy" gibi) anahtarlarla yükler."""
+"""Loads en.json texts under flat keys such as "bot.busy"."""
 import json
 import os
 from functools import lru_cache
@@ -10,12 +10,12 @@ def default_story_path() -> Path:
     if env:
         return Path(env)
     here = Path(__file__).resolve()
-    # <repo>/lab/services/agent/saasbot/story.py -> <repo>/lab/story/tr.json
+    # <repo>/lab/services/agent/saasbot/story.py -> <repo>/lab/story/en.json
     if len(here.parents) > 3:
-        candidate = here.parents[3] / "story" / "tr.json"
+        candidate = here.parents[3] / "story" / "en.json"
         if candidate.exists():
             return candidate
-    return Path("/app/story/tr.json")
+    return Path("/app/story/en.json")
 
 
 def _flatten(d: dict, prefix: str = "") -> dict:

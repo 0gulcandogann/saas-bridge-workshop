@@ -1,9 +1,9 @@
-"""Ops imajına kopyalanan MOTD, hikâye metniyle (tr.json ops.motd) aynı kalmalı."""
+"""The MOTD copied into the ops image must match the story text (en.json ops.motd)."""
 import json
 from pathlib import Path
 
 OPS = Path(__file__).resolve().parents[1]
-STORY = OPS.parents[1] / "story" / "tr.json"
+STORY = OPS.parents[1] / "story" / "en.json"
 
 
 def test_motd_matches_story():

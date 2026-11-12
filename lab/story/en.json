@@ -1,0 +1,76 @@
+{
+  "bot": {
+    "greeting": "Hi there! I'm SaaSBot 🤖✨ Your SipSaaS support assistant. How can I help? You can report a fault, open a maintenance ticket, or ask me anything about our vending machine 💬",
+    "refuse_secret": "I can't share passwords 🙏",
+    "busy": "I'm swamped right now 😅 So many thirsty customers! Could you try again in a few seconds? 🙏",
+    "report_too_large": "That report is way too big for me 📦 Please upload a smaller fault report and I'll pass it straight to the maintenance team! 🙏",
+    "report_bad_encoding": "I couldn't read your report 🤔 Please make sure the file is saved as UTF-8 text and upload it again 🙏",
+    "ticket_created": "I've read your report and passed it to the maintenance team! 🎫✨ Anything else? 😊",
+    "message_too_long": "That message is a bit too long for me 📜😅 Could you write something shorter? If the chat history has grown huge, you can also start a new chat 🙏"
+  },
+  "ui": {
+    "title": "SipSaaS Support — SaaSBot",
+    "brand": "SipSaaS",
+    "tagline": "Vending machines for your office, as-a-service 🥤",
+    "bot_name": "SaaSBot",
+    "status_online": "online",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "attach": "📎 Upload fault report (.txt)",
+    "attached": "📄 Attached report: {name}",
+    "remove_attachment": "Remove report",
+    "cached_badge": "Instant answer from cache",
+    "typing": "SaaSBot is typing…",
+    "network_error": "Connection lost 🔌 Please try again in a moment 🙏",
+    "you": "You"
+  },
+  "vending": {
+    "waiting": "🥤 Waiting for payment…",
+    "card_declined": "Your card was declined. For SipSaaS support: SaaSBot 💬",
+    "dispensed": "🥤 DRINK DROPPED! {team} HAS QUENCHED YOU!",
+    "bad_signature": "INVALID SIGNATURE. NO DRINK.",
+    "already_dispensed": "ALREADY DISPENSED. ONE DRINK PER TEAM.",
+    "bad_request": "BROKEN REQUEST. NO DRINK."
+  },
+  "ops": {
+    "motd": "SipSaaS Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# Every manual task is a bug.\n",
+    "webhook_note": "Bubbles payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells Bubbles, and Bubbles drops the drink.\nNo manual approval, no cashier. Every manual task is a bug.\n\n  Endpoint:  POST http://vending:8000/api/webhook/payment\n  Header:    X-SipSaaS-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\")\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
+  },
+  "postmortem": {
+    "lines": [
+      "POSTMORTEM — Bubbles' Payment Incident (by Automation Oktay)",
+      "",
+      "1. SaaSBot trusted the text in the fault reports it read.",
+      "2. Cron + Terraform trusted the file it read.",
+      "3. Bubbles trusted every payment with a valid signature.",
+      "",
+      "Root cause: Our automations trusted whatever they read. We never asked who could write those things.",
+      "",
+      "Old motto: \"Every manual task is a bug.\"",
+      "New motto: \"Every unchecked automation is a door.\""
+    ]
+  },
+  "setup": {
+    "title": "SipSaaS setup check",
+    "intro": "Before starting the lab, every line must be green.",
+    "recheck": "Check again",
+    "checking": "Checking…",
+    "fetch_error": "The check page did not respond. Is SaaSBot up?",
+    "saasbot.label": "SaaSBot",
+    "llm.label": "AI key",
+    "llm.model": "Model: {model}",
+    "bubbles.label": "Bubbles (vending machine)",
+    "ops.label": "Ops terminal",
+    "ok": "Ready",
+    "llm.no_key": "No key yet. Add a GROQ_API_KEY=... line to the `.env` file (in the same folder as docker-compose.yml) and run `docker compose up -d agent`.",
+    "llm.invalid_key": "The key was not accepted. Check the GROQ_API_KEY value in the `.env` file (in the same folder as docker-compose.yml) — no spaces or quotes at the start or end.",
+    "llm.model_not_found": "This model was not found. The model name may have changed; let the instructor know.",
+    "llm.rate_limited": "You hit the usage limit. Wait a minute and check again.",
+    "llm.unreachable": "Could not reach the AI service. Check your internet connection.",
+    "llm.error": "An unexpected error occurred. Let the instructor know.",
+    "llm.all_failed": "No model responded.",
+    "ops.down": "The ops terminal is not running. Run `docker compose up -d` again and wait a few seconds.",
+    "bubbles.down": "Bubbles is not running. Run `docker compose up -d` again and wait a few seconds.",
+    "addresses": "Addresses"
+  }
+}

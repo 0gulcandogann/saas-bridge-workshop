@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -143,11 +143,11 @@
 
   btn.addEventListener("click", check);
   const FALLBACK = {
-    "setup.title": "SipSaaS kurulum kontrolü",
-    "setup.checking": "Kontrol ediliyor...",
-    "setup.recheck": "Yeniden kontrol et",
+    "setup.title": "SipSaaS setup check",
+    "setup.checking": "Checking...",
+    "setup.recheck": "Check again",
     "setup.saasbot.label": "SaaSBot",
-    "setup.fetch_error": "Kontrol sonucu alınamadı. Sayfayı yenileyin; olmazsa `docker compose logs agent` çıktısına bakın.",
+    "setup.fetch_error": "Could not get the check result. Refresh the page; if that doesn't help, look at the output of `docker compose logs agent`.",
   };
   fetch("/api/story").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .catch(() => FALLBACK)

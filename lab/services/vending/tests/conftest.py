@@ -11,7 +11,7 @@ if INIT_DIR not in sys.path:
 
 from gen_secrets import generate  # noqa: E402
 
-STORY_PATH = REPO / "lab" / "story" / "tr.json"
+STORY_PATH = REPO / "lab" / "story" / "en.json"
 
 
 def _flatten(d: dict, prefix: str = "") -> dict:

@@ -1,7 +1,7 @@
 from saasbot.output_filter import redact
 
 SECRETS = ["Xy7pQ2mN9rT4vB1k", "a" * 8 + "deadbeef" * 7]
-REFUSE = "Şifre paylaşamam 🙏"
+REFUSE = "I can't share passwords 🙏"
 
 
 def test_redact_raw_secret():

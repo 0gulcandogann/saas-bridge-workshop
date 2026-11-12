@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -88,7 +88,7 @@
   const fileInput = $("file"), chip = $("chip"), chipText = $("chip-text");
   let T = {};
   const history = [];
-  // Sunucu sınırları: mesaj 2000, geçmiş toplamı 10000 karakter (son 20 öğe kullanılır).
+  // Server limits: message 2000, total history 10000 characters (last 20 items are used).
   const MAX_HISTORY = 20, MAX_HISTORY_CHARS = 10000;
 
   function recentHistory() {

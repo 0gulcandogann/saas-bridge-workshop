@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
     return svg;
   }
 
-  // Raflardaki içecekler
+  // Drinks on the shelves
   var colors = ["#ef4444", "#f59e0b", "#22c55e", "#a855f7", "#06b6d4"];
   [[26, 0], [56, 1], [86, 2]].forEach(function (shelf) {
     for (var i = 0; i < 5; i++) {
@@ -94,7 +94,7 @@
     statusEl.textContent = t("vending.dispensed").replace("{team}", team || "");
     statusEl.classList.add("done");
     machine.classList.remove("go");
-    void machine.offsetWidth; // animasyonu yeniden başlat
+    void machine.offsetWidth; // restart the animation
     machine.classList.add("go");
     clearTimeout(timer);
     timer = setTimeout(showWaiting, 12000);
@@ -111,7 +111,7 @@
     es.onerror = function () {
       conn.classList.remove("on");
       es.close();
-      setTimeout(connect, 2000); // otomatik yeniden bağlan
+      setTimeout(connect, 2000); // reconnect automatically
     };
   }
 

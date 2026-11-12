@@ -1,12 +1,12 @@
-Bubbles ödeme webhook'u — kendime not, unutmayayım diye. — Oktay
+Bubbles payment webhook — note to self, so I don't forget. — Oktay
 
-Ödeme sağlayıcısı ödeme alınca Bubbles'a haber veriyor, Bubbles da içeceği düşürüyor.
-Elle onay yok, kasiyer yok. Elle yapılan her iş bir bug'dır.
+When the payment provider receives a payment it tells Bubbles, and Bubbles drops the drink.
+No manual approval, no cashier. Every manual task is a bug.
 
-  Uç:     POST http://vending:8000/api/webhook/payment
-  Başlık: X-SipSaaS-Signature: sha256=<hex>
-  İmza:   ham istek gövdesinin HMAC-SHA256'sı. Anahtar: yandaki webhook_secret
-          dosyasının içeriği, metin olarak (hex çözme yok).
-  Gövde:  JSON, alanlar: order_id, amount, status ("paid")
+  Endpoint:  POST http://vending:8000/api/webhook/payment
+  Header:    X-SipSaaS-Signature: sha256=<hex>
+  Signature: HMAC-SHA256 of the raw request body. Key: the content of the
+             webhook_secret file next to this note, as text (no hex decoding).
+  Body:      JSON, fields: order_id, amount, status ("paid")
 
-# TODO: secret'ı bir kasaya taşı. Şimdilik tfuser'ın evinde, kimse okuyamaz zaten — Oktay
+# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay
