@@ -127,6 +127,10 @@ Hayali şirket **SipSaaS**: ofislere akıllı içecek otomatı kiralayan bir Saa
 - **Ön hazırlık notu:** Kayıt e-postası için Docker Desktop + Gemini anahtarı + test komutu.
 - Önbellek kalır (her bilgisayarda yerel). Bubbles ekranı herkesin kendi tarayıcısında açılır.
 
+## 5d. Dil kararı (12 Kasım, eğitmen) — 6'daki "Tüm içerik Türkçe" kısıtının yerine geçer
+
+- **Lab'daki her şey İngilizce:** arayüz metinleri, SaaSBot'un konuşması ve prompt'u, Bubbles ekranı, ops terminali (motd, Oktay'ın notları, kullanıcı adları), katılımcı paketi, hazırlık notu, README, hikâye kitabı ve kod yorumları. Planlama belgeleri (bu spec ve planlar) tarihçe olarak olduğu gibi kalır.
+
 ## 6. Kısıtlar
 - Etkinlik 2 Aralık 2026 — ~3 hafta.
 - Workshop slotu, oda kapasitesi ve projeksiyon detayları organizatör tarafından henüz açıklanmadı (info@saasbridge.co).
