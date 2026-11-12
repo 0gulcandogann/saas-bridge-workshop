@@ -3,3 +3,5 @@ solutions/
 __pycache__/
 *.sqlite
 .superpowers/
+.venv/
+.pytest_cache/

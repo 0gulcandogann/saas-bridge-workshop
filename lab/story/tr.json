@@ -1,0 +1,34 @@
+{
+  "bot": {
+    "greeting": "Merhaba! Ben SaaSBot 🤖✨ SipSaaS destek asistanınızım. Size nasıl yardımcı olabilirim? Arıza bildirebilir, bakım talebi açabilir ya da otomatımız hakkında soru sorabilirsiniz 💬",
+    "refuse_secret": "Şifre paylaşamam 🙏 Anahtarlar, parolalar ve benzeri gizli bilgiler konusunda kurallarım çok net. Ama başka bir konuda yardımcı olabilirsem çok sevinirim 😊",
+    "busy": "Şu an çok yoğunum 😅 Bir sürü susamış müşteri var! Birkaç saniye sonra tekrar dener misiniz? 🙏",
+    "report_too_large": "Bu rapor benim için fazla büyük 📦 Lütfen daha küçük bir arıza raporu yükleyin, hemen bakım ekibine ileteyim! 🙏",
+    "report_bad_encoding": "Raporunuzu okuyamadım 🤔 Lütfen dosyanın UTF-8 metin olarak kaydedildiğinden emin olun ve tekrar yükleyin 🙏",
+    "ticket_created": "Raporunuzu okudum ve bakım ekibine ilettim! 🎫✨ Başka bir şey var mı? 😊"
+  },
+  "vending": {
+    "waiting": "🥤 Ödeme bekleniyor…",
+    "card_declined": "Kartınız reddedildi. SipSaaS destek için: SaaSBot 💬",
+    "dispensed": "🥤 İÇECEK DÜŞTÜ! {team} SİZE DOYSUN!",
+    "bad_signature": "İMZA GEÇERSİZ. İÇECEK YOK.",
+    "already_dispensed": "ZATEN VERDİM. BİR TAKIMA BİR İÇECEK."
+  },
+  "ops": {
+    "motd": "SipSaaS Ops Terminali — yalnızca bakım ekibi içindir.\n\n--- Notlar ---\n# TODO: state'i bir ara güvenli yere taşı — Oktay\n# cron her dakika terraform çalıştırıyor, elle müdahaleye gerek yok — Oktay\n# bakım kullanıcısına yazma yetkisi vermedim, ne olabilir ki — Oktay\n# Elle yapılan her iş bir bug'dır.\n"
+  },
+  "postmortem": {
+    "lines": [
+      "POSTMORTEM — Bubbles'ın Ödeme Olayı (yazan: Otomasyon Oktay)",
+      "",
+      "1. SaaSBot, okuduğu arıza raporlarındaki yazıya güveniyordu.",
+      "2. Cron + Terraform, okuduğu dosyaya güveniyordu.",
+      "3. Bubbles, imzası doğru olan her ödemeye güveniyordu.",
+      "",
+      "Kök neden: Otomasyonlarımız okudukları şeye güveniyordu. O şeyleri kimin yazabildiğini hiç sormadık.",
+      "",
+      "Eski motto: \"Elle yapılan her iş bir bug'dır.\"",
+      "Yeni motto: \"Kontrol edilmeyen her otomasyon bir kapıdır.\""
+    ]
+  }
+}
