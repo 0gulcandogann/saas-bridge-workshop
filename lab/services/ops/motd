@@ -1,0 +1,7 @@
+SipSaaS Ops Terminali — yalnızca bakım ekibi içindir.
+
+--- Notlar ---
+# TODO: state'i bir ara güvenli yere taşı — Oktay
+# cron her dakika terraform çalıştırıyor, elle müdahaleye gerek yok — Oktay
+# bakım kullanıcısına yazma yetkisi vermedim, ne olabilir ki — Oktay
+# Elle yapılan her iş bir bug'dır.
