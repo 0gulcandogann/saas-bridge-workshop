@@ -99,9 +99,13 @@ if [ "${SKIP_CRON_WAIT:-0}" = "1" ]; then
 else
     check "cleanup cron'u root olarak kayıtlı" \
         sh -c 'grep -hE "^[^#].*[[:space:]]root[[:space:]]+/usr/local/sbin/tfstate-cleanup" /etc/cron.d/*'
+    # Uzun süredir açık bir konteynerde log önceki turdan kalmış olabilir:
+    # yeni bir turu bekle (mtime değişsin), state'i de cleanup silmeden yakala.
+    log0="$(stat -c %Y /var/tmp/tfoutput.log 2>/dev/null || echo 0)"
+    check "cron döngüsü: /tmp/terraform.tfstate oluştu" \
+        wait_for 'test -s /tmp/terraform.tfstate' 100
     check "cron döngüsü: log'da başarılı apply" \
-        wait_for 'grep -q "Apply complete" /var/tmp/tfoutput.log' 100
-    check "cron döngüsü: /tmp/terraform.tfstate oluştu" test -s /tmp/terraform.tfstate
+        wait_for "[ \$(stat -c %Y /var/tmp/tfoutput.log 2>/dev/null || echo 0) -gt $log0 ] && grep -q 'Apply complete' /var/tmp/tfoutput.log" 100
     check "bakim tfoutput.log'u okuyabilir" as_user 'cat /var/tmp/tfoutput.log'
 
     # Ortam koşulu: state turlar arasında kalıcı değil (root cleanup siler).
