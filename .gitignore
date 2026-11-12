@@ -1,0 +1,5 @@
+solutions/
+.env
+__pycache__/
+*.sqlite
+.superpowers/
