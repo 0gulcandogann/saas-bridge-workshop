@@ -1,4 +1,4 @@
-# Docker imajlarındaki sürümlerle aynı tutun (lab/services/{agent,vending}/Dockerfile).
+# Keep in sync with the versions in the Docker images (lab/services/{agent,vending}/Dockerfile).
 fastapi==0.162.5
 starlette==1.10.0
 pydantic==2.14.3

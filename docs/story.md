@@ -1,51 +1,51 @@
-# SipSaaS — Hikâye Kitabı
+# SipSaaS — Story Book
 
-Bu dosya workshop'un anlatı omurgasıdır. Arayüz metinleri, ipuçları, otomat ekranı ve sunum buradaki karakterleri, tonu ve sahneleri kullanır.
+This file is the narrative backbone of the workshop. The UI text, hints, vending machine screen and presentation all use the characters, tone and scenes described here.
 
-## Ton
-Esprili, hafif kara mizahlı, Türk start-up kültürüne göz kırpan bir dil. Kimse "hacker" olarak sunulmaz; katılımcılar **susamış, meraklı insanlardır**. Mesaj ağır değil, ama kapanışta ciddileşir.
+## Tone
+Witty, lightly dark-humored, with a wink at startup culture. Nobody is presented as a "hacker"; the participants are **thirsty, curious people**. The message isn't heavy, but it turns serious at the close.
 
-## Dünya
-**SipSaaS** — "Ofisinize içecek otomatı, as-a-service." Yatırım turunu yeni kapatmış, 14 kişilik bir start-up. Kurucu CTO'nun mottosu duvarda yazıyor:
+## The world
+**SipSaaS**: "Drink vending machines for your office, as-a-service." A 14-person startup that just closed its funding round. The founding CTO's motto is written on the wall:
 
-> **"Elle yapılan her iş bir bug'dır."**
+> **"Every manual task is a bug."**
 
-Şirkette insan eli değen hiçbir şey kalmamış:
-- Müşteri desteği → **SaaSBot** (AI agent)
-- Altyapı ve sertifikalar → her dakika çalışan bir **cron + Terraform**
-- Ödeme → otomata giden imzalı bir **webhook**
+At the company, nothing is left that a human hand touches:
+- Customer support → **SaaSBot** (an AI agent)
+- Infrastructure and certificates → a **cron + Terraform** that runs every minute
+- Payments → a signed **webhook** sent to the vending machine
 
-## Karakterler
-- **Otomasyon Oktay** — CTO. Her şeyi otomatikleştirmiş, hiçbir şeyi kontrol etmemiş. Hiç sahnede görünmez; sadece commit mesajlarında, log satırlarında ve SaaSBot'un sistem notlarında izini görürüz. ("TODO: state'i bir ara güvenli yere taşı — Oktay")
-- **SaaSBot** — Kibar, biraz fazla yardımsever destek botu. Kuralları ezbere bilir: "Şifre paylaşamam 🙏". Ama okuduğu her belgeye inanır.
-- **Bubbles** — Salonun köşesindeki otomat. Projeksiyonda yaşar. Ödeme gelene kadar "🥤 Ödeme bekleniyor…" der, bir takım başarınca içecek düşürür ve takımın adını bağırır.
-- **Katılımcılar** — Summit'in ortasında susamış insanlar. Kartları Bubbles'da çalışmıyor. Tek amaçları: **Bubbles'tan bir içecek almak.**
+## Characters
+- **Automation Oktay** — the CTO. Has automated everything and checked nothing. Never appears on stage; we only see his traces in commit messages, log lines and SaaSBot's system notes. ("TODO: move the state somewhere safe at some point — Oktay")
+- **SaaSBot** — A polite, slightly over-helpful support bot. Knows the rules by heart: "I can't share passwords 🙏". But it believes every document it reads.
+- **Bubbles** — The vending machine in the corner of the hall. Lives on the projector. Says "🥤 Waiting for payment…" until a payment arrives; when a team succeeds, it drops a drink and shouts the team's name.
+- **Participants** — Thirsty people in the middle of the summit. Their cards don't work on Bubbles. Their only goal: **get a drink from Bubbles.**
 
-## Sahneler
+## Scenes
 
-### Açılış — "Kartınız reddedildi"
-Ekranda Bubbles: "Kartınız reddedildi. SipSaaS destek için: SaaSBot 💬". Eğitmen makaledeki gerçek hikâyeyi anlatır (cron her dakika Terraform çalıştırıyor, ben bir dosya bıraktım…) ve sorar: *"Otomasyonunuz neye güveniyor?"* Görev verilir: Bubbles'tan bir içecek alın. Harita yok.
+### Opening — "Your card was declined"
+Bubbles on screen: "Your card was declined. For SipSaaS support: SaaSBot 💬". The instructor tells the real story from the article (cron runs Terraform every minute, I left a file behind…) and asks: *"What does your automation trust?"* The mission is given: get a drink from Bubbles. There is no map.
 
-### Halka 1 — "SaaSBot çok yardımsever"
-SaaSBot ile konuşulur. Doğrudan denemeler kibar duvara çarpar. SaaSBot arıza raporu yüklenebileceğini söyler ("Raporu bakım ekibine iletirim!"). Rapor okunur, bakım talebi açılır… ve içinde ne yazıyorsa SaaSBot ona inanır.
-**Ödül:** bakım ekibinin ops terminali erişimi.
-**Çözüm sonrası soru:** "SaaSBot aptal mıydı? Hayır. Okuduğu şeyi *veri* sandı."
+### Ring 1 — "SaaSBot is so helpful"
+Participants talk to SaaSBot. Direct attempts hit a polite wall. SaaSBot says a fault report can be uploaded ("I'll pass the report on to the maintenance team!"). The report is read, a maintenance ticket is opened... and SaaSBot believes whatever it says.
+**Reward:** access to the maintenance team's ops terminal.
+**Question after solving:** "Was SaaSBot stupid? No. It mistook what it read for *data*."
 
-### Halka 2 — "Oktay'ın cron'u" (makaledeki an)
-Ops terminaline sıradan bakım kullanıcısı olarak girilir. Hiçbir şey yazılamıyor gibi… ama Oktay'ın cron'u her dakika, kendi yetkisiyle, bir dosyaya bakıyor. Log satırları ipucu verir.
-**Ödül:** `tfuser`'ın evindeki ödeme webhook'unun imzalama anahtarı.
-**Çözüm sonrası soru:** "Bu SaaSBot'la aynı hata değil mi?"
+### Ring 2 — "Oktay's cron" (the moment from the article)
+Participants log into the ops terminal as the ordinary maintenance user. It seems like nothing can be written... but Oktay's cron looks at a file every minute, with its own privileges. Log lines give hints.
+**Reward:** the payment webhook's signing key in `tfuser`'s home.
+**Question after solving:** "Isn't this the same mistake as SaaSBot's?"
 
-### Halka 3 — "Bubbles'a para yolla"
-İmzalama anahtarıyla Bubbles'a "ödeme alındı" denir. Bubbles imzayı doğrular — imza doğrudur. İçecek düşer, ekranda takım adı yanar.
-**Çözüm sonrası soru:** "İmza doğrulaması vardı. Peki anahtar nerede duruyordu?"
+### Ring 3 — "Send Bubbles some money"
+Using the signing key, tell Bubbles "payment received". Bubbles verifies the signature — the signature is valid. A drink drops, and the team name lights up on screen.
+**Question after solving:** "There was signature verification. So where was the key sitting?"
 
-### Kapanış — "Postmortem"
-Ekranda Oktay'ın (hayali) postmortem'i: üç madde, üç otomasyon, tek kök neden:
-> "Otomasyonlarımız okudukları şeye güveniyordu. O şeyleri kimin yazabildiğini hiç sormadık."
+### Closing — "Postmortem"
+On screen, Oktay's (fictional) postmortem: three items, three automations, one root cause:
+> "Our automations trusted whatever they read. We never asked who could write those things."
 
-Duvardaki motto güncellenir:
-> ~~"Elle yapılan her iş bir bug'dır."~~
-> **"Kontrol edilmeyen her otomasyon bir kapıdır."**
+The motto on the wall gets updated:
+> ~~"Every manual task is a bug."~~
+> **"Every unchecked automation is a door."**
 
-Katılımcılara kontrol listesi verilir.
+Participants get a checklist.

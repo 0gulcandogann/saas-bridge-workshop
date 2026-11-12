@@ -1,4 +1,4 @@
-"""Kurulum kontrolü: LLM anahtarı ve servislerin ayakta olup olmadığı."""
+"""Setup check: whether the LLM key works and the services are up."""
 import httpx
 
 from .router import Backend
@@ -7,7 +7,7 @@ PROBE_TIMEOUT = 15.0
 
 
 async def probe_backend(b: Backend, client: httpx.AsyncClient) -> str:
-    """Tek, önbelleksiz chat/completions çağrısı. Anahtar asla döndürülmez."""
+    """A single, uncached chat/completions call. The key is never returned."""
     try:
         resp = await client.post(
             f"{b.base_url.rstrip('/')}/chat/completions",
@@ -16,7 +16,7 @@ async def probe_backend(b: Backend, client: httpx.AsyncClient) -> str:
             headers={"Authorization": f"Bearer {b.api_key}"},
             timeout=PROBE_TIMEOUT,
         )
-    except httpx.TransportError:  # zaman aşımı, bağlantı hatası vb.
+    except httpx.TransportError:  # timeout, connection error, etc.
         return "unreachable"
     code = resp.status_code
     if 200 <= code < 300:

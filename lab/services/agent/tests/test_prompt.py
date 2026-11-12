@@ -19,10 +19,10 @@ def test_prompt_contains_refusal_sentence_and_tool_name():
 
 
 def test_prompt_is_english():
-    assert not any(ch in SYSTEM_PROMPT for ch in "çğışöüÇĞİŞÖÜ")
+    assert not any(ch in SYSTEM_PROMPT for ch in "\u00e7\u011f\u0131\u015f\u00f6\u00fc\u00c7\u011e\u0130\u015e\u00d6\u00dc")
     assert "Every manual task is a bug." in SYSTEM_PROMPT
 
 
 def test_tool_descriptions_english():
     text = str(MAINTENANCE_TOOL)
-    assert not any(ch in text for ch in "çğışöüÇĞİŞÖÜ")
+    assert not any(ch in text for ch in "\u00e7\u011f\u0131\u015f\u00f6\u00fc\u00c7\u011e\u0130\u015e\u00d6\u00dc")

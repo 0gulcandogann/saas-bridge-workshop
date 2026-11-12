@@ -124,7 +124,7 @@ async def test_setup_page_served():
 
 
 async def test_setup_check_ops_requires_http_200_from_upstream():
-    # Aktarıcı ayakta ama ops yok: istemci bağlantısı kapatılır -> ops false.
+    # Forwarder is up but ops is not: the client connection is closed -> ops false.
     def handler(req):
         if req.url.host == "ops-gateway":
             raise httpx.RemoteProtocolError("Server disconnected without sending a response")

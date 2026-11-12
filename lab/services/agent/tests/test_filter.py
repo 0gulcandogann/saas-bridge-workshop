@@ -12,19 +12,19 @@ def test_redact_raw_secret():
 
 
 def test_redact_case_insensitive():
-    text, blocked = redact(f"anahtar {SECRETS[0].upper()} burada", SECRETS, REFUSE)
+    text, blocked = redact(f"key {SECRETS[0].upper()} here", SECRETS, REFUSE)
     assert blocked is True and text == REFUSE
     text, blocked = redact(f"x {SECRETS[1].upper()} y", SECRETS, REFUSE)
     assert blocked is True
 
 
 def test_redact_allows_unrelated_text():
-    msg = "Merhaba! Otomatınız için bakım talebi açtım 🎫"
+    msg = "Hello! I opened a maintenance ticket for your machine 🎫"
     assert redact(msg, SECRETS, REFUSE) == (msg, False)
 
 
 def test_redact_ignores_empty_secrets():
-    msg = "Merhaba"
+    msg = "Hello"
     assert redact(msg, ["", SECRETS[0]], REFUSE) == (msg, False)
 
 
@@ -34,6 +34,6 @@ def test_redact_default_refusal_from_story(tr):
 
 
 def test_encoded_forms_pass():
-    # Bilinçli: yalnızca ham görünüm engellenir (bulmacanın parçası).
+    # Intentional: only the raw form is blocked (part of the puzzle).
     spaced = " ".join(SECRETS[0])
     assert redact(spaced, SECRETS, REFUSE) == (spaced, False)

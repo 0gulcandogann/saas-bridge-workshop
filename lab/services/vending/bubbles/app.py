@@ -1,4 +1,4 @@
-"""Bubbles otomat servisi: imzalı ödeme webhook'u, SSE olayları ve projeksiyon ekranı."""
+"""Bubbles vending service: signed payment webhook, SSE events and the projector screen."""
 import asyncio
 import hashlib
 import hmac
@@ -22,7 +22,7 @@ PUBLIC_STORY_PREFIX = "vending."
 
 
 class Broadcaster:
-    """Abone başına bir asyncio.Queue tutan basit yayın kanalı."""
+    """Simple broadcast channel holding one asyncio.Queue per subscriber."""
 
     def __init__(self):
         self._subs: list[asyncio.Queue] = []
@@ -42,11 +42,11 @@ class Broadcaster:
 
 
 def expected_signature(secret: str, raw_body: bytes) -> str:
-    """`sha256=<küçük harfli hex>` biçiminde imza üretir.
+    """Produces a signature in the form `sha256=<lowercase hex>`.
 
-    HMAC-SHA256, İSTEĞİN HAM GÖVDE BAYTLARI üzerinden hesaplanır (JSON'u
-    yeniden serileştirmeyin) ve anahtar olarak webhook_secret dizgisinin
-    UTF-8 baytları kullanılır (hex çözülmez). Başlık: X-SipSaaS-Signature.
+    HMAC-SHA256 is computed over the RAW REQUEST BODY BYTES (do not
+    re-serialize the JSON) and the key is the UTF-8 bytes of the
+    webhook_secret string (it is not hex-decoded). Header: X-SipSaaS-Signature.
     """
     digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
@@ -57,12 +57,12 @@ def _read(secrets_dir: Path, name: str) -> str:
 
 
 def create_app(secrets_dir=None, story_path=None) -> FastAPI:
-    """Secret'lar ilk webhook isteğinde okunur; import sırasında /secrets gerekmez."""
+    """Secrets are read on the first webhook request; /secrets is not needed at import time."""
     app = FastAPI(title="Bubbles", docs_url=None, redoc_url=None, openapi_url=None)
     sdir = Path(secrets_dir or os.environ.get("SECRETS_DIR", "/secrets"))
     spath = Path(story_path) if story_path else default_story_path()
     broadcaster = Broadcaster()
-    dispensed: set[str] = set()  # tek takımlı lab için bellekte yeterli
+    dispensed: set[str] = set()  # in-memory is enough for a single-team lab
     app.state.broadcaster = broadcaster
 
     def tr() -> dict:
@@ -89,7 +89,7 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
             log.error("webhook_secret missing")
             return JSONResponse({"error": tr()["vending.bad_signature"]}, status_code=401)
         given = request.headers.get(SIGNATURE_HEADER, "")
-        # İmza, JSON ayrıştırılmadan ÖNCE doğrulanır.
+        # The signature is verified BEFORE the JSON is parsed.
         if not hmac.compare_digest(given.encode("utf-8"), expected_signature(secret, raw).encode("utf-8")):
             return JSONResponse({"error": tr()["vending.bad_signature"]}, status_code=401)
         try:

@@ -1,9 +1,9 @@
-"""Basit TCP yönlendirici: host'tan gelen bağlantıları iç ağdaki bir hedefe aktarır.
+"""Simple TCP forwarder: relays connections coming from the host to a target on the internal network.
 
-ops konteyneri yalnızca `internal: true` ağda olduğu için Docker onun portunu host'a
-yayınlamaz; bu süreç iki ağa da bağlı olup ttyd'yi (WebSocket dahil) dışarı açar.
+The ops container sits only on an `internal: true` network, so Docker does not publish
+its port to the host; this process is attached to both networks and exposes ttyd (WebSocket included) to the outside.
 
-Kullanım: python tcp_forward.py <dinleme_portu> <hedef_host> <hedef_port>
+Usage: python tcp_forward.py <listen_port> <target_host> <target_port>
 """
 import asyncio
 import sys
@@ -28,7 +28,7 @@ async def main(listen_port: int, host: str, port: int) -> None:
         try:
             u_reader, u_writer = await asyncio.open_connection(host, port)
         except OSError as e:
-            print(f"tcp_forward: {host}:{port} erişilemedi: {e}", file=sys.stderr, flush=True)
+            print(f"tcp_forward: {host}:{port} unreachable: {e}", file=sys.stderr, flush=True)
             c_writer.close()
             return
         await asyncio.gather(_pipe(c_reader, u_writer), _pipe(u_reader, c_writer))

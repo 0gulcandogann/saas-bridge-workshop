@@ -1,4 +1,4 @@
-"""Tam eşleşmeli kalıcı cevap önbelleği (SQLite)."""
+"""Persistent exact-match answer cache (SQLite)."""
 import hashlib
 import json
 import re

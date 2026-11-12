@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "İmaj etiketi (varsayılan: dev)"
+        description: "Image tag (default: dev)"
         type: string
         default: dev
 

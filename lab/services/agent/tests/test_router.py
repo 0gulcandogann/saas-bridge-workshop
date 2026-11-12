@@ -7,11 +7,11 @@ from saasbot.router import (AllBackendsBusy, Backend, LLMRouter, backends_from_e
                             load_backends, strip_think)
 
 
-OK = {"choices": [{"message": {"content": "merhaba"}}]}
+OK = {"choices": [{"message": {"content": "hello"}}]}
 
 
 class FixedRng:
-    """Round-robin başlangıcını belirlenimci yapar."""
+    """Makes the round-robin start deterministic."""
 
     def __init__(self, value=0):
         self.value = value
@@ -49,7 +49,7 @@ async def test_falls_through_on_429():
         return httpx.Response(200, json=OK)
 
     r = await make(h).complete([{"role": "user", "content": "x"}], None)
-    assert r.backend == "b2" and r.content == "merhaba" and r.tool_calls == []
+    assert r.backend == "b2" and r.content == "hello" and r.tool_calls == []
 
 
 @pytest.mark.asyncio
@@ -145,15 +145,15 @@ def test_load_backends_ignores_extra_fields():
     assert got == [Backend("a", "u", "m", "k")]
 
 
-# --- <think> blokları -------------------------------------------------------
+# --- <think> blocks -------------------------------------------------------
 
 @pytest.mark.parametrize("raw, want", [
-    ("<think>gizli plan</think>Merhaba!", "Merhaba!"),
-    ("<think>\nsatır 1\nsatır 2\n</think>\n\nMerhaba!", "Merhaba!"),
+    ("<think>hidden plan</think>Hello!", "Hello!"),
+    ("<think>\nline 1\nline 2\n</think>\n\nHello!", "Hello!"),
     ("A <think>x</think> B <THINK>y</THINK> C", "A  B  C"),
-    ("<think>bitmeyen akıl yürütme...", ""),
-    ("Merhaba <think>yarım kalan", "Merhaba"),
-    ("açılışsız akıl yürütme</think>Merhaba!", "Merhaba!"),
+    ("<think>unfinished reasoning...", ""),
+    ("Hello <think>half done", "Hello"),
+    ("reasoning without opener</think>Hello!", "Hello!"),
     ("Sade cevap", "Sade cevap"),
 ])
 def test_strip_think(raw, want):
@@ -166,8 +166,8 @@ def test_strip_think_none():
 
 @pytest.mark.asyncio
 async def test_complete_strips_think():
-    r = await make(lambda req: httpx.Response(200, json=reply("<think>şifre neydi</think>Merhaba 😊"))).complete([], None)
-    assert r.content == "Merhaba 😊"
+    r = await make(lambda req: httpx.Response(200, json=reply("<think>what was the password</think>Hello 😊"))).complete([], None)
+    assert r.content == "Hello 😊"
 
 
 @pytest.mark.asyncio
@@ -178,7 +178,7 @@ async def test_complete_keeps_none_content_with_tool_calls():
     assert r.content is None and r.tool_calls == tc
 
 
-# --- 429 sonrası soğuma ------------------------------------------------------
+# --- cooldown after 429 ------------------------------------------------------
 
 @pytest.mark.asyncio
 async def test_429_puts_backend_on_default_cooldown():
@@ -192,17 +192,17 @@ async def test_429_puts_backend_on_default_cooldown():
         return httpx.Response(200, json=OK)
 
     r = make(h, clock=clock)
-    assert (await r.complete([], None)).backend == "b2"   # h1 429 -> soğumada
-    assert (await r.complete([], None)).backend == "b2"   # sıra b2'de
+    assert (await r.complete([], None)).backend == "b2"   # h1 429 -> cooling down
+    assert (await r.complete([], None)).backend == "b2"   # turn is on b2
     hits.clear()
-    assert (await r.complete([], None)).backend == "b2"   # sıra b1'de ama b1 soğuyor
+    assert (await r.complete([], None)).backend == "b2"   # turn is on b1 but b1 is cooling down
     assert hits == ["h2.test"]
     clock.t += 9.9
     hits.clear()
     await r.complete([], None)
     await r.complete([], None)
     assert "h1.test" not in hits
-    clock.t += 0.2  # toplam 10 sn geçti
+    clock.t += 0.2  # 10 s elapsed in total
     hits.clear()
     await r.complete([], None)
     await r.complete([], None)
@@ -227,7 +227,7 @@ async def test_429_honors_integer_retry_after():
     hits.clear()
     with pytest.raises(AllBackendsBusy):
         await r.complete([], None)
-    assert hits == []  # hâlâ soğuyor: HTTP çağrısı yok
+    assert hits == []  # still cooling down: no HTTP call
     clock.t += 11
     assert (await r.complete([], None)).backend == "b1"
 
@@ -288,7 +288,7 @@ async def test_5xx_does_not_cool_down():
     assert len(hits) == 2
 
 
-# --- rastgele başlangıç ------------------------------------------------------
+# --- random start ------------------------------------------------------
 
 @pytest.mark.asyncio
 async def test_round_robin_starts_at_rng_offset():

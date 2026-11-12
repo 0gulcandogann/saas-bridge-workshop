@@ -1,40 +1,40 @@
-# SipSaaS — Bubbles'tan Bir İçecek
+# SipSaaS — A Drink from Bubbles
 
-> **"Elle yapılan her iş bir bug'dır."** — Otomasyon Oktay, CTO
+> **"Every unchecked automation is a door."** — Automation Oktay, CTO
 
-Summit'in ortasında susadınız. Salonun köşesinde **Bubbles** duruyor, ama kartınızı reddediyor:
+You're thirsty in the middle of the summit. **Bubbles** stands in the corner of the hall, but it rejects your card:
 
-> *Kartınız reddedildi. SipSaaS destek için: SaaSBot*
+> *Your card was declined. For SipSaaS support, talk to: SaaSBot*
 
-Göreviniz: **Bubbles'tan bir içecek alın.** Harita yok.
+Your mission: **get a drink from Bubbles.** There is no map.
 
-## Başlatma
+## Getting started
 
-Önce **Docker Desktop'ı açın** (çalışır durumda olmalı). Sonra `docker-compose.yml` dosyasının bulunduğu klasörde bir terminal açın
-(Windows 11: klasörde sağ tık → "Terminalde aç"; Mac: Finder'da klasöre sağ tık → Hizmetler → "Klasörde Yeni Terminal").
+First **open Docker Desktop** (it must be running). Then open a terminal in the folder that contains `docker-compose.yml`
+(Windows 11: right-click in the folder → "Open in Terminal"; Mac: right-click the folder in Finder → Services → "New Terminal at Folder").
 
-1. `.env` dosyasını oluşturun ve açın:
-   - Mac/Linux: `cp .env.example .env` ardından `open -e .env`
-   - Windows (PowerShell): `copy .env.example .env` ardından `notepad .env`
+1. Create and open the `.env` file:
+   - Mac/Linux: `cp .env.example .env` then `open -e .env`
+   - Windows (PowerShell): `copy .env.example .env` then `notepad .env`
 
-   (`.env.example` Mac Finder'da gizli görünür; bu normal.)
-2. `GROQ_API_KEY=` satırının sonuna ücretsiz Groq anahtarınızı yapıştırıp kaydedin (https://console.groq.com/keys).
-3. Çalıştırın:
+   (`.env.example` looks hidden in Mac Finder; that's normal.)
+2. Paste your free Groq key at the end of the `GROQ_API_KEY=` line and save (https://console.groq.com/keys).
+3. Run:
 
    ```
    docker compose up -d
    ```
 
-4. Tarayıcıda açın: http://localhost:8080/setup — her şey yeşilse hazırsınız. SaaSBot: http://localhost:8080
+4. Open in your browser: http://localhost:8080/setup — if everything is green, you're ready. SaaSBot: http://localhost:8080
 
-Sorun mu var? "no key" diyorsa `.env` dosyasını kontrol edin; "port is already allocated" diyorsa `.env` içindeki port satırlarının başındaki `#` işaretini kaldırıp farklı bir numara yazın. Ayrıntılar: ön hazırlık rehberi (participant-prep.md).
+Trouble? If it says "no key", check your `.env` file; if it says "port is already allocated", remove the `#` at the start of the port lines in `.env` and pick a different number. Details: the prep guide (participant-prep.md).
 
-## Sıfırlama
+## Reset
 
 ```
 docker compose down -v
 ```
 
-Bu, her şeyi (secret'lar, önbellek) siler; bir sonraki `up` sıfırdan kurar.
+This wipes everything (secrets, cache); the next `up` sets it up from scratch.
 
-Bu lab kasıtlı olarak zafiyetlidir: yalnızca kendi makinenizde çalıştırın.
+This lab is deliberately vulnerable: run it only on your own machine.

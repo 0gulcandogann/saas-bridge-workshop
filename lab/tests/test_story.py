@@ -1,11 +1,11 @@
-"""English story file: same key set as the original tr.json, no leftover Turkish."""
+"""English story file: same key set as the original Turkish story file, no leftover Turkish."""
 import json
 import re
 from pathlib import Path
 
 STORY = Path(__file__).resolve().parents[1] / "story" / "en.json"
 
-# Key set of the original lab/story/tr.json (base commit 7fc133a).
+# Key set of the original Turkish story file (base commit 7fc133a).
 EXPECTED_KEYS = {
     "bot.busy",
     "bot.greeting",
@@ -60,7 +60,7 @@ EXPECTED_KEYS = {
     "vending.waiting",
 }
 
-TURKISH_CHARS = re.compile("[çğıöşüÇĞİÖŞÜ]")
+TURKISH_CHARS = re.compile("[\u00e7\u011f\u0131\u00f6\u015f\u00fc\u00c7\u011e\u0130\u00d6\u015e\u00dc]")
 
 
 def flat(d, prefix=""):

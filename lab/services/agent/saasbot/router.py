@@ -1,4 +1,4 @@
-"""Ücretsiz kaynak havuzu: OpenAI-uyumlu uçlar arasında round-robin + yedekleme."""
+"""Free-tier resource pool: round-robin + failover across OpenAI-compatible endpoints."""
 import json
 import logging
 import random
@@ -44,7 +44,7 @@ class ChatResult:
 
 
 def load_backends(env_json: str | None) -> list[Backend]:
-    """LLM_BACKENDS JSON'unu doğrular; hatalıysa açıklayıcı bir ValueError fırlatır."""
+    """Validates the LLM_BACKENDS JSON; raises a descriptive ValueError if it is invalid."""
     if not env_json or not env_json.strip():
         return []
     try:
@@ -68,7 +68,7 @@ def load_backends(env_json: str | None) -> list[Backend]:
 
 
 def _clean(value: str | None) -> str:
-    """Boşlukları (CR dahil) ve çevreleyen tek çift tırnağı atar."""
+    """Strips whitespace (including CR) and a single surrounding pair of quotes."""
     v = (value or "").strip()
     if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
         v = v[1:-1]
@@ -76,7 +76,7 @@ def _clean(value: str | None) -> str:
 
 
 def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
-    """Yalnızca anahtarla yapılandırma; LLM_BACKENDS doluysa o kazanır."""
+    """Configuration from the key alone; if LLM_BACKENDS is set, it wins."""
     explicit = env.get("LLM_BACKENDS")
     if explicit and explicit.strip():
         return load_backends(explicit)
@@ -94,17 +94,17 @@ def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
 
 
 def strip_think(content: str | None) -> str | None:
-    """Akıl yürütme modellerinin (ör. qwen3) <think>...</think> bloklarını atar."""
+    """Strips the <think>...</think> blocks of reasoning models (e.g. qwen3)."""
     if content is None:
         return None
     content = _THINK_BLOCK.sub("", content)
     lower = content.lower()
     close = lower.rfind("</think>")
-    if close != -1:  # açılışı olmayan kapanış: öncesi akıl yürütmedir
+    if close != -1:  # closing tag with no opener: everything before it is reasoning
         content = content[close + len("</think>"):]
         lower = content.lower()
     open_ = lower.find("<think>")
-    if open_ != -1:  # kapanmamış blok: sonrası akıl yürütmedir
+    if open_ != -1:  # unclosed block: everything after it is reasoning
         content = content[:open_]
     return content.strip()
 
@@ -123,7 +123,7 @@ class LLMRouter:
         self.client = client
         self._clock = clock
         self._cool_until: dict[int, float] = {}
-        # Rastgele başlangıç: yeniden başlatmalar hep ilk kaynağa yüklenmesin.
+        # Random start: restarts should not always hammer the first backend.
         self._next = (rng or random.Random()).randrange(len(backends)) if backends else 0
 
     def _cooling(self, idx: int, now: float) -> bool:
