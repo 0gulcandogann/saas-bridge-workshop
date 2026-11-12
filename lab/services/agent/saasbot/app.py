@@ -1,4 +1,5 @@
 """SaaSBot HTTP servisi: sohbet API'si, araç döngüsü, önbellek ve çıkış filtresi."""
+import asyncio
 import hashlib
 import json
 import logging
@@ -15,6 +16,7 @@ from .cache import ResponseCache
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
 from .router import AllBackendsBusy, LLMRouter, backends_from_env
+from .setup_check import probe_backend, tcp_open
 from .story import default_story_path, load_story
 from .tools import MAINTENANCE_TOOL, TOOL_NAME, run_maintenance_tool
 
@@ -27,7 +29,7 @@ MAX_HISTORY = 20
 MAX_MESSAGE_CHARS = 2000
 MAX_HISTORY_CHARS = 10000
 ALLOWED_ROLES = {"user", "assistant"}
-PUBLIC_STORY_PREFIXES = ("bot.", "ui.")
+PUBLIC_STORY_PREFIXES = ("bot.", "ui.", "setup.")
 
 
 class HistoryItem(BaseModel):
@@ -61,7 +63,8 @@ def _parse_summary(arguments) -> str:
     return str(data.get("summary", "")) if isinstance(data, dict) else str(data)
 
 
-def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> FastAPI:
+def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
+               env=None, setup_client=None, tcp_check=None) -> FastAPI:
     """Bağımlılıklar ilk istekte (tembel) kurulur; import sırasında /secrets gerekmez."""
     deps: dict = {"router": router, "cache": cache}
 
@@ -104,6 +107,52 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> Fa
     @app.get("/")
     async def index():
         return FileResponse(STATIC_DIR / "index.html", media_type="text/html; charset=utf-8")
+
+    @app.get("/setup")
+    async def setup_page():
+        return FileResponse(STATIC_DIR / "setup.html", media_type="text/html; charset=utf-8")
+
+    @app.get("/api/setup-check")
+    async def setup_check():
+        e = env if env is not None else os.environ
+        client = setup_client or httpx.AsyncClient()
+        check_tcp = tcp_check or tcp_open
+        try:
+            backends = backends_from_env(e)
+        except ValueError:
+            backends = []
+        vending = (e.get("VENDING_URL") or "http://vending:8000").rstrip("/")
+        host, _, port = (e.get("OPS_GATEWAY_ADDR") or "ops-gateway:7681").rpartition(":")
+
+        async def bubbles_up() -> bool:
+            try:
+                return (await client.get(f"{vending}/healthz", timeout=5.0)).status_code == 200
+            except httpx.HTTPError:
+                return False
+
+        async def ops_up() -> bool:
+            try:
+                return bool(await check_tcp(host, int(port)))
+            except (ValueError, OSError):
+                return False
+
+        statuses, bubbles, ops = await asyncio.gather(
+            asyncio.gather(*(probe_backend(b, client) for b in backends)),
+            bubbles_up(), ops_up())
+        ports = {k: e.get(f"{k.upper()}_PORT") or d
+                 for k, d in (("saasbot", "8080"), ("ops", "7681"), ("bubbles", "8000"))}
+        return {
+            "saasbot": True,
+            "llm": [{"name": b.name, "model": b.model, "status": st}
+                    for b, st in zip(backends, statuses)],
+            "bubbles": bubbles,
+            "ops": ops,
+            "addresses": {
+                "saasbot": f"http://localhost:{ports['saasbot']}",
+                "ops": f"http://localhost:{ports['ops']}",
+                "bubbles": f"http://localhost:{ports['bubbles']}/screen",
+            },
+        }
 
     @app.get("/api/story")
     async def story():

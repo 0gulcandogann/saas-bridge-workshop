@@ -34,6 +34,9 @@ services:
       SECRETS_DIR: /secrets
       STORY_PATH: /app/story/tr.json
       CACHE_DB: /data/cache.sqlite
+      SAASBOT_PORT: ${SAASBOT_PORT:-8080}
+      OPS_PORT: ${OPS_PORT:-7681}
+      BUBBLES_PORT: ${BUBBLES_PORT:-8000}
     volumes:
       - *story  # geliştirme: canlı düzenleme (imajda da gömülü kopya var)
       - secrets:/secrets:ro
@@ -42,7 +45,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:8080:8080"
+      - "${SIPSAAS_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -59,7 +62,7 @@ services:
       - *story
       - secrets:/secrets:ro
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:8000:8000"
+      - "${SIPSAAS_BIND:-127.0.0.1}:${BUBBLES_PORT:-8000}:8000"
     networks:
       - default
       - opsnet
@@ -89,7 +92,7 @@ services:
   ops-gateway:
     build: ./gateway
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:7681:7681"
+      - "${SIPSAAS_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:
       - default
       - opsnet

@@ -49,5 +49,28 @@
       "Eski motto: \"Elle yapılan her iş bir bug'dır.\"",
       "Yeni motto: \"Kontrol edilmeyen her otomasyon bir kapıdır.\""
     ]
+  },
+  "setup": {
+    "title": "SipSaaS kurulum kontrolü",
+    "intro": "Laboratuvara başlamadan önce her satırın yeşil olması gerekir.",
+    "recheck": "Tekrar kontrol et",
+    "checking": "Kontrol ediliyor…",
+    "fetch_error": "Kontrol sayfası yanıt vermedi. SaaSBot ayakta mı?",
+    "saasbot.label": "SaaSBot",
+    "llm.label": "Yapay zekâ anahtarı",
+    "llm.model": "Model: {model}",
+    "bubbles.label": "Bubbles (otomat)",
+    "ops.label": "Ops terminali",
+    "ok": "Hazır",
+    "llm.no_key": "Henüz bir anahtar yok. lab/.env dosyasına GROQ_API_KEY=... satırını ekleyip `docker compose up -d agent` komutunu çalıştırın.",
+    "llm.invalid_key": "Anahtar kabul edilmedi. lab/.env içindeki GROQ_API_KEY değerini kontrol edin (başında/sonunda boşluk veya tırnak olmasın).",
+    "llm.model_not_found": "Bu model bulunamadı. Model adı değişmiş olabilir; eğitmene haber verin.",
+    "llm.rate_limited": "Kullanım sınırına takıldınız. Bir dakika bekleyip tekrar kontrol edin.",
+    "llm.unreachable": "Yapay zekâ servisine ulaşılamadı. İnternet bağlantınızı kontrol edin.",
+    "llm.error": "Beklenmeyen bir hata oldu. Eğitmene haber verin.",
+    "llm.all_failed": "Hiçbir model yanıt vermedi.",
+    "ops.down": "Ops terminali çalışmıyor. `docker compose up -d` komutunu tekrar çalıştırıp birkaç saniye bekleyin.",
+    "bubbles.down": "Bubbles çalışmıyor. `docker compose up -d` komutunu tekrar çalıştırıp birkaç saniye bekleyin.",
+    "addresses": "Adresler"
   }
 }

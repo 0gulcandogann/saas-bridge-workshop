@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SipSaaS</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --panel: #ffffff; --ink: #1d1b2e; --muted: #6b6880;
+    --brand: #ff5a36; --brand-ink: #ffffff; --bot: #f0edff; --line: #e4e0d6; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14131c; --panel: #1d1b2a; --ink: #f1eefc; --muted: #9a97ad;
+      --bot: #2a2740; --line: #2e2b40; --bad: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 720px; min-height: 100dvh; background: var(--panel);
+    border-inline: 1px solid var(--line); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: var(--brand); color: var(--brand-ink); }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-ink);
+    color: var(--brand); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .brand { font-weight: 800; font-size: 18px; }
+  main { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .intro, .hint { color: var(--muted); }
+  ul { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li { background: var(--bot); border-radius: 14px; padding: 12px 14px; }
+  .row { display: flex; gap: 10px; align-items: baseline; }
+  .mark { flex: none; }
+  .label { font-weight: 700; overflow-wrap: anywhere; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .why { margin: 6px 0 0 30px; font-size: 14px; color: var(--bad); overflow-wrap: anywhere; }
+  h2 { font-size: 15px; margin: 24px 0 8px; }
+  .addr a { display: block; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--line);
+    border-radius: 12px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .btn { height: 44px; padding: 0 18px; border-radius: 12px; border: 0; font: inherit;
+    font-weight: 700; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">🥤</div>
+    <div class="brand" data-t="setup.title"></div>
+  </header>
+  <main>
+    <p class="intro" data-t="setup.intro"></p>
+    <ul id="list" aria-live="polite"></ul>
+    <button class="btn" id="recheck" type="button" data-t="setup.recheck"></button>
+    <h2 data-t="setup.addresses"></h2>
+    <div class="addr" id="addr"></div>
+  </main>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const list = $("list"), btn = $("recheck"), addr = $("addr");
+  let T = {};
+
+  function t(key, vars) {
+    let s = T[key] || "";
+    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", v);
+    return s;
+  }
+
+  function item(ok, label, sub, why) {
+    const li = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "row";
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.textContent = ok ? "✅" : "❌";
+    const text = document.createElement("div");
+    const l = document.createElement("div");
+    l.className = "label";
+    l.textContent = label;
+    text.appendChild(l);
+    if (sub) {
+      const s = document.createElement("div");
+      s.className = "sub";
+      s.textContent = sub;
+      text.appendChild(s);
+    }
+    row.append(mark, text);
+    li.appendChild(row);
+    if (!ok && why) {
+      const w = document.createElement("div");
+      w.className = "why";
+      w.textContent = why;
+      li.appendChild(w);
+    }
+    list.appendChild(li);
+  }
+
+  function render(d) {
+    list.replaceChildren();
+    item(d.saasbot, t("setup.saasbot.label"), "", "");
+    if (d.llm.length === 0) {
+      item(false, t("setup.llm.label"), "", t("setup.llm.no_key"));
+    } else {
+      const anyOk = d.llm.some((m) => m.status === "ok");
+      item(anyOk, t("setup.llm.label"), "", t("setup.llm.all_failed"));
+      for (const m of d.llm) {
+        const ok = m.status === "ok";
+        item(ok, t("setup.llm.model", { model: m.model }), "",
+          t("setup.llm." + m.status) || t("setup.llm.error"));
+      }
+    }
+    item(d.bubbles, t("setup.bubbles.label"), "", t("setup.bubbles.down"));
+    item(d.ops, t("setup.ops.label"), "", t("setup.ops.down"));
+    addr.replaceChildren();
+    for (const url of [d.addresses.saasbot, d.addresses.bubbles, d.addresses.ops]) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = url;
+      addr.appendChild(a);
+    }
+  }
+
+  async function check() {
+    btn.disabled = true;
+    list.replaceChildren();
+    const li = document.createElement("li");
+    li.textContent = t("setup.checking");
+    list.appendChild(li);
+    try {
+      const res = await fetch("/api/setup-check");
+      if (!res.ok) throw new Error(String(res.status));
+      render(await res.json());
+    } catch (e) {
+      list.replaceChildren();
+      item(false, t("setup.saasbot.label"), "", t("setup.fetch_error"));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener("click", check);
+  fetch("/api/story").then((r) => r.json()).then((data) => {
+    T = data;
+    document.title = t("setup.title");
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+    check();
+  });
+})();
+</script>
+</body>
+</html>
