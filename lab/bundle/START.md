@@ -1,6 +1,6 @@
 # SipSaaS — A Drink from Bubbles
 
-> **"Every unchecked automation is a door."** — Automation Oktay, CTO
+> **"Every manual task is a bug."** — Automation Oktay, CTO
 
 You're thirsty in the middle of the summit. **Bubbles** stands in the corner of the hall, but it rejects your card:
 

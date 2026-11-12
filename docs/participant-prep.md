@@ -19,7 +19,7 @@ Docker Desktop must be open and running. After installing, verify in a terminal 
 
 ## 3. Download the bundle
 
-Bundle: <<PAKET_LINKI>>
+Bundle: <<BUNDLE_LINK>>
 
 Extract the zip into a folder (`sipsaas-lab/`). It should contain three files: `docker-compose.yml`, `.env.example`, `START.md`. Mac Finder hides files that start with a dot, like `.env.example`; seeing only two files is normal.
 

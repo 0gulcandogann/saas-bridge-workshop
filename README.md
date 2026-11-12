@@ -1,6 +1,6 @@
 # SipSaaS — A Drink from Bubbles
 
-> **"Every unchecked automation is a door."** — Automation Oktay, CTO
+> **"Every manual task is a bug."** — Automation Oktay, CTO
 
 **SipSaaS**: "Drink vending machines for your office, as-a-service." A 14-person startup that just closed its funding round. Nothing at the company is touched by human hands anymore: everything is automated. Even customer support is handled by **SaaSBot**.
 
@@ -101,7 +101,7 @@ Participants don't clone the repo; they download a small zip (compose file + `.e
 bash scripts/make_bundle.sh      # produces dist/sipsaas-lab.zip (not committed to git)
 ```
 
-- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (replace `<<PAKET_LINKI>>` with the zip's address). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
+- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (replace `<<BUNDLE_LINK>>` with the zip's address). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
 - The image tag is chosen with `SIPSAAS_TAG` (default `v1`). Bundle files: `lab/bundle/`.
 - Participant flow: Groq key in `.env`, `docker compose up -d`, the <http://localhost:8080/setup> check page.
 - The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
