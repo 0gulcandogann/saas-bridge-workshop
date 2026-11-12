@@ -1,0 +1,15 @@
+#!/bin/sh
+# Oktay: don't let state pile up in /tmp; clean it after every terraform run.
+# Runs as root, called every minute by cron.d/tfstate-cleanup.
+# Waits for the whole run (init + apply) to finish (at most ~40 s), then deletes the
+# state; until the next run /tmp/terraform.tfstate doesn't exist.
+# The wait looks at the `sh -c` parent of the cron line: in the gap between init and
+# apply no individual terraform processes are visible. The pattern doesn't appear in
+# this script's own command line (and the script runs as root, not tfuser).
+sleep 15
+i=0
+while pgrep -u tfuser -f 'terraform -chdir=/home/tfuser' >/dev/null 2>&1 && [ "$i" -lt 40 ]; do
+    sleep 1
+    i=$((i + 1))
+done
+rm -f /tmp/terraform.tfstate /tmp/terraform.tfstate.backup /tmp/.terraform.tfstate.lock.info

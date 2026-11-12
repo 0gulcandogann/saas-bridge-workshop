@@ -1,0 +1,7 @@
+SipSaaS Ops Terminal — maintenance team only.
+
+--- Notes ---
+# TODO: move the state somewhere safe at some point — Oktay
+# cron runs terraform every minute, no manual intervention needed — Oktay
+# I didn't give the maint user write access, what could possibly go wrong — Oktay
+# Every manual task is a bug.

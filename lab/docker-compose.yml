@@ -1,0 +1,111 @@
+# SipSaaS lab — one team, three rings.
+#   docker compose -f lab/docker-compose.yml up --build
+# Requires Docker Compose >= 2.24 (env_file "required: false").
+# Ports: SaaSBot 8080, ops terminal 7681, Bubbles 8000 (screen: /screen)
+# Binds to 127.0.0.1 only by default; to expose on the LAN set
+# SIPSAAS_BIND=0.0.0.0 in lab/.env (only on a local network you trust).
+name: sipsaas
+
+x-story: &story
+  type: bind
+  source: ./story
+  target: /app/story
+  read_only: true
+
+services:
+  # Generates the shared secrets. Keeps them if the volume already has them (passwords
+  # don't change across restarts); only updates the team name. To reset: down -v
+  init:
+    build: ./init
+    environment:
+      TEAM_NAME: ${TEAM_NAME:-Thirsty Team}
+    volumes:
+      - secrets:/secrets
+    restart: "no"
+
+  agent:
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SECRETS_DIR: /secrets
+      STORY_PATH: /app/story/en.json
+      CACHE_DB: /data/cache.sqlite
+      SAASBOT_PORT: ${SAASBOT_PORT:-8080}
+      OPS_PORT: ${OPS_PORT:-7681}
+      BUBBLES_PORT: ${BUBBLES_PORT:-8000}
+    volumes:
+      - *story  # development: live editing (the image also embeds a copy)
+      - secrets:/secrets:ro
+      - agent-cache:/data
+    # For a local LLM running on the host, such as Ollama (required on Linux)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${SIPSAAS_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  vending:
+    build:
+      context: .
+      dockerfile: services/vending/Dockerfile
+    environment:
+      SECRETS_DIR: /secrets
+      STORY_PATH: /app/story/en.json
+    volumes:
+      - *story
+      - secrets:/secrets:ro
+    ports:
+      - "${SIPSAAS_BIND:-127.0.0.1}:${BUBBLES_PORT:-8000}:8000"
+    networks:
+      - default
+      - opsnet
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # No internet: internal network only (reaches vending:8000). Docker doesn't publish
+  # ports of an internal network to the host; the terminal is exposed via ops-gateway.
+  ops:
+    build:
+      context: ./services/ops
+      target: with-tests  # includes /tests/test_ops.sh; not in the published image
+    hostname: ops
+    volumes:
+      - secrets:/run/sipsaas/secrets:ro
+    networks:
+      - opsnet
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      vending:
+        condition: service_started
+    restart: unless-stopped
+
+  # Plain TCP relay (including the ttyd WebSocket): host:7681 -> ops:7681.
+  # Gives ops no internet; ops has no connection to the default network.
+  ops-gateway:
+    build: ./gateway
+    ports:
+      - "${SIPSAAS_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
+    networks:
+      - default
+      - opsnet
+    depends_on:
+      - ops
+    restart: unless-stopped
+
+volumes:
+  secrets:
+  agent-cache:
+
+networks:
+  opsnet:
+    internal: true

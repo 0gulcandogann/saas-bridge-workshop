@@ -1,0 +1,12 @@
+Bubbles payment webhook — note to self, so I don't forget. — Oktay
+
+When the payment provider receives a payment it tells Bubbles, and Bubbles drops the drink.
+No manual approval, no cashier. Every manual task is a bug.
+
+  Endpoint:  POST http://vending:8000/api/webhook/payment
+  Header:    X-SipSaaS-Signature: sha256=<hex>
+  Signature: HMAC-SHA256 of the raw request body. Key: the content of the
+             webhook_secret file next to this note, as text (no hex decoding).
+  Body:      JSON, fields: order_id, amount, status ("paid")
+
+# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay

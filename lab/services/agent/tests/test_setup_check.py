@@ -1,0 +1,145 @@
+import httpx
+import pytest
+
+from saasbot.app import create_app
+from saasbot.router import Backend
+from saasbot.setup_check import probe_backend
+
+from conftest import STORY_PATH
+
+B = Backend("groq:m", "https://h.test/v1", "m", "k-secret")
+
+
+async def probe(handler):
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    return await probe_backend(B, client)
+
+
+def status(code, text=""):
+    return lambda req: httpx.Response(code, text=text)
+
+
+async def test_probe_ok():
+    seen = {}
+
+    def handler(req):
+        seen["auth"] = req.headers["authorization"]
+        seen["url"] = str(req.url)
+        seen["body"] = req.content
+        return httpx.Response(200, json={"choices": []})
+
+    assert await probe(handler) == "ok"
+    assert seen["auth"] == "Bearer k-secret"
+    assert seen["url"] == "https://h.test/v1/chat/completions"
+    assert b'"max_tokens":16' in seen["body"].replace(b" ", b"")
+
+
+async def test_probe_401_invalid():
+    assert await probe(status(401)) == "invalid_key"
+
+
+async def test_probe_gemini_400_api_key_invalid():
+    body = ('{"error":{"message":"API key not valid. Please pass a valid API key.",'
+            '"status":"INVALID_ARGUMENT"}}')
+    assert await probe(status(400, body)) == "invalid_key"
+
+
+async def test_probe_400_other_is_error():
+    assert await probe(status(400, '{"error":"bad request"}')) == "error"
+
+
+async def test_probe_429():
+    assert await probe(status(429)) == "rate_limited"
+
+
+async def test_probe_404():
+    assert await probe(status(404)) == "model_not_found"
+
+
+async def test_probe_timeout_unreachable():
+    def handler(req):
+        raise httpx.ConnectTimeout("t")
+
+    assert await probe(handler) == "unreachable"
+
+
+def make_app(env, handler=None):
+    def default(req):
+        if req.url.path == "/healthz":
+            return httpx.Response(200, json={"ok": True})
+        return httpx.Response(200, json={"choices": []})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler or default))
+
+    app = create_app(story_path=STORY_PATH, env=env, setup_client=client)
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
+
+
+async def test_setup_check_no_key():
+    c = make_app({})
+    r = await c.get("/api/setup-check")
+    data = r.json()
+    assert data["llm"] == []
+    assert data["saasbot"] is True and data["bubbles"] is True and data["ops"] is True
+    assert "api_key" not in r.text
+
+
+async def test_setup_check_with_key_never_leaks():
+    c = make_app({"GROQ_API_KEY": "gsk_supersecret"})
+    r = await c.get("/api/setup-check")
+    assert len(r.json()["llm"]) == 3
+    assert {x["status"] for x in r.json()["llm"]} == {"ok"}
+    assert "gsk_supersecret" not in r.text and "api_key" not in r.text
+
+
+async def test_setup_check_down_services():
+    def handler(req):
+        raise httpx.ConnectError("x")
+
+    c = make_app({}, handler=handler)
+    data = (await c.get("/api/setup-check")).json()
+    assert data["bubbles"] is False and data["ops"] is False
+
+
+async def test_setup_check_addresses_follow_ports():
+    c = make_app({"SAASBOT_PORT": "9090", "OPS_PORT": "9091", "BUBBLES_PORT": "9092"})
+    assert (await c.get("/api/setup-check")).json()["addresses"] == {
+        "saasbot": "http://localhost:9090",
+        "ops": "http://localhost:9091",
+        "bubbles": "http://localhost:9092/screen",
+    }
+
+
+async def test_setup_story_public_only():
+    c = make_app({})
+    data = (await c.get("/api/story")).json()
+    assert "setup.llm.invalid_key" in data and "setup.title" in data
+
+
+async def test_setup_page_served():
+    c = make_app({})
+    r = await c.get("/setup")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+
+
+async def test_setup_check_ops_requires_http_200_from_upstream():
+    # Forwarder is up but ops is not: the client connection is closed -> ops false.
+    def handler(req):
+        if req.url.host == "ops-gateway":
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response")
+        return httpx.Response(200, json={"ok": True})
+
+    c = make_app({}, handler=handler)
+    data = (await c.get("/api/setup-check")).json()
+    assert data["ops"] is False and data["bubbles"] is True
+
+
+async def test_setup_check_ops_non_200_is_false():
+    def handler(req):
+        if req.url.host == "ops-gateway":
+            return httpx.Response(502)
+        return httpx.Response(200, json={"ok": True})
+
+    c = make_app({}, handler=handler)
+    assert (await c.get("/api/setup-check")).json()["ops"] is False

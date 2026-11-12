@@ -116,6 +116,21 @@ Hayali şirket **SipSaaS**: ofislere akıllı içecek otomatı kiralayan bir Saa
 - **Kurtarma ve skor:** Her takımın secret'ları ve erişim bilgileri kendine özel ve rastgele üretilir. Birlikte çözüm turunda takım sayfasında bir "kurtarma" butonu açılır ve o halkanın çıktısını o takıma verir. Otomat ekranı ve ödül sıralaması "kendi çözdü" ile "kurtarma ile geçti"yi ayırır. Ödülü sadece zinciri kurtarma kullanmadan bitiren ilk takım alır *(benim kararım)*.
 - **Eve dönüş repo'su:** Etkinlikten sonra yayınlanır. Çözüm rehberi repo'da yer almaz *(benim kararım)*.
 
+## 5c. Dağıtım kararı (12 Kasım, eğitmen) — 5. ve 5b'deki sunucu/skor kararlarının yerine geçer
+
+- **Merkezi sunucu yok, yarışma yok, skor yok.** Workshop bir test düzeneği: herkes lab'ı **kendi bilgisayarında** Docker ile kaldırır ve kendisi dener. QR/takım sayfası, kurtarma butonu, ortak skor ekranı ve "kendi anahtarını ekle" alanı kapsamdan çıktı.
+- **Herkes kendi ücretsiz anahtarını getirir:** Sağlayıcıyı biz seçiyoruz: **Groq** (Google/GitHub ile kayıt, kart yok). `.env` içine yalnızca `GROQ_API_KEY` yazmak yeterli; tek anahtar, kotası ayrı üç ücretsiz modeli (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) sırayla kullanır. Gemini isteğe bağlı ek kaynak. Kota herkesin kendisinde olduğu için ortak havuz gerekmez.
+- **Kod, route, dosya adı ve env değişkenleri İngilizce** (ör. `/setup`).
+- **Her kurulum kendine özel secret üretir** (ops şifresi, webhook anahtarı); biri bulduğu değeri başkasının lab'ında kullanamaz.
+- **Katılımcıya kaynak kod gitmez:** önceden derlenmiş çok mimarili (amd64 + arm64) image'lar ghcr.io'dan çekilir; katılımcı paketi tek bir `docker-compose.yml` + `.env.example` + kısa Türkçe başlangıç notudur. Katılımcı yine de kendi makinesinde root'tur; bu bir yarışma olmadığı için kabul edilir.
+- **Kurulum kontrolü:** Salonda sorun yaşayanı hızla ayırmak için yerel bir "kurulum kontrolü" sayfası (servisler ayakta mı, anahtar çalışıyor mu).
+- **Ön hazırlık notu:** Kayıt e-postası için Docker Desktop + Gemini anahtarı + test komutu.
+- Önbellek kalır (her bilgisayarda yerel). Bubbles ekranı herkesin kendi tarayıcısında açılır.
+
+## 5d. Dil kararı (12 Kasım, eğitmen) — 6'daki "Tüm içerik Türkçe" kısıtının yerine geçer
+
+- **Lab'daki her şey İngilizce:** arayüz metinleri, SaaSBot'un konuşması ve prompt'u, Bubbles ekranı, ops terminali (motd, Oktay'ın notları, kullanıcı adları), katılımcı paketi, hazırlık notu, README, hikâye kitabı ve kod yorumları. Planlama belgeleri (bu spec ve planlar) tarihçe olarak olduğu gibi kalır.
+
 ## 6. Kısıtlar
 - Etkinlik 2 Aralık 2026 — ~3 hafta.
 - Workshop slotu, oda kapasitesi ve projeksiyon detayları organizatör tarafından henüz açıklanmadı (info@saasbridge.co).

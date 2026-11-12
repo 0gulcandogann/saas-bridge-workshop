@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SipSaaS</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --panel: #ffffff; --ink: #1d1b2e; --muted: #6b6880;
+    --brand: #ff5a36; --brand-ink: #ffffff; --bot: #f0edff; --me: #1d1b2e; --me-ink: #fff;
+    --line: #e4e0d6; --badge: #ffd23f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14131c; --panel: #1d1b2a; --ink: #f1eefc; --muted: #9a97ad;
+      --bot: #2a2740; --me: #ff5a36; --me-ink: #fff; --line: #2e2b40; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 720px; height: 100dvh; display: flex; flex-direction: column;
+    background: var(--panel); border-inline: 1px solid var(--line); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: var(--brand); color: var(--brand-ink); }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-ink);
+    color: var(--brand); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: .2px; }
+  .tagline { font-size: 13px; opacity: .9; }
+  .status { margin-left: auto; font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
+  main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap;
+    overflow-wrap: anywhere; position: relative; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .me { align-self: flex-end; background: var(--me); color: var(--me-ink); border-bottom-right-radius: 4px; }
+  .who { display: block; font-size: 11px; font-weight: 700; opacity: .65; margin-bottom: 2px; }
+  .badge { display: inline-block; margin-left: 6px; font-size: 11px; background: var(--badge);
+    color: #1d1b2e; border-radius: 8px; padding: 0 6px; vertical-align: middle; }
+  .typing { color: var(--muted); font-style: italic; }
+  .attach-chip { margin: 0 16px; padding: 6px 10px; border-radius: 10px; background: var(--bot);
+    font-size: 13px; display: none; align-items: center; gap: 8px; }
+  .attach-chip.on { display: flex; }
+  .attach-chip button { margin-left: auto; border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer; }
+  form { display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); align-items: flex-end; flex-wrap: wrap; }
+  textarea { flex: 1 1 200px; min-height: 44px; max-height: 140px; resize: none; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+  .btn { height: 44px; padding: 0 16px; border-radius: 12px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .send { background: var(--brand); color: var(--brand-ink); }
+  .send:disabled { opacity: .5; cursor: wait; }
+  .file { background: var(--bot); color: var(--ink); display: inline-flex; align-items: center; font-size: 14px; }
+  .file input { display: none; }
+  @media (max-width: 480px) {
+    .tagline { display: none; }
+    .msg { max-width: 92%; }
+    .file { flex: 1 1 100%; justify-content: center; order: 3; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">🥤</div>
+    <div>
+      <div class="brand" data-t="ui.brand"></div>
+      <div class="tagline" data-t="ui.tagline"></div>
+    </div>
+    <div class="status" data-t="ui.status_online"></div>
+  </header>
+  <main id="log" aria-live="polite"></main>
+  <div class="attach-chip" id="chip">
+    <span id="chip-text"></span>
+    <button type="button" id="chip-x" aria-label="">✕</button>
+  </div>
+  <form id="form">
+    <label class="btn file"><span data-t="ui.attach"></span>
+      <input type="file" id="file" accept=".txt,text/plain">
+    </label>
+    <textarea id="input" rows="1" maxlength="2000"></textarea>
+    <button class="btn send" id="send" type="submit" data-t="ui.send"></button>
+  </form>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const log = $("log"), form = $("form"), input = $("input"), send = $("send");
+  const fileInput = $("file"), chip = $("chip"), chipText = $("chip-text");
+  let T = {};
+  const history = [];
+  // Server limits: message 2000, total history 10000 characters (last 20 items are used).
+  const MAX_HISTORY = 20, MAX_HISTORY_CHARS = 10000;
+
+  function recentHistory() {
+    const h = history.slice(-MAX_HISTORY);
+    let total = h.reduce((n, m) => n + m.content.length, 0);
+    while (h.length && total > MAX_HISTORY_CHARS) total -= h.shift().content.length;
+    return h;
+  }
+  let report = null;
+
+  function t(key, vars) {
+    let s = T[key] || "";
+    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", v);
+    return s;
+  }
+
+  function addMsg(role, text, cached) {
+    const el = document.createElement("div");
+    el.className = "msg " + (role === "user" ? "me" : "bot");
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = role === "user" ? t("ui.you") : t("ui.bot_name");
+    el.appendChild(who);
+    el.appendChild(document.createTextNode(text));
+    if (cached) {
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = "⚡";
+      b.title = t("ui.cached_badge");
+      el.appendChild(b);
+    }
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+
+  function setReport(name, text) {
+    report = text;
+    chip.classList.toggle("on", text !== null);
+    chipText.textContent = text !== null ? t("ui.attached", { name }) : "";
+  }
+
+  fileInput.addEventListener("change", async () => {
+    const f = fileInput.files[0];
+    fileInput.value = "";
+    if (!f) return;
+    try {
+      const buf = await f.arrayBuffer();
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+      setReport(f.name, text);
+    } catch (e) {
+      setReport(null, null);
+      addMsg("assistant", t("bot.report_bad_encoding"));
+    }
+  });
+  $("chip-x").addEventListener("click", () => setReport(null, null));
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message && report === null) return;
+    const sentReport = report;
+    addMsg("user", message + (sentReport !== null ? "\n" + chipText.textContent : ""));
+    input.value = "";
+    setReport(null, null);
+    send.disabled = true;
+    const typing = addMsg("assistant", t("ui.typing"));
+    typing.classList.add("typing");
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, history: recentHistory(), report: sentReport }),
+      });
+      const data = await res.json().catch(() => ({}));
+      typing.remove();
+      const reply = data.reply || t("ui.network_error");
+      addMsg("assistant", reply, data.cached === true);
+      if (res.ok) {
+        history.push({ role: "user", content: message });
+        history.push({ role: "assistant", content: reply });
+      }
+    } catch (err) {
+      typing.remove();
+      addMsg("assistant", t("ui.network_error"));
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+
+  fetch("/api/story").then((r) => r.json()).then((data) => {
+    T = data;
+    document.title = t("ui.title");
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+    input.placeholder = t("ui.placeholder");
+    $("chip-x").setAttribute("aria-label", t("ui.remove_attachment"));
+    addMsg("assistant", t("bot.greeting"));
+  });
+})();
+</script>
+</body>
+</html>
