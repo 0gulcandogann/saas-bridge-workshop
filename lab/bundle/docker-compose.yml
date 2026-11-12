@@ -1,30 +1,28 @@
-# SipSaaS lab — participant bundle. Images come prebuilt (ghcr.io), no build.
+# SisBridge lab — participant bundle. Images come prebuilt (ghcr.io), no build.
 #   1) Copy .env.example to .env and fill in GROQ_API_KEY
 #   2) docker compose up -d
 #   3) http://localhost:8080/setup
 # Requires Docker Compose v2 (`docker compose`, not the hyphenated `docker-compose`).
-name: sipsaas
+name: sisbridge
 
 services:
   init:
-    image: ghcr.io/0gulcandogann/sipsaas-init:${SIPSAAS_TAG:-v1}
+    image: ghcr.io/0gulcandogann/sisbridge-init:${SISBRIDGE_TAG:-v1}
     environment:
-      TEAM_NAME: ${TEAM_NAME:-Thirsty Team}
+      ATTENDEE_NAME: ${ATTENDEE_NAME:-Thirsty Attendee}
     volumes:
       - secrets:/secrets
     restart: "no"
 
   agent:
-    image: ghcr.io/0gulcandogann/sipsaas-agent:${SIPSAAS_TAG:-v1}
+    image: ghcr.io/0gulcandogann/sisbridge-agent:${SISBRIDGE_TAG:-v1}
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODELS: ${GROQ_MODELS:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       LLM_BACKENDS: ${LLM_BACKENDS:-}
-      SAASBOT_PORT: ${SAASBOT_PORT:-8080}
       OPS_PORT: ${OPS_PORT:-7681}
-      BUBBLES_PORT: ${BUBBLES_PORT:-8000}
     volumes:
       - secrets:/secrets:ro
       - agent-cache:/data
@@ -32,18 +30,18 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
+      - "${SISBRIDGE_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
     depends_on:
       init:
         condition: service_completed_successfully
     restart: unless-stopped
 
-  vending:
-    image: ghcr.io/0gulcandogann/sipsaas-vending:${SIPSAAS_TAG:-v1}
+  tickets:
+    image: ghcr.io/0gulcandogann/sisbridge-tickets:${SISBRIDGE_TAG:-v1}
     volumes:
       - secrets:/secrets:ro
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:${BUBBLES_PORT:-8000}:8000"
+      - "${SISBRIDGE_BIND:-127.0.0.1}:${TICKETS_PORT:-8000}:8000"
     networks:
       - default
       - opsnet
@@ -54,23 +52,23 @@ services:
 
   # No internet: internal network only.
   ops:
-    image: ghcr.io/0gulcandogann/sipsaas-ops:${SIPSAAS_TAG:-v1}
+    image: ghcr.io/0gulcandogann/sisbridge-ops:${SISBRIDGE_TAG:-v1}
     hostname: ops
     volumes:
-      - secrets:/run/sipsaas/secrets:ro
+      - secrets:/run/sisbridge/secrets:ro
     networks:
       - opsnet
     depends_on:
       init:
         condition: service_completed_successfully
-      vending:
+      tickets:
         condition: service_started
     restart: unless-stopped
 
   ops-gateway:
-    image: ghcr.io/0gulcandogann/sipsaas-gateway:${SIPSAAS_TAG:-v1}
+    image: ghcr.io/0gulcandogann/sisbridge-gateway:${SISBRIDGE_TAG:-v1}
     ports:
-      - "${SIPSAAS_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
+      - "${SISBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:
       - default
       - opsnet

@@ -9,8 +9,10 @@ import yaml
 
 LAB = Path(__file__).resolve().parents[1]
 BUNDLE = LAB / "bundle"
-PREFIX = "ghcr.io/0gulcandogann/sipsaas-"
-TAG = ":${SIPSAAS_TAG:-v1}"
+PREFIX = "ghcr.io/0gulcandogann/sisbridge-"
+TAG = ":${SISBRIDGE_TAG:-v1}"
+BIND = "${SISBRIDGE_BIND:-127.0.0.1}"
+SERVICES = {"init", "agent", "tickets", "ops", "ops-gateway"}
 
 
 def load(p):
@@ -28,7 +30,13 @@ def bundle():
 
 
 def test_bundle_services_match_dev(dev, bundle):
-    assert set(bundle["services"]) == set(dev["services"])
+    assert set(bundle["services"]) == set(dev["services"]) == SERVICES
+
+
+def test_bundle_images_named_per_service(bundle):
+    names = {"init": "init", "agent": "agent", "tickets": "tickets", "ops": "ops", "ops-gateway": "gateway"}
+    for svc, image in names.items():
+        assert bundle["services"][svc]["image"] == f"{PREFIX}{image}{TAG}", svc
 
 
 def test_bundle_uses_only_ghcr_images(bundle):
@@ -57,7 +65,7 @@ def test_bundle_ops_only_on_opsnet(bundle):
 
 
 def test_bundle_matches_dev_structure(dev, bundle):
-    assert bundle["name"] == "sipsaas"
+    assert bundle["name"] == dev["name"] == "sisbridge"
     assert set(bundle["volumes"]) == set(dev["volumes"])
     for name, svc in dev["services"].items():
         b = bundle["services"][name]
@@ -66,25 +74,63 @@ def test_bundle_matches_dev_structure(dev, bundle):
         assert b.get("restart") == svc.get("restart"), name
 
 
-def test_bundle_ports_overridable(bundle):
-    for name, var, cport in [
-        ("agent", "${SAASBOT_PORT:-8080}", "8080"),
-        ("ops-gateway", "${OPS_PORT:-7681}", "7681"),
-        ("vending", "${BUBBLES_PORT:-8000}", "8000"),
-    ]:
-        (p,) = bundle["services"][name]["ports"]
-        assert var in p and "${SIPSAAS_BIND:-127.0.0.1}" in p, name
-        assert p.endswith(":" + cport), name
+PORTS = {
+    "agent": f"{BIND}:${{SAASBOT_PORT:-8080}}:8080",
+    "ops-gateway": f"{BIND}:${{OPS_PORT:-7681}}:7681",
+    "tickets": f"{BIND}:${{TICKETS_PORT:-8000}}:8000",
+}
+
+
+@pytest.mark.parametrize("which", ["dev", "bundle"])
+def test_ports_overridable_and_bound(which, dev, bundle):
+    compose = dev if which == "dev" else bundle
+    for name, svc in compose["services"].items():
+        if name in PORTS:
+            assert svc["ports"] == [PORTS[name]], (which, name)
+        else:
+            assert "ports" not in svc, (which, name)
+
+
+@pytest.mark.parametrize("which", ["dev", "bundle"])
+def test_tickets_on_default_and_opsnet(which, dev, bundle):
+    compose = dev if which == "dev" else bundle
+    assert compose["services"]["tickets"]["networks"] == ["default", "opsnet"]
 
 
 def test_bundle_agent_env(bundle):
     env = bundle["services"]["agent"]["environment"]
-    for k in ["GROQ_API_KEY", "GROQ_MODELS", "GEMINI_API_KEY", "GEMINI_MODEL",
-              "LLM_BACKENDS", "SAASBOT_PORT", "OPS_PORT", "BUBBLES_PORT"]:
-        assert k in env, k
+    assert set(env) == {"GROQ_API_KEY", "GROQ_MODELS", "GEMINI_API_KEY", "GEMINI_MODEL",
+                        "LLM_BACKENDS", "OPS_PORT"}
     assert env["GROQ_API_KEY"] == "${GROQ_API_KEY:-}"
+    assert env["OPS_PORT"] == "${OPS_PORT:-7681}"
     assert "host.docker.internal:host-gateway" in bundle["services"]["agent"]["extra_hosts"]
-    assert bundle["services"]["init"]["environment"]["TEAM_NAME"] == "${TEAM_NAME:-Thirsty Team}"
+
+
+@pytest.mark.parametrize("which", ["dev", "bundle"])
+def test_init_attendee_env(which, dev, bundle):
+    compose = dev if which == "dev" else bundle
+    assert compose["services"]["init"]["environment"] == {"ATTENDEE_NAME": "${ATTENDEE_NAME:-Thirsty Attendee}"}
+
+
+@pytest.mark.parametrize("which", ["dev", "bundle"])
+def test_ops_secrets_path(which, dev, bundle):
+    compose = dev if which == "dev" else bundle
+    assert "secrets:/run/sisbridge/secrets:ro" in compose["services"]["ops"]["volumes"]
+
+
+@pytest.mark.parametrize("path", [LAB / "docker-compose.yml", BUNDLE / "docker-compose.yml",
+                                  LAB / ".env.example", BUNDLE / ".env.example"])
+def test_no_old_env_names(path):
+    text = path.read_text(encoding="utf-8")
+    for old in ("SIPSAAS", "BUBBLES_PORT", "TEAM_NAME", "VENDING", "sipsaas"):
+        assert old not in text, (path.name, old)
+
+
+@pytest.mark.parametrize("path", [LAB / ".env.example", BUNDLE / ".env.example"])
+def test_env_examples_new_names(path):
+    text = path.read_text(encoding="utf-8")
+    for new in ("ATTENDEE_NAME=Thirsty Attendee", "SISBRIDGE_BIND", "TICKETS_PORT"):
+        assert new in text, (path.name, new)
 
 
 def test_bundle_env_example_has_no_values():

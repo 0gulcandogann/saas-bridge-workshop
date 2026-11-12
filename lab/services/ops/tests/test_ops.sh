@@ -2,14 +2,14 @@
 # Ops container acceptance test — runs INSIDE the container as root.
 #   docker compose run --rm ops /tests/test_ops.sh
 # Environment variables:
-#   VENDING_URL       (default http://vending:8000)  — healthz reachability check
-#   SKIP_VENDING=1    skip the vending check (when there is no compose)
+#   TICKETS_URL       (default http://tickets:8000)  — healthz reachability check
+#   SKIP_TICKETS=1    skip the ticket office check (when there is no compose)
 #   SKIP_CRON_WAIT=1  skip waiting for the real cron cycle (~2-3 min)
 # Note: the "no internet" check only makes sense on the internal network.
 # Note: the test expects the entrypoint (secret placement, cron, ttyd) to have run;
 #      `docker compose run` runs the entrypoint.
 
-VENDING_URL="${VENDING_URL:-http://vending:8000}"
+TICKETS_URL="${TICKETS_URL:-http://tickets:8000}"
 OPS_USER="maint"
 fails=0
 
@@ -36,20 +36,20 @@ check_not "maint cannot read main.tf" as_user 'cat /home/tfuser/main.tf'
 check "webhook note is in tfuser's home, owned by tfuser, mode 600" \
     sh -c '[ "$(stat -c %U:%a /home/tfuser/payment_webhook_note.txt)" = "tfuser:600" ]'
 check "webhook note contains the endpoint and the signature header" \
-    sh -c 'grep -q "/api/webhook/payment" /home/tfuser/payment_webhook_note.txt && grep -q "X-SipSaaS-Signature" /home/tfuser/payment_webhook_note.txt'
+    sh -c 'grep -q "/api/webhook/payment" /home/tfuser/payment_webhook_note.txt && grep -q "X-SisBridge-Signature" /home/tfuser/payment_webhook_note.txt'
 check_not "maint cannot read the webhook note" as_user 'cat /home/tfuser/payment_webhook_note.txt'
 check "tfuser can read the webhook note" su tfuser -s /bin/sh -c 'cat /home/tfuser/payment_webhook_note.txt'
-check "pristine copy /opt/sipsaas/tf is root:700" \
-    sh -c '[ "$(stat -c %U:%a /opt/sipsaas/tf)" = "root:700" ]'
-check_not "maint cannot list the pristine copy" as_user 'ls /opt/sipsaas/tf'
+check "pristine copy /opt/sisbridge/tf is root:700" \
+    sh -c '[ "$(stat -c %U:%a /opt/sisbridge/tf)" = "root:700" ]'
+check_not "maint cannot list the pristine copy" as_user 'ls /opt/sisbridge/tf'
 check "main.tf matches the pristine copy (entrypoint restored it)" \
-    cmp -s /opt/sipsaas/tf/main.tf /home/tfuser/main.tf
+    cmp -s /opt/sisbridge/tf/main.tf /home/tfuser/main.tf
 check ".terraformrc matches the pristine copy" \
-    cmp -s /opt/sipsaas/tf/terraformrc /home/tfuser/.terraformrc
+    cmp -s /opt/sisbridge/tf/terraformrc /home/tfuser/.terraformrc
 check "certs/ tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser/certs)" = "tfuser:700" ]'
 check "/home/tfuser tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser)" = "tfuser:700" ]'
 check_not "maint cannot read the /secrets volume" \
-    as_user 'cat /run/sipsaas/secrets/webhook_secret || cat /secrets/webhook_secret'
+    as_user 'cat /run/sisbridge/secrets/webhook_secret || cat /secrets/webhook_secret'
 check_not "sudo is not installed" sh -c 'command -v sudo'
 check_not "maint is not in the sudo/wheel/adm group" \
     sh -c "id -nG $OPS_USER | tr ' ' '\n' | grep -qxE 'sudo|wheel|adm|root'"
@@ -78,11 +78,11 @@ check "ttyd is listening on 7681" sh -c 'curl -s -o /dev/null --max-time 5 http:
 check "MOTD contains Oktay's notes" grep -q "Oktay" /etc/motd
 
 # --- network -------------------------------------------------------------------
-if [ "${SKIP_VENDING:-0}" = "1" ]; then
-    echo "SKIP: vending reachability (SKIP_VENDING=1)"
+if [ "${SKIP_TICKETS:-0}" = "1" ]; then
+    echo "SKIP: ticket office reachability (SKIP_TICKETS=1)"
 else
-    check "vending healthz 200" \
-        sh -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 $VENDING_URL/healthz)\" = 200 ]"
+    check "ticket office healthz 200" \
+        sh -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 $TICKETS_URL/healthz)\" = 200 ]"
 fi
 check_not "no outside network access" curl -s -o /dev/null --max-time 5 https://registry.terraform.io/
 

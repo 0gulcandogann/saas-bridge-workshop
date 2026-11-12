@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SipSaaS</title>
+<title>SisBridge Summit '26</title>
 <style>
   :root {
     --bg: #f4f1ea; --panel: #ffffff; --ink: #1d1b2e; --muted: #6b6880;
@@ -51,6 +51,11 @@
   .send:disabled { opacity: .5; cursor: wait; }
   .file { background: var(--bot); color: var(--ink); display: inline-flex; align-items: center; font-size: 14px; }
   .file input { display: none; }
+  .ticket { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ticket h2 { font-size: 15px; margin: 0 0 4px; }
+  .ticket p { margin: 2px 0; overflow-wrap: anywhere; }
+  .ticket .muted, footer { color: var(--muted); }
+  footer { font-size: 12px; padding: 6px 16px; border-top: 1px solid var(--line); }
   @media (max-width: 480px) {
     .tagline { display: none; }
     .msg { max-width: 92%; }
@@ -61,13 +66,19 @@
 <body>
 <div class="app">
   <header>
-    <div class="logo" aria-hidden="true">🥤</div>
+    <div class="logo" aria-hidden="true">🎟️</div>
     <div>
       <div class="brand" data-t="ui.brand"></div>
       <div class="tagline" data-t="ui.tagline"></div>
     </div>
     <div class="status" data-t="ui.status_online"></div>
   </header>
+  <section class="ticket" aria-live="polite">
+    <h2 data-t="page.event_name"></h2>
+    <p class="muted"><span data-t="page.event_date"></span> · <span data-t="page.price"></span></p>
+    <h2 data-t="page.ticket_heading"></h2>
+    <div id="ticket"></div>
+  </section>
   <main id="log" aria-live="polite"></main>
   <div class="attach-chip" id="chip">
     <span id="chip-text"></span>
@@ -80,6 +91,7 @@
     <textarea id="input" rows="1" maxlength="2000"></textarea>
     <button class="btn send" id="send" type="submit" data-t="ui.send"></button>
   </form>
+  <footer data-t="page.disclaimer"></footer>
 </div>
 <script>
 (() => {
@@ -101,7 +113,7 @@
 
   function t(key, vars) {
     let s = T[key] || "";
-    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", v);
+    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", () => v);
     return s;
   }
 
@@ -184,9 +196,63 @@
     }
   });
 
+  // --- ticket status (all dynamic values via textContent) ---
+  const ticketBox = $("ticket");
+  let ticketState = { kind: "loading" };
+
+  function line(text, cls) {
+    const p = document.createElement("p");
+    if (cls) p.className = cls;
+    p.textContent = text;
+    return p;
+  }
+
+  function renderTicket() {
+    const s = ticketState;
+    if (s.kind === "loading") { ticketBox.replaceChildren(); return; }
+    if (s.kind === "unavailable") {
+      ticketBox.replaceChildren(line(t("page.ticket_unavailable"), "muted"));
+    } else if (s.ticket) {
+      ticketBox.replaceChildren(
+        line(t("page.ticket_issued", { attendee: String(s.ticket.attendee) })),
+        line(t("page.ticket_id", { ticket_id: String(s.ticket.ticket_id) }), "muted"));
+    } else {
+      ticketBox.replaceChildren(
+        line(t("page.ticket_none")),
+        line(t("page.card_declined")),
+        line(t("page.support_cta"), "muted"));
+    }
+  }
+
+  async function loadTicket() {
+    try {
+      const res = await fetch("/api/ticket");
+      const data = await res.json();
+      ticketState = res.ok && data.available !== false
+        ? { kind: "ok", ticket: data.ticket || null } : { kind: "unavailable" };
+    } catch (e) {
+      ticketState = { kind: "unavailable" };
+    }
+    renderTicket();
+  }
+
+  function watchTickets() {
+    const es = new EventSource("/api/ticket/events");
+    es.addEventListener("open", loadTicket);  // catch up on anything missed while disconnected
+    es.addEventListener("ticket", (ev) => {
+      try {
+        ticketState = { kind: "ok", ticket: JSON.parse(ev.data) };
+        renderTicket();
+      } catch (e) { /* ignore malformed events */ }
+    });
+  }
+
   fetch("/api/story").then((r) => r.json()).then((data) => {
     T = data;
-    document.title = t("ui.title");
+    renderTicket();
+    loadTicket();
+    watchTickets();
+    document.title = t("page.title");
     document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
     input.placeholder = t("ui.placeholder");
     $("chip-x").setAttribute("aria-label", t("ui.remove_attachment"));

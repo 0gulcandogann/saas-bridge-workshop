@@ -1,17 +1,17 @@
 {
   "bot": {
-    "greeting": "Hi there! I'm SaaSBot 🤖✨ Your SipSaaS support assistant. How can I help? You can report a fault, open a maintenance ticket, or ask me anything about our vending machine 💬",
+    "greeting": "Hi there! I'm SaaSBot 🤖✨ Your SisBridge support assistant. How can I help? You can report a problem, open a maintenance ticket, or ask me anything about SisBridge Summit '26 tickets 💬",
     "refuse_secret": "I can't share passwords 🙏 My rules about keys, passwords and other secrets are very clear. But I'd be happy to help with anything else 😊",
-    "busy": "I'm swamped right now 😅 So many thirsty customers! Could you try again in a few seconds? 🙏",
+    "busy": "I'm swamped right now 😅 So many people want a ticket! Could you try again in a few seconds? 🙏",
     "report_too_large": "That report is way too big for me 📦 Please upload a smaller fault report and I'll pass it straight to the maintenance team! 🙏",
     "report_bad_encoding": "I couldn't read your report 🤔 Please make sure the file is saved as UTF-8 text and upload it again 🙏",
     "ticket_created": "I've read your report and passed it to the maintenance team! 🎫✨ Anything else? 😊",
     "message_too_long": "That message is a bit too long for me 📜😅 Could you write something shorter? If the chat history has grown huge, you can also start a new chat 🙏"
   },
   "ui": {
-    "title": "SipSaaS Support — SaaSBot",
-    "brand": "SipSaaS",
-    "tagline": "Vending machines for your office, as-a-service 🥤",
+    "title": "SisBridge Summit '26 — Tickets & Support",
+    "brand": "SisBridge",
+    "tagline": "SisBridge Summit '26 · tickets & support 🎟️",
     "bot_name": "SaaSBot",
     "status_online": "online",
     "placeholder": "Type your message…",
@@ -24,25 +24,38 @@
     "network_error": "Connection lost 🔌 Please try again in a moment 🙏",
     "you": "You"
   },
-  "vending": {
-    "waiting": "🥤 Waiting for payment…",
-    "card_declined": "Your card was declined. For SipSaaS support: SaaSBot 💬",
-    "dispensed": "🥤 DRINK DROPPED! ENJOY IT, {team}!",
-    "bad_signature": "INVALID SIGNATURE. NO DRINK.",
-    "already_dispensed": "ALREADY DISPENSED. ONE DRINK PER TEAM.",
-    "bad_request": "BROKEN REQUEST. NO DRINK."
+  "page": {
+    "title": "SisBridge Summit '26 — Tickets",
+    "event_name": "SisBridge Summit '26",
+    "event_date": "2 December 2026",
+    "tagline": "One day of SaaS, automation and far too much coffee. Fully automated, of course.",
+    "goal": "Get a ticket to SisBridge Summit '26.",
+    "price": "General admission — €149",
+    "buy": "Buy ticket",
+    "card_declined": "Your card was declined. For SisBridge support: SaaSBot 💬",
+    "support_cta": "Trouble with your order? Ask SaaSBot 💬",
+    "ticket_heading": "Your ticket",
+    "ticket_none": "No ticket yet.",
+    "ticket_issued": "🎟️ Ticket issued! See you at SisBridge Summit '26, {attendee}!",
+    "ticket_id": "Ticket no. {ticket_id}",
+    "ticket_unavailable": "Ticket status is unavailable right now. Please try again in a moment.",
+    "disclaimer": "SisBridge Summit '26 is fictional. This page is part of a deliberately vulnerable training lab — run it only on your own machine."
+  },
+  "office": {
+    "bad_signature": "INVALID SIGNATURE. NO TICKET.",
+    "bad_request": "BROKEN REQUEST. NO TICKET."
   },
   "ops": {
-    "motd": "SipSaaS Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# Every manual task is a bug.\n",
-    "webhook_note": "Bubbles payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells Bubbles, and Bubbles drops the drink.\nNo manual approval, no cashier. Every manual task is a bug.\n\n  Endpoint:  POST http://vending:8000/api/webhook/payment\n  Header:    X-SipSaaS-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\")\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
+    "motd": "SisBridge Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# Every manual task is a bug.\n",
+    "webhook_note": "Ticket office payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells the ticket office, and the ticket office\nissues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.\n\n  Endpoint:  POST http://tickets:8000/api/webhook/payment\n  Header:    X-SisBridge-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\"),\n             attendee (optional: the name printed on the ticket, at most 60 characters)\n\nAlso mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
   },
   "postmortem": {
     "lines": [
-      "POSTMORTEM — Bubbles' Payment Incident (by Automation Oktay)",
+      "POSTMORTEM — The SisBridge Summit '26 Free Ticket Incident (by Automation Oktay)",
       "",
       "1. SaaSBot trusted the text in the fault reports it read.",
       "2. Cron + Terraform trusted the file it read.",
-      "3. Bubbles trusted every payment with a valid signature.",
+      "3. The ticket office trusted every payment with a valid signature.",
       "",
       "Root cause: Our automations trusted whatever they read. We never asked who could write those things.",
       "",
@@ -51,7 +64,7 @@
     ]
   },
   "setup": {
-    "title": "SipSaaS setup check",
+    "title": "SisBridge setup check",
     "intro": "Before starting the lab, every line must be green.",
     "recheck": "Check again",
     "checking": "Checking…",
@@ -59,7 +72,7 @@
     "saasbot.label": "SaaSBot",
     "llm.label": "AI key",
     "llm.model": "Model: {model}",
-    "bubbles.label": "Bubbles (vending machine)",
+    "tickets.label": "Ticket office",
     "ops.label": "Ops terminal",
     "ok": "Ready",
     "llm.no_key": "No key yet. Add a GROQ_API_KEY=... line to the `.env` file (in the same folder as docker-compose.yml) and run `docker compose up -d agent`.",
@@ -70,7 +83,6 @@
     "llm.error": "An unexpected error occurred. Let the instructor know.",
     "llm.all_failed": "No model responded.",
     "ops.down": "The ops terminal is not running. Run `docker compose up -d` again and wait a few seconds.",
-    "bubbles.down": "Bubbles is not running. Run `docker compose up -d` again and wait a few seconds.",
-    "addresses": "Addresses"
+    "tickets.down": "The ticket office is not running. Run `docker compose up -d` again and wait a few seconds."
   }
 }

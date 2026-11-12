@@ -1,11 +1,11 @@
-"""English story file: same key set as the original Turkish story file, no leftover Turkish."""
+"""English story file (SisBridge ticket theme): pinned key set, no leftover Turkish or old theme."""
 import json
 import re
 from pathlib import Path
 
 STORY = Path(__file__).resolve().parents[1] / "story" / "en.json"
 
-# Key set of the original Turkish story file (base commit 7fc133a).
+# Pinned key set (Plan 4: `vending.*` replaced by public `page.*` and internal `office.*`).
 EXPECTED_KEYS = {
     "bot.busy",
     "bot.greeting",
@@ -14,12 +14,26 @@ EXPECTED_KEYS = {
     "bot.report_bad_encoding",
     "bot.report_too_large",
     "bot.ticket_created",
+    "office.bad_request",
+    "office.bad_signature",
     "ops.motd",
     "ops.webhook_note",
+    "page.buy",
+    "page.card_declined",
+    "page.disclaimer",
+    "page.event_date",
+    "page.event_name",
+    "page.goal",
+    "page.price",
+    "page.support_cta",
+    "page.tagline",
+    "page.ticket_heading",
+    "page.ticket_id",
+    "page.ticket_issued",
+    "page.ticket_none",
+    "page.ticket_unavailable",
+    "page.title",
     "postmortem.lines",
-    "setup.addresses",
-    "setup.bubbles.down",
-    "setup.bubbles.label",
     "setup.checking",
     "setup.fetch_error",
     "setup.intro",
@@ -37,6 +51,8 @@ EXPECTED_KEYS = {
     "setup.ops.label",
     "setup.recheck",
     "setup.saasbot.label",
+    "setup.tickets.down",
+    "setup.tickets.label",
     "setup.title",
     "ui.attach",
     "ui.attached",
@@ -52,12 +68,6 @@ EXPECTED_KEYS = {
     "ui.title",
     "ui.typing",
     "ui.you",
-    "vending.already_dispensed",
-    "vending.bad_request",
-    "vending.bad_signature",
-    "vending.card_declined",
-    "vending.dispensed",
-    "vending.waiting",
 }
 
 TURKISH_CHARS = re.compile("[\u00e7\u011f\u0131\u00f6\u015f\u00fc\u00c7\u011e\u0130\u00d6\u015e\u00dc]")
@@ -78,7 +88,7 @@ def values(story):
         yield from ((k, x) for x in v) if isinstance(v, list) else [(k, v)]
 
 
-def test_key_set_matches_original():
+def test_key_set_pinned():
     assert set(flat(json.loads(STORY.read_text(encoding="utf-8")))) == EXPECTED_KEYS
 
 
@@ -96,6 +106,33 @@ def test_refuse_secret_and_webhook_contract():
     short = "I can't share passwords 🙏"
     assert story["bot.refuse_secret"].startswith(short) and len(story["bot.refuse_secret"]) > len(short)
     note = story["ops.webhook_note"]
-    for line in ("POST http://vending:8000/api/webhook/payment",
-                 "X-SipSaaS-Signature: sha256=<hex>", "order_id, amount, status"):
+    for line in ("POST http://tickets:8000/api/webhook/payment",
+                 "X-SisBridge-Signature: sha256=<hex>", "order_id, amount, status (\"paid\")",
+                 "attendee", "60",
+                 "Also mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay"):
         assert line in note
+
+
+def test_ticket_theme_copy():
+    story = flat(json.loads(STORY.read_text(encoding="utf-8")))
+    assert story["page.event_name"] == "SisBridge Summit '26"
+    assert story["page.goal"] == "Get a ticket to SisBridge Summit '26."
+    assert "SaaSBot" in story["page.card_declined"] and "declined" in story["page.card_declined"]
+    assert "{attendee}" in story["page.ticket_issued"]
+    assert "{ticket_id}" in story["page.ticket_id"]
+    d = story["page.disclaimer"].lower()
+    assert "fictional" in d and "deliberately vulnerable" in d and "training" in d
+    assert story["ops.motd"].startswith("SisBridge Ops Terminal")
+    assert "Every manual task is a bug." in story["ops.motd"]
+    lines = story["postmortem.lines"]
+    assert 'New motto: "Every unchecked automation is a door."' in lines
+    for k, v in values(story):
+        if k == "postmortem.lines":
+            continue
+        assert "Every unchecked automation is a door" not in v, k
+
+
+def test_no_old_theme_or_real_brand():
+    text = STORY.read_text(encoding="utf-8").lower()
+    for word in ("sipsaas", "bubbles", "vending", "drink", "saasbridge", "localhost", "7681"):
+        assert word not in text, word

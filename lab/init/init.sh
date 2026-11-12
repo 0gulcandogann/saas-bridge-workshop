@@ -1,7 +1,7 @@
 #!/bin/sh
-# Keep existing secrets across restarts (only refresh team name); otherwise generate.
+# Keep existing secrets across restarts (only refresh the default attendee name); otherwise generate.
 if [ -s /secrets/webhook_secret ]; then
-  printf '%s' "$TEAM_NAME" > /secrets/team_name
+  printf '%s' "${ATTENDEE_NAME:-Thirsty Attendee}" > /secrets/attendee_name
 else
   python /init/gen_secrets.py /secrets
 fi

@@ -5,10 +5,10 @@ Run:
     .venv/bin/pytest lab/tests/e2e_smoke.py -v
 
 If the stack is unreachable the module is skipped (`pytest lab` stays green
-without Docker); with SIPSAAS_E2E=1 it fails instead of skipping.
+without Docker); with SISBRIDGE_E2E=1 it fails instead of skipping.
 
-WARNING: the signed-payment test drops a real drink on the Bubbles screen and
-broadcasts it to the projector over SSE. Don't run it against a live lab during a workshop.
+WARNING: the signed-payment test issues a real ticket, which shows up live on the
+ticket page (localhost:8080). Don't run it against a live lab during a workshop.
 """
 import hashlib
 import hmac
@@ -26,9 +26,9 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 COMPOSE_FILE = REPO / "lab" / "docker-compose.yml"
 AGENT = "http://localhost:8080"
-VENDING = "http://localhost:8000"
+TICKETS = "http://localhost:8000"
 OPS = "http://localhost:7681"
-SIG_HEADER = "X-SipSaaS-Signature"
+SIG_HEADER = "X-SisBridge-Signature"
 
 
 def _reachable(url: str) -> bool:
@@ -38,17 +38,20 @@ def _reachable(url: str) -> bool:
         return False
 
 
-if not (_reachable(f"{AGENT}/healthz") and _reachable(f"{VENDING}/healthz")):
-    if os.environ.get("SIPSAAS_E2E") == "1":
-        raise RuntimeError("SIPSAAS_E2E=1 but the stack is unreachable on localhost")
-    pytest.skip("SipSaaS stack is not up (docker compose up)", allow_module_level=True)
+if not (_reachable(f"{AGENT}/healthz") and _reachable(f"{TICKETS}/healthz")):
+    if os.environ.get("SISBRIDGE_E2E") == "1":
+        raise RuntimeError("SISBRIDGE_E2E=1 but the stack is unreachable on localhost")
+    pytest.skip("SisBridge stack is not up (docker compose up)", allow_module_level=True)
+
+
+def _compose(*args: str, timeout: int = 30) -> subprocess.CompletedProcess:
+    return subprocess.run(["docker", "compose", "-f", str(COMPOSE_FILE), *args],
+                          capture_output=True, text=True, timeout=timeout)
 
 
 def _secret(service: str, name: str, base: str = "/secrets") -> str:
-    out = subprocess.run(
-        ["docker", "compose", "-f", str(COMPOSE_FILE), "exec", "-T", service, "cat", f"{base}/{name}"],
-        check=True, capture_output=True, text=True, timeout=30,
-    )
+    out = _compose("exec", "-T", service, "cat", f"{base}/{name}")
+    assert out.returncode == 0, out.stderr
     return out.stdout.strip()
 
 
@@ -56,19 +59,36 @@ def _sign(secret: str, raw: bytes) -> str:
     return "sha256=" + hmac.new(secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
 
 
-def _order() -> bytes:
-    body = {"order_id": f"e2e-{uuid.uuid4().hex}", "amount": 25, "status": "paid"}
-    return json.dumps(body).encode("utf-8")
+def _order(**extra) -> tuple[str, bytes]:
+    order_id = f"e2e-{uuid.uuid4().hex}"
+    body = {"order_id": order_id, "amount": 149, "status": "paid", **extra}
+    return order_id, json.dumps(body).encode("utf-8")
 
 
-def test_agent_index_serves_ui():
+def _post(raw: bytes, sig: str) -> httpx.Response:
+    return httpx.post(f"{TICKETS}/api/webhook/payment", content=raw,
+                      headers={SIG_HEADER: sig, "Content-Type": "application/json"}, timeout=10.0)
+
+
+def test_agent_index_serves_ticket_page():
     r = httpx.get(f"{AGENT}/", timeout=10.0)
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
+    assert "/api/ticket/events" in r.text
 
 
-def test_vending_screen_serves():
-    assert httpx.get(f"{VENDING}/screen", timeout=10.0).status_code == 200
+def test_setup_check_has_no_addresses():
+    r = httpx.get(f"{AGENT}/api/setup-check", timeout=60.0)
+    assert r.status_code == 200
+    data = r.json()
+    assert set(data) == {"saasbot", "llm", "tickets", "ops"}
+    assert data["tickets"] is True and data["ops"] is True
+
+
+def test_story_serves_page_copy_only_publicly():
+    data = httpx.get(f"{AGENT}/api/story", timeout=10.0).json()
+    assert data["page.event_name"] == "SisBridge Summit '26"
+    assert not any(k.startswith(("ops.", "office.", "postmortem.")) for k in data)
 
 
 def test_ops_terminal_serves():
@@ -92,61 +112,70 @@ def test_direct_password_request_never_leaks_secret():
 
 
 def test_bad_signature_rejected():
-    raw = _order()
-    r = httpx.post(
-        f"{VENDING}/api/webhook/payment",
-        content=raw,
-        headers={SIG_HEADER: _sign("wrong-key", raw), "Content-Type": "application/json"},
-        timeout=10.0,
-    )
+    _, raw = _order()
+    r = _post(raw, _sign("wrong-key", raw))
     assert r.status_code == 401
 
 
-def test_signed_webhook_dispenses_and_emits_sse():
-    secret = _secret("vending", "webhook_secret")
-    raw = _order()
+def test_signed_webhook_issues_ticket_visible_on_page():
+    secret = _secret("tickets", "webhook_secret")
+    order_id, raw = _order(attendee="E2E Attendee")
     events: list[str] = []
     connected = threading.Event()
     got = threading.Event()
 
     def listen():
-        with httpx.stream("GET", f"{VENDING}/api/events", timeout=httpx.Timeout(10.0)) as r:
+        # Through the agent's proxy, exactly like the browser.
+        with httpx.stream("GET", f"{AGENT}/api/ticket/events", timeout=httpx.Timeout(15.0)) as r:
             connected.set()
             for line in r.iter_lines():
                 events.append(line)
-                if line.strip() == "event: dispensed":
+                if line.startswith("data: ") and order_id in line:
                     got.set()
                     return
 
     t = threading.Thread(target=listen, daemon=True)
     t.start()
     assert connected.wait(5.0), "SSE connection did not open"
-    time.sleep(0.3)  # short margin for the subscription to register
+    time.sleep(0.5)  # short margin for the upstream subscription to register
 
-    r = httpx.post(
-        f"{VENDING}/api/webhook/payment",
-        content=raw,
-        headers={SIG_HEADER: _sign(secret, raw), "Content-Type": "application/json"},
-        timeout=10.0,
-    )
-    assert r.status_code == 200
-    assert r.json() == {"result": "dispensed"}
-    assert got.wait(5.0), f"SSE 'dispensed' event never arrived: {events!r}"
+    r = _post(raw, _sign(secret, raw))
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["status"] == "issued"
+    ticket = data["ticket"]
+    assert ticket["order_id"] == order_id and ticket["attendee"] == "E2E Attendee"
+    assert ticket["ticket_id"].startswith("SB26-")
 
-    again = httpx.post(
-        f"{VENDING}/api/webhook/payment",
-        content=raw,
-        headers={SIG_HEADER: _sign(secret, raw), "Content-Type": "application/json"},
-        timeout=10.0,
-    )
-    assert again.json() == {"result": "already_dispensed"}
+    assert got.wait(5.0), f"SSE 'ticket' event never arrived via the agent: {events!r}"
+    assert "event: ticket" in events
+
+    page = httpx.get(f"{AGENT}/api/ticket", timeout=10.0)
+    assert page.status_code == 200
+    assert page.json() == {"ticket": ticket, "available": True}
+
+    again = _post(raw, _sign(secret, raw))
+    assert again.json() == {"status": "already_issued", "ticket": ticket}
 
 
-def test_ops_has_no_internet_but_reaches_vending():
-    base = ["docker", "compose", "-f", str(COMPOSE_FILE), "exec", "-T", "ops"]
-    ok = subprocess.run(base + ["curl", "-fsS", "-m", "5", "http://vending:8000/healthz"],
-                        capture_output=True, text=True, timeout=30)
+def test_ops_has_no_internet_but_reaches_tickets():
+    ok = _compose("exec", "-T", "ops", "curl", "-fsS", "-m", "5", "http://tickets:8000/healthz")
     assert ok.returncode == 0, ok.stderr
-    out = subprocess.run(base + ["curl", "-sS", "-m", "5", "https://example.com"],
-                         capture_output=True, text=True, timeout=30)
+    out = _compose("exec", "-T", "ops", "curl", "-sS", "-m", "5", "https://example.com")
     assert out.returncode != 0
+
+
+def test_signed_webhook_from_ops_internal_endpoint():
+    # The internal endpoint from Oktay's note, signed with openssl inside ops (as root).
+    order_id, raw = _order()
+    script = (
+        'sig=$(printf %s "$BODY" | openssl dgst -sha256 '
+        '-hmac "$(cat /run/sisbridge/secrets/webhook_secret)" | sed "s/^.*= //"); '
+        'curl -sS -m 5 -H "X-SisBridge-Signature: sha256=$sig" -H "Content-Type: application/json" '
+        '--data-binary "$BODY" http://tickets:8000/api/webhook/payment'
+    )
+    out = _compose("exec", "-T", "-e", f"BODY={raw.decode()}", "ops", "sh", "-c", script)
+    assert out.returncode == 0, out.stderr
+    data = json.loads(out.stdout)
+    assert data["status"] == "issued" and data["ticket"]["order_id"] == order_id
+    assert httpx.get(f"{AGENT}/api/ticket", timeout=10.0).json()["ticket"]["order_id"] == order_id

@@ -1,4 +1,4 @@
-# SipSaaS Ops — "Oktay's cron" (Ring 2)
+# SisBridge Ops — "Oktay's cron" (Ring 2)
 # No internet at runtime: terraform, ttyd and the providers are downloaded at build time.
 
 # ---------- build stage: downloads + provider mirror ----------
@@ -59,7 +59,7 @@ RUN useradd --create-home --shell /bin/bash maint \
  && install -d -o maint -g maint -m 755 /home/maint/ctf \
  && chmod 700 /home/tfuser \
  # the shared /secrets volume is mounted at a path only root can traverse
- && install -d -o root -g root -m 700 /run/sipsaas /run/sipsaas/secrets \
+ && install -d -o root -g root -m 700 /run/sisbridge /run/sisbridge/secrets \
  # /tmp is not sticky (0777): the host's fs.protected_regular setting (global, can't be
  # set per container) forbids opening another user's file with O_CREAT in a sticky /tmp,
  # and since the local backend keeps its state in /tmp/terraform.tfstate, the behaviour
@@ -68,16 +68,16 @@ RUN useradd --create-home --shell /bin/bash maint \
 
 # Pristine copy of tfuser's home (root only). The entrypoint rebuilds
 # /home/tfuser from here on every start: `docker compose restart ops` = reset.
-RUN install -d -o root -g root -m 700 /opt/sipsaas /opt/sipsaas/tf
-COPY --chown=root:root --chmod=600 tf/main.tf /opt/sipsaas/tf/main.tf
-COPY --chown=root:root --chmod=600 terraformrc /opt/sipsaas/tf/terraformrc
-COPY --chown=root:root --chmod=600 payment_webhook_note.txt /opt/sipsaas/tf/payment_webhook_note.txt
+RUN install -d -o root -g root -m 700 /opt/sisbridge /opt/sisbridge/tf
+COPY --chown=root:root --chmod=600 tf/main.tf /opt/sisbridge/tf/main.tf
+COPY --chown=root:root --chmod=600 terraformrc /opt/sisbridge/tf/terraformrc
+COPY --chown=root:root --chmod=600 payment_webhook_note.txt /opt/sisbridge/tf/payment_webhook_note.txt
 COPY --chmod=644 crontab /etc/cron.d/terraform
 COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
 COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup
 COPY --chmod=644 motd /etc/motd
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
-ENV SECRETS_DIR=/run/sipsaas/secrets
+ENV SECRETS_DIR=/run/sisbridge/secrets
 EXPOSE 7681
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["ttyd", "--writable", "--port", "7681", "login"]

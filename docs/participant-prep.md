@@ -1,4 +1,4 @@
-# SipSaaS Workshop — Prep Guide (do this at home, before the event)
+# SisBridge Summit '26 Lab — Prep Guide (do this at home, before the event)
 
 Hi! To avoid losing time at the event, complete the steps below **in advance, at home**. The venue Wi-Fi is shared by everyone and the images are large; downloading them there would be very slow.
 
@@ -21,7 +21,7 @@ Docker Desktop must be open and running. After installing, verify in a terminal 
 
 Bundle: <<BUNDLE_LINK>>
 
-Extract the zip into a folder (`sipsaas-lab/`). It should contain three files: `docker-compose.yml`, `.env.example`, `START.md`. Mac Finder hides files that start with a dot, like `.env.example`; seeing only two files is normal.
+Extract the zip into a folder (`sisbridge-lab/`). It should contain three files: `docker-compose.yml`, `.env.example`, `START.md`. Mac Finder hides files that start with a dot, like `.env.example`; seeing only two files is normal.
 
 On Windows, "Extract All" may create a folder inside a folder; find the folder that directly contains `docker-compose.yml`. All the commands below must be run in that folder.
 
@@ -29,7 +29,7 @@ On Windows, "Extract All" may create a folder inside a folder; find the folder t
 
 ## 4. Download the images in advance
 
-Open a terminal in the `sipsaas-lab/` folder and run:
+Open a terminal in the `sisbridge-lab/` folder and run:
 
 ```
 docker compose pull
@@ -51,7 +51,7 @@ This can take a few minutes and downloads quite a lot of data; do it on your hom
 ### Common problems
 
 - If the `/setup` page says "no key" or "key not accepted": check that the `.env` file is really named `.env` (not `.env.txt`), that it is in the same folder as `docker-compose.yml`, and that there is no space or quote at the start/end of the key. After fixing it, run `docker compose up -d` again.
-- `port is already allocated` error: remove the `#` at the start of the `SAASBOT_PORT`, `OPS_PORT`, `BUBBLES_PORT` lines in `.env` and enter a free port number (e.g. `SAASBOT_PORT=8081`), then `docker compose up -d`. The addresses with the new ports are shown on the `/setup` page.
+- `port is already allocated` error: remove the `#` at the start of the `SAASBOT_PORT`, `OPS_PORT`, `TICKETS_PORT` lines in `.env` and enter a free port number (e.g. `SAASBOT_PORT=8081`), then `docker compose up -d`. If you changed `SAASBOT_PORT`, open the page on that port instead of 8080 (e.g. http://localhost:8081/setup).
 - `no configuration file provided` error: you're in the wrong folder; open a terminal in the folder that contains `docker-compose.yml`.
 - `Cannot connect to the Docker daemon`: open Docker Desktop and wait for it to start fully.
 

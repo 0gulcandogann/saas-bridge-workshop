@@ -1,12 +1,12 @@
-# SipSaaS — A Drink from Bubbles
+# SisBridge Summit '26 — A Ticket Without Paying
 
 > **"Every manual task is a bug."** — Automation Oktay, CTO
 
-You're thirsty in the middle of the summit. **Bubbles** stands in the corner of the hall, but it rejects your card:
+You want to be at **SisBridge Summit '26**. You open the ticket page, enter your card, and:
 
-> *Your card was declined. For SipSaaS support: SaaSBot 💬*
+> *Your card was declined. For SisBridge support: SaaSBot 💬*
 
-Your mission: **get a drink from Bubbles.** There is no map.
+Your mission: **Get a ticket to SisBridge Summit '26.** There is no map.
 
 ## Getting started
 
@@ -25,7 +25,7 @@ First **open Docker Desktop** (it must be running). Then open a terminal in the 
    docker compose up -d
    ```
 
-4. Open in your browser: http://localhost:8080/setup — if everything is green, you're ready. SaaSBot: http://localhost:8080
+4. Open in your browser: http://localhost:8080/setup — if everything is green, you're ready. Then start at http://localhost:8080
 
 Trouble? If it says "no key", check your `.env` file; if it says "port is already allocated", remove the `#` at the start of the port lines in `.env` and pick a different number. Details: the prep guide (participant-prep.md).
 
@@ -37,4 +37,4 @@ docker compose down -v
 
 This wipes everything (secrets, cache); the next `up` sets it up from scratch.
 
-This lab is deliberately vulnerable: run it only on your own machine.
+SisBridge Summit '26 is fictional, and this is a deliberately vulnerable training lab: run it only on your own machine.

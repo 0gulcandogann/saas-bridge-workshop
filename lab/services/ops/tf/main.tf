@@ -1,4 +1,4 @@
-# Refreshes the ops.sipsaas.internal certificate. Cron runs it every minute. — Oktay
+# Refreshes the ops.sisbridge.internal certificate. Cron runs it every minute. — Oktay
 # TODO: move the state somewhere safe at some point — Oktay
 
 terraform {
@@ -27,11 +27,11 @@ resource "tls_self_signed_cert" "ops" {
   private_key_pem = tls_private_key.ops.private_key_pem
 
   subject {
-    common_name  = "ops.sipsaas.internal"
-    organization = "SipSaaS"
+    common_name  = "ops.sisbridge.internal"
+    organization = "SisBridge"
   }
 
-  dns_names             = ["ops.sipsaas.internal", "ops"]
+  dns_names             = ["ops.sisbridge.internal", "ops"]
   validity_period_hours = 24
   early_renewal_hours   = 12
 

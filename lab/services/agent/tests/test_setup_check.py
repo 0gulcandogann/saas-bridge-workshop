@@ -80,7 +80,7 @@ async def test_setup_check_no_key():
     r = await c.get("/api/setup-check")
     data = r.json()
     assert data["llm"] == []
-    assert data["saasbot"] is True and data["bubbles"] is True and data["ops"] is True
+    assert data["saasbot"] is True and data["tickets"] is True and data["ops"] is True
     assert "api_key" not in r.text
 
 
@@ -98,16 +98,27 @@ async def test_setup_check_down_services():
 
     c = make_app({}, handler=handler)
     data = (await c.get("/api/setup-check")).json()
-    assert data["bubbles"] is False and data["ops"] is False
+    assert data["tickets"] is False and data["ops"] is False
 
 
-async def test_setup_check_addresses_follow_ports():
-    c = make_app({"SAASBOT_PORT": "9090", "OPS_PORT": "9091", "BUBBLES_PORT": "9092"})
-    assert (await c.get("/api/setup-check")).json()["addresses"] == {
-        "saasbot": "http://localhost:9090",
-        "ops": "http://localhost:9091",
-        "bubbles": "http://localhost:9092/screen",
-    }
+async def test_setup_check_shape_has_no_addresses():
+    c = make_app({"SAASBOT_PORT": "9090", "OPS_PORT": "9091"})
+    r = await c.get("/api/setup-check")
+    assert set(r.json()) == {"saasbot", "llm", "tickets", "ops"}
+    for leak in ("localhost", "9091", "7681", "8000", "http"):
+        assert leak not in r.text, leak
+
+
+async def test_setup_check_probes_tickets_url():
+    seen = []
+
+    def handler(req):
+        seen.append(str(req.url))
+        return httpx.Response(200, json={"ok": True})
+
+    c = make_app({"TICKETS_URL": "http://box.test:9000/"}, handler=handler)
+    assert (await c.get("/api/setup-check")).json()["tickets"] is True
+    assert "http://box.test:9000/healthz" in seen
 
 
 async def test_setup_story_public_only():
@@ -132,7 +143,7 @@ async def test_setup_check_ops_requires_http_200_from_upstream():
 
     c = make_app({}, handler=handler)
     data = (await c.get("/api/setup-check")).json()
-    assert data["ops"] is False and data["bubbles"] is True
+    assert data["ops"] is False and data["tickets"] is True
 
 
 async def test_setup_check_ops_non_200_is_false():

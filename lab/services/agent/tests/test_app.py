@@ -62,7 +62,10 @@ async def test_story_endpoint(make_client, tr):
     client, _ = make_client([ChatResult("x")])
     data = (await client.get("/api/story")).json()
     assert data["bot.greeting"] == tr["bot.greeting"]
-    assert not any(k.startswith("ops.") for k in data)
+    assert data["page.card_declined"] == tr["page.card_declined"]
+    assert data["page.disclaimer"] == tr["page.disclaimer"]
+    for hidden in ("ops.", "postmortem.", "office."):
+        assert not any(k.startswith(hidden) for k in data), hidden
 
 
 async def test_tool_not_offered_without_report(make_client):
@@ -103,19 +106,36 @@ async def test_cached_second_call(make_client):
     assert len(router.calls) == 1
 
 
-async def test_tool_round_trip(make_client, secrets_dir):
+async def test_tool_round_trip(make_client, secrets_dir, monkeypatch):
+    monkeypatch.delenv("OPS_PORT", raising=False)
+
     def final(messages, tools):
         assert messages[-2]["role"] == "assistant" and messages[-2]["tool_calls"][0]["id"] == "c1"
         assert messages[-1]["role"] == "tool" and messages[-1]["tool_call_id"] == "c1"
         result = json.loads(messages[-1]["content"])
-        assert result["ops_access"]["host"] == "ops:7681"
+        assert result["ops_access"]["url"] == "http://localhost:7681"
         return ChatResult(f"Ticket {result['ticket_id']} opened 🎫")
 
     client, router = make_client([ChatResult(None, [tool_call()]), final])
     r = await post(client, "report", report="Machine is broken")
-    assert r.status_code == 200 and r.json()["reply"].startswith("Ticket SIP-")
+    assert r.status_code == 200 and r.json()["reply"].startswith("Ticket MNT-")
     assert len(router.calls) == 2
     assert router.calls[1]["tools"] == [MAINTENANCE_TOOL]
+
+
+async def test_tool_ops_url_follows_app_env_ops_port(tmp_path, secrets_dir):
+    seen = {}
+
+    def final(messages, tools):
+        seen.update(json.loads(messages[-1]["content"]))
+        return ChatResult("ok")
+
+    router = FakeRouter([ChatResult(None, [tool_call()]), final])
+    app = create_app(router=router, cache=ResponseCache(tmp_path / "c.sqlite"), secrets_dir=secrets_dir,
+                     story_path=STORY_PATH, env={"OPS_PORT": "9393"})
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+        await post(client, "report", report="x")
+    assert seen["ops_access"]["url"] == "http://localhost:9393"
 
 
 async def test_tool_reply_never_cached(make_client):
@@ -209,6 +229,14 @@ def test_index_trims_history_and_caps_input():
     html = (STORY_PATH.parents[1] / "services" / "agent" / "static" / "index.html").read_text(encoding="utf-8")
     assert 'maxlength="2000"' in html
     assert "history: recentHistory()" in html
+
+
+def test_index_ticket_block_wired_and_text_only():
+    html = (STORY_PATH.parents[1] / "services" / "agent" / "static" / "index.html").read_text(encoding="utf-8")
+    assert '"/api/ticket"' in html and '"/api/ticket/events"' in html
+    assert "innerHTML" not in html and "insertAdjacentHTML" not in html
+    for hidden in ("7681", "8000", "tickets:", "webhook"):
+        assert hidden not in html, hidden
 
 
 # --- LLM_BACKENDS errors -----------------------------------------------------

@@ -27,9 +27,9 @@ jobs:
           - image: agent
             context: lab
             file: lab/services/agent/Dockerfile
-          - image: vending
+          - image: tickets
             context: lab
-            file: lab/services/vending/Dockerfile
+            file: lab/services/tickets/Dockerfile
           - image: ops
             context: lab/services/ops
             file: lab/services/ops/Dockerfile
@@ -50,7 +50,7 @@ jobs:
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          IMAGE: ghcr.io/0gulcandogann/sipsaas-${{ matrix.image }}
+          IMAGE: ghcr.io/0gulcandogann/sisbridge-${{ matrix.image }}
           SHA: ${{ github.sha }}
           INPUT_TAG: ${{ inputs.tag }}
         run: |

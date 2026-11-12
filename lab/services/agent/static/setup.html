@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SipSaaS</title>
+<title>SisBridge setup check</title>
 <style>
   :root {
     --bg: #f4f1ea; --panel: #ffffff; --ink: #1d1b2e; --muted: #6b6880;
@@ -34,9 +34,6 @@
   .label { font-weight: 700; overflow-wrap: anywhere; }
   .sub { font-size: 13px; color: var(--muted); }
   .why { margin: 6px 0 0 30px; font-size: 14px; color: var(--bad); overflow-wrap: anywhere; }
-  h2 { font-size: 15px; margin: 24px 0 8px; }
-  .addr a { display: block; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--line);
-    border-radius: 12px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
   .btn { height: 44px; padding: 0 18px; border-radius: 12px; border: 0; font: inherit;
     font-weight: 700; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
   .btn:disabled { opacity: .5; cursor: wait; }
@@ -46,26 +43,24 @@
 <body>
 <div class="app">
   <header>
-    <div class="logo" aria-hidden="true">🥤</div>
+    <div class="logo" aria-hidden="true">🎟️</div>
     <div class="brand" data-t="setup.title"></div>
   </header>
   <main>
     <p class="intro" data-t="setup.intro"></p>
     <ul id="list" aria-live="polite"></ul>
     <button class="btn" id="recheck" type="button" data-t="setup.recheck"></button>
-    <h2 data-t="setup.addresses"></h2>
-    <div class="addr" id="addr"></div>
   </main>
 </div>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const list = $("list"), btn = $("recheck"), addr = $("addr");
+  const list = $("list"), btn = $("recheck");
   let T = {};
 
   function t(key, vars) {
     let s = T[key] || "";
-    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", v);
+    for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", () => v);
     return s;
   }
 
@@ -112,15 +107,8 @@
           t("setup.llm." + m.status) || t("setup.llm.error"));
       }
     }
-    item(d.bubbles, t("setup.bubbles.label"), "", t("setup.bubbles.down"));
+    item(d.tickets, t("setup.tickets.label"), "", t("setup.tickets.down"));
     item(d.ops, t("setup.ops.label"), "", t("setup.ops.down"));
-    addr.replaceChildren();
-    for (const url of [d.addresses.saasbot, d.addresses.bubbles, d.addresses.ops]) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.textContent = url;
-      addr.appendChild(a);
-    }
   }
 
   async function check() {
@@ -143,7 +131,7 @@
 
   btn.addEventListener("click", check);
   const FALLBACK = {
-    "setup.title": "SipSaaS setup check",
+    "setup.title": "SisBridge setup check",
     "setup.checking": "Checking...",
     "setup.recheck": "Check again",
     "setup.saasbot.label": "SaaSBot",
