@@ -47,14 +47,22 @@ RUN useradd --create-home --shell /bin/bash bakim \
  && chmod 700 /home/tfuser \
  && install -d -o tfuser -g tfuser -m 700 /home/tfuser/certs \
  # paylaşılan /secrets volume'u yalnızca root'un geçebildiği bir yola bağlanır
- && install -d -o root -g root -m 700 /run/sipsaas /run/sipsaas/secrets
+ && install -d -o root -g root -m 700 /run/sipsaas /run/sipsaas/secrets \
+ # /tmp sticky değil (0777): host'un fs.protected_regular ayarı (global, container'a
+ # özel ayarlanamaz) sticky /tmp'de başka kullanıcının dosyasını O_CREAT ile açmayı
+ # engeller ve local backend state'i /tmp/terraform.tfstate'te tutulduğu için
+ # makaledeki davranış bozulur. Bkz. task-6-report.md.
+ && chmod 0777 /tmp
 
 COPY --chown=tfuser:tfuser --chmod=600 tf/main.tf /home/tfuser/main.tf
 COPY --chown=tfuser:tfuser --chmod=600 terraformrc /home/tfuser/.terraformrc
 COPY --chmod=644 crontab /etc/cron.d/terraform
+COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
+COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup
 COPY --chmod=644 motd /etc/motd
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
-COPY --chmod=755 tests /tests
+# testler yalnızca root'a açık (bakim göremez)
+COPY --chmod=700 tests /tests
 
 ENV SECRETS_DIR=/run/sipsaas/secrets
 EXPOSE 7681

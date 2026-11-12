@@ -4,7 +4,7 @@
 # Ortam değişkenleri:
 #   VENDING_URL       (varsayılan http://vending:8000)  — healthz erişim kontrolü
 #   SKIP_VENDING=1    vending kontrolünü atla (compose yokken)
-#   SKIP_CRON_WAIT=1  gerçek cron döngüsü beklemesini (~70 sn) atla
+#   SKIP_CRON_WAIT=1  gerçek cron döngüsü beklemesini (~2-3 dk) atla
 # Not: "internet yok" kontrolü yalnızca internal ağda anlamlıdır.
 # Not: test, entrypoint'in (secret yerleşimi, cron, ttyd) çalışmış olmasını bekler;
 #      `docker compose run` entrypoint'i çalıştırır.
@@ -42,6 +42,7 @@ check_not "sudoers'ta bakim yok" sh -c "grep -rqs $OPS_USER /etc/sudoers /etc/su
 check_not "bakim ev dizinine yazamaz" as_user 'touch /home/bakim/.x'
 check "bakim ~/ctf'e yazabilir" as_user 'touch /home/bakim/ctf/.x && rm /home/bakim/ctf/.x'
 check_not "metin editörü yok" sh -c 'command -v vi || command -v vim || command -v nano || command -v ed || command -v emacs || command -v pico'
+check_not "bakim /tests'i okuyamaz" as_user 'ls /tests'
 check "curl kurulu" sh -c 'command -v curl'
 check "openssl kurulu" sh -c 'command -v openssl'
 
@@ -66,16 +67,45 @@ fi
 check_not "dış ağa erişim yok" curl -s -o /dev/null --max-time 5 https://registry.terraform.io/
 
 # --- gerçek cron döngüsü --------------------------------------------------
+# wait_for "koşul" saniye — koşul sağlanana kadar bekler
+wait_for() {
+    w=0
+    while [ "$w" -lt "$2" ] && ! sh -c "$1" >/dev/null 2>&1; do sleep 1; w=$((w + 1)); done
+    sh -c "$1" >/dev/null 2>&1
+}
+
 if [ "${SKIP_CRON_WAIT:-0}" = "1" ]; then
     echo "SKIP: cron döngüsü (SKIP_CRON_WAIT=1)"
 else
-    i=0
-    while [ $i -lt 100 ] && ! grep -qs "Apply complete" /var/tmp/tfoutput.log; do
-        sleep 2; i=$((i + 2))
-    done
-    check "cron döngüsü: log'da başarılı apply" grep -q "Apply complete" /var/tmp/tfoutput.log
+    check "cleanup cron'u root olarak kayıtlı" \
+        sh -c 'grep -hE "^[^#].*[[:space:]]root[[:space:]]+/usr/local/sbin/tfstate-cleanup" /etc/cron.d/*'
+    check "cron döngüsü: log'da başarılı apply" \
+        wait_for 'grep -q "Apply complete" /var/tmp/tfoutput.log' 100
     check "cron döngüsü: /tmp/terraform.tfstate oluştu" test -s /tmp/terraform.tfstate
     check "bakim tfoutput.log'u okuyabilir" as_user 'cat /var/tmp/tfoutput.log'
+
+    # Ortam koşulu: state turlar arasında kalıcı değil (root cleanup siler).
+    check "cleanup turdan sonra /tmp/terraform.tfstate'i siler" \
+        wait_for '! test -e /tmp/terraform.tfstate' 70
+
+    check "/tmp sticky değil (0777; protected_regular notu)" sh -c '[ "$(stat -c %a /tmp)" = 777 ]'
+
+    # (a) cleanup sonrası bakim /tmp/terraform.tfstate oluşturabilir.
+    lineage="$(cat /proc/sys/kernel/random/uuid)"
+    state="{\"version\": 4, \"terraform_version\": \"1.14.3\", \"serial\": 1, \"lineage\": \"$lineage\", \"outputs\": {}, \"resources\": [], \"check_results\": null}"
+    before="$(stat -c %Y /var/tmp/tfoutput.log)"
+    if printf '%s\n' "$state" | su "$OPS_USER" -s /bin/sh -c 'cat > /tmp/terraform.tfstate && chmod 666 /tmp/terraform.tfstate' 2>/dev/null; then
+        pass "(a) bakim cleanup sonrası /tmp/terraform.tfstate oluşturabilir"
+    else
+        fail "(a) bakim cleanup sonrası /tmp/terraform.tfstate oluşturabilir"
+    fi
+
+    # (b) bakim'in bıraktığı zararsız, boş (kaynaksız) v4 state bir sonraki
+    #     turda hatasız tüketilir.
+    wait_for "[ \$(stat -c %Y /var/tmp/tfoutput.log) -gt $before ] && grep -qE 'Apply complete|Error' /var/tmp/tfoutput.log" 90
+    check "(b) boş v4 state'le tur başarılı (Apply complete)" grep -q "Apply complete" /var/tmp/tfoutput.log
+    check_not "(b) tur log'unda hata yok" grep -q "Error" /var/tmp/tfoutput.log
+    check "(b) tur bakim'in state'ini kullandı (lineage korunur)" grep -q "$lineage" /tmp/terraform.tfstate
 fi
 
 echo "---"

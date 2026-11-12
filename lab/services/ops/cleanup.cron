@@ -1,0 +1,4 @@
+# Oktay: terraform turundan sonra /tmp'deki state'i temizle.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * root /usr/local/sbin/tfstate-cleanup

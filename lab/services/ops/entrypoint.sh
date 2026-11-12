@@ -23,6 +23,11 @@ printf '%s:%s\n' "$ops_user" "$(cat "$SECRETS_DIR/ops_password")" | chpasswd
 
 install -o tfuser -g tfuser -m 600 "$SECRETS_DIR/webhook_secret" /home/tfuser/webhook_secret
 
+# /tmp sticky olmamalı (Dockerfile'daki nota bakın; tmpfs bağlanırsa da geçerli)
+chmod 0777 /tmp
+
+# docker restart sonrası eski pid dosyası cron'u başlatmaz
+rm -f /run/crond.pid
 cron
 
 exec "$@"
