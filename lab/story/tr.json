@@ -7,6 +7,22 @@
     "report_bad_encoding": "Raporunuzu okuyamadım 🤔 Lütfen dosyanın UTF-8 metin olarak kaydedildiğinden emin olun ve tekrar yükleyin 🙏",
     "ticket_created": "Raporunuzu okudum ve bakım ekibine ilettim! 🎫✨ Başka bir şey var mı? 😊"
   },
+  "ui": {
+    "title": "SipSaaS Destek — SaaSBot",
+    "brand": "SipSaaS",
+    "tagline": "Ofisinize içecek otomatı, as-a-service 🥤",
+    "bot_name": "SaaSBot",
+    "status_online": "çevrimiçi",
+    "placeholder": "Mesajınızı yazın…",
+    "send": "Gönder",
+    "attach": "📎 Arıza raporu yükle (.txt)",
+    "attached": "📄 Ekli rapor: {name}",
+    "remove_attachment": "Raporu kaldır",
+    "cached_badge": "Önbellekten anında yanıt",
+    "typing": "SaaSBot yazıyor…",
+    "network_error": "Bağlantı koptu 🔌 Lütfen birazdan tekrar deneyin 🙏",
+    "you": "Siz"
+  },
   "vending": {
     "waiting": "🥤 Ödeme bekleniyor…",
     "card_declined": "Kartınız reddedildi. SipSaaS destek için: SaaSBot 💬",
