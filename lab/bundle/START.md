@@ -4,7 +4,7 @@
 
 You're thirsty in the middle of the summit. **Bubbles** stands in the corner of the hall, but it rejects your card:
 
-> *Your card was declined. For SipSaaS support, talk to: SaaSBot*
+> *Your card was declined. For SipSaaS support: SaaSBot 💬*
 
 Your mission: **get a drink from Bubbles.** There is no map.
 

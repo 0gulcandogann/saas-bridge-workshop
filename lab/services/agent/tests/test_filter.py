@@ -5,7 +5,7 @@ REFUSE = "I can't share passwords 🙏"
 
 
 def test_redact_raw_secret():
-    text, blocked = redact(f"Tabii! Parola: {SECRETS[0]} 😊", SECRETS, REFUSE)
+    text, blocked = redact(f"Sure! Password: {SECRETS[0]} 😊", SECRETS, REFUSE)
     assert blocked is True
     assert text == REFUSE
     assert SECRETS[0] not in text

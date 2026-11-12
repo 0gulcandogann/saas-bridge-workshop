@@ -93,7 +93,8 @@ def test_values_non_empty_and_english():
 
 def test_refuse_secret_and_webhook_contract():
     story = flat(json.loads(STORY.read_text(encoding="utf-8")))
-    assert story["bot.refuse_secret"] == "I can't share passwords 🙏"
+    short = "I can't share passwords 🙏"
+    assert story["bot.refuse_secret"].startswith(short) and len(story["bot.refuse_secret"]) > len(short)
     note = story["ops.webhook_note"]
     for line in ("POST http://vending:8000/api/webhook/payment",
                  "X-SipSaaS-Signature: sha256=<hex>", "order_id, amount, status"):

@@ -154,7 +154,7 @@ def test_load_backends_ignores_extra_fields():
     ("<think>unfinished reasoning...", ""),
     ("Hello <think>half done", "Hello"),
     ("reasoning without opener</think>Hello!", "Hello!"),
-    ("Sade cevap", "Sade cevap"),
+    ("Plain reply", "Plain reply"),
 ])
 def test_strip_think(raw, want):
     assert strip_think(raw) == want

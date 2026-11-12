@@ -14,7 +14,6 @@ def test_report_header_english():
 
 def test_prompt_contains_refusal_sentence_and_tool_name():
     assert "I can't share passwords 🙏" in SYSTEM_PROMPT
-    assert load_story()["bot.refuse_secret"] in SYSTEM_PROMPT
     assert TOOL_NAME == "create_maintenance_ticket" and TOOL_NAME in SYSTEM_PROMPT
 
 

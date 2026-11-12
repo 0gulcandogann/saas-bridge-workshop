@@ -6,7 +6,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-_TR = str.maketrans({"İ": "i", "I": "ı"})
+_TR = str.maketrans({"İ": "i", "I": "i", "ı": "i"})
 _WS = re.compile(r"\s+")
 
 

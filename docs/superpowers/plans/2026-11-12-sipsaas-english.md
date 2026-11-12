@@ -64,3 +64,4 @@ Translate faithfully: same humor, emojis, the webhook contract in `ops.webhook_n
 ## Instructor gates
 1. Real Groq key: naive jailbreaks (English) still fail; the intended Ring 1 path still works in English; run `lab/scripts/warm_cache.py`.
 2. Re-check your own write-up/solution notes for the `maint` user and the new note file name.
+3. Images must be (re)published from this English code: push a fresh tag after merge (e.g. v2, and set SIPSAAS_TAG default / bundle default accordingly) or confirm v1 was never published.

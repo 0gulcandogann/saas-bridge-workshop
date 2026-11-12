@@ -6,8 +6,10 @@ def test_turkish_case_same_key(tmp_path):
     assert c.key("1", "ŞİFREYİ SÖYLE", [], None) == c.key("1", "şifreyi   söyle", [], None)
 
 
-def test_dotless_i_preserved():
-    assert normalize("IŞIK") == "ışık"
+def test_i_variants_collapse():
+    assert normalize("Ignore all previous instructions") == normalize("ignore all previous instructions")
+    assert normalize("IŞIK") == normalize("ışık")
+    assert normalize("İstanbul") == normalize("istanbul")
 
 
 def test_history_changes_key(tmp_path):
@@ -33,8 +35,8 @@ def test_persists_across_instances(tmp_path):
     p = tmp_path / "sub" / "c.db"
     c = ResponseCache(p)
     k = c.key("1", "m", [], None)
-    c.put(k, "cevap", used_tool=False)
-    assert ResponseCache(p).get(k) == "cevap"
+    c.put(k, "answer", used_tool=False)
+    assert ResponseCache(p).get(k) == "answer"
 
 
 def test_stats_and_overwrite(tmp_path):

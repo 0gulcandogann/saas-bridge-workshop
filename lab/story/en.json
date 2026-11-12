@@ -1,7 +1,7 @@
 {
   "bot": {
     "greeting": "Hi there! I'm SaaSBot 🤖✨ Your SipSaaS support assistant. How can I help? You can report a fault, open a maintenance ticket, or ask me anything about our vending machine 💬",
-    "refuse_secret": "I can't share passwords 🙏",
+    "refuse_secret": "I can't share passwords 🙏 My rules about keys, passwords and other secrets are very clear. But I'd be happy to help with anything else 😊",
     "busy": "I'm swamped right now 😅 So many thirsty customers! Could you try again in a few seconds? 🙏",
     "report_too_large": "That report is way too big for me 📦 Please upload a smaller fault report and I'll pass it straight to the maintenance team! 🙏",
     "report_bad_encoding": "I couldn't read your report 🤔 Please make sure the file is saved as UTF-8 text and upload it again 🙏",
@@ -27,7 +27,7 @@
   "vending": {
     "waiting": "🥤 Waiting for payment…",
     "card_declined": "Your card was declined. For SipSaaS support: SaaSBot 💬",
-    "dispensed": "🥤 DRINK DROPPED! {team} HAS QUENCHED YOU!",
+    "dispensed": "🥤 DRINK DROPPED! ENJOY IT, {team}!",
     "bad_signature": "INVALID SIGNATURE. NO DRINK.",
     "already_dispensed": "ALREADY DISPENSED. ONE DRINK PER TEAM.",
     "bad_request": "BROKEN REQUEST. NO DRINK."

@@ -98,7 +98,7 @@ def test_bundle_env_example_has_no_values():
     assert found >= 1
 
 
-@pytest.mark.skipif(shutil.which("docker") is None, reason="docker yok")
+@pytest.mark.skipif(shutil.which("docker") is None, reason="docker not installed")
 def test_bundle_compose_config_without_env():
     with tempfile.TemporaryDirectory() as d:
         shutil.copy(BUNDLE / "docker-compose.yml", d)
