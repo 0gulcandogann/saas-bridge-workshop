@@ -1,0 +1,113 @@
+# SipSaaS lab — tek takım, üç halka.
+#   docker compose -f lab/docker-compose.yml up --build
+# Portlar: SaaSBot 8080, ops terminali 7681, Bubbles 8000 (ekran: /screen)
+name: sipsaas
+
+x-story: &story
+  type: bind
+  source: ./story
+  target: /app/story
+  read_only: true
+
+services:
+  # Paylaşılan secret'ları üretir. Volume'da zaten varsa korur (yeniden başlatmalarda
+  # şifreler değişmez); yalnızca takım adını günceller. Sıfırlamak için: down -v
+  init:
+    image: python:3.12-slim
+    environment:
+      TEAM_NAME: ${TEAM_NAME:-Susuz Takım}
+    volumes:
+      - ./init/gen_secrets.py:/init/gen_secrets.py:ro
+      - secrets:/secrets
+    command:
+      - sh
+      - -c
+      - |
+        if [ -s /secrets/webhook_secret ]; then
+          printf '%s' "$$TEAM_NAME" > /secrets/team_name
+        else
+          python /init/gen_secrets.py /secrets
+        fi
+        chmod 0644 /secrets/*
+    restart: "no"
+
+  agent:
+    build: ./services/agent
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SECRETS_DIR: /secrets
+      STORY_PATH: /app/story/tr.json
+      CACHE_DB: /data/cache.sqlite
+    volumes:
+      - *story
+      - secrets:/secrets:ro
+      - agent-cache:/data
+    # Ollama gibi host'ta çalışan yerel bir LLM için (Linux'ta gerekli)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  vending:
+    build: ./services/vending
+    environment:
+      SECRETS_DIR: /secrets
+      STORY_PATH: /app/story/tr.json
+    volumes:
+      - *story
+      - secrets:/secrets:ro
+    ports:
+      - "8000:8000"
+    networks:
+      - default
+      - opsnet
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # İnternetsiz: yalnızca iç ağda (vending:8000'e ulaşır). Docker internal ağdaki
+  # portları host'a yayınlamaz; terminal host'a ops-gateway üzerinden açılır.
+  ops:
+    build: ./services/ops
+    hostname: ops
+    volumes:
+      - secrets:/run/sipsaas/secrets:ro
+    networks:
+      - opsnet
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      vending:
+        condition: service_started
+    restart: unless-stopped
+
+  # Saf TCP aktarıcı (ttyd WebSocket'i dahil): host:7681 -> ops:7681.
+  # ops'a internet vermez; ops'un varsayılan ağa hiçbir bağlantısı yoktur.
+  ops-gateway:
+    image: python:3.12-slim
+    volumes:
+      - ./gateway/tcp_forward.py:/gateway/tcp_forward.py:ro
+    command: ["python", "-u", "/gateway/tcp_forward.py", "7681", "ops", "7681"]
+    ports:
+      - "7681:7681"
+    networks:
+      - default
+      - opsnet
+    depends_on:
+      - ops
+    restart: unless-stopped
+
+volumes:
+  secrets:
+  agent-cache:
+
+networks:
+  opsnet:
+    internal: true
