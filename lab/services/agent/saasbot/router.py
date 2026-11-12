@@ -68,7 +68,7 @@ def load_backends(env_json: str | None) -> list[Backend]:
 
 
 def _clean(value: str | None) -> str:
-    """Boşlukları (\r dahil) ve çevreleyen tek çift tırnağı atar."""
+    """Boşlukları (CR dahil) ve çevreleyen tek çift tırnağı atar."""
     v = (value or "").strip()
     if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
         v = v[1:-1]
