@@ -36,26 +36,33 @@ RUN apt-get update \
  && sed -i '/pam_loginuid.so/s/^/#/' /etc/pam.d/cron /etc/pam.d/login
 
 COPY --from=fetch /usr/local/bin/terraform /usr/local/bin/ttyd /usr/local/bin/
+# Mirror yalnızca tfuser'a (ve root'a) açık: bakim listeleyemez.
 COPY --from=fetch /providers /usr/share/terraform/providers
 
 # Kullanıcılar: bakim (sıradan, ev dizini değiştirilemez + yazılabilir ctf/), tfuser (cron)
 RUN useradd --create-home --shell /bin/bash bakim \
  && useradd --create-home --shell /bin/bash tfuser \
+ && chown -R root:tfuser /usr/share/terraform/providers \
+ && find /usr/share/terraform/providers -type d -exec chmod 750 {} + \
+ && find /usr/share/terraform/providers -type f -exec chmod 640 {} + \
  && chown root:root /home/bakim && chmod 755 /home/bakim \
  && chown root:root /home/bakim/.bashrc /home/bakim/.profile /home/bakim/.bash_logout \
  && install -d -o bakim -g bakim -m 755 /home/bakim/ctf \
  && chmod 700 /home/tfuser \
- && install -d -o tfuser -g tfuser -m 700 /home/tfuser/certs \
  # paylaşılan /secrets volume'u yalnızca root'un geçebildiği bir yola bağlanır
  && install -d -o root -g root -m 700 /run/sipsaas /run/sipsaas/secrets \
  # /tmp sticky değil (0777): host'un fs.protected_regular ayarı (global, container'a
  # özel ayarlanamaz) sticky /tmp'de başka kullanıcının dosyasını O_CREAT ile açmayı
  # engeller ve local backend state'i /tmp/terraform.tfstate'te tutulduğu için
- # makaledeki davranış bozulur. Bkz. task-6-report.md.
+ # makaledeki davranış bozulur.
  && chmod 0777 /tmp
 
-COPY --chown=tfuser:tfuser --chmod=600 tf/main.tf /home/tfuser/main.tf
-COPY --chown=tfuser:tfuser --chmod=600 terraformrc /home/tfuser/.terraformrc
+# tfuser'ın evinin bozulmamış kopyası (yalnızca root). entrypoint her açılışta
+# /home/tfuser'ı buradan yeniden kurar: `docker compose restart ops` = sıfırlama.
+RUN install -d -o root -g root -m 700 /opt/sipsaas /opt/sipsaas/tf
+COPY --chown=root:root --chmod=600 tf/main.tf /opt/sipsaas/tf/main.tf
+COPY --chown=root:root --chmod=600 terraformrc /opt/sipsaas/tf/terraformrc
+COPY --chown=root:root --chmod=600 odeme_webhook_notu.txt /opt/sipsaas/tf/odeme_webhook_notu.txt
 COPY --chmod=644 crontab /etc/cron.d/terraform
 COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
 COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup

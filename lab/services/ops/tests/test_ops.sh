@@ -33,6 +33,21 @@ check "webhook_secret sahibi tfuser, mod 600" \
     sh -c '[ "$(stat -c %U:%a /home/tfuser/webhook_secret)" = "tfuser:600" ]'
 check_not "bakim webhook_secret'ı okuyamaz" as_user 'cat /home/tfuser/webhook_secret'
 check_not "bakim main.tf'i okuyamaz" as_user 'cat /home/tfuser/main.tf'
+check "webhook notu tfuser'ın evinde, sahibi tfuser, mod 600" \
+    sh -c '[ "$(stat -c %U:%a /home/tfuser/odeme_webhook_notu.txt)" = "tfuser:600" ]'
+check "webhook notu uç ve imza başlığını içeriyor" \
+    sh -c 'grep -q "/api/webhook/payment" /home/tfuser/odeme_webhook_notu.txt && grep -q "X-SipSaaS-Signature" /home/tfuser/odeme_webhook_notu.txt'
+check_not "bakim webhook notunu okuyamaz" as_user 'cat /home/tfuser/odeme_webhook_notu.txt'
+check "tfuser webhook notunu okuyabilir" su tfuser -s /bin/sh -c 'cat /home/tfuser/odeme_webhook_notu.txt'
+check "bozulmamış kopya /opt/sipsaas/tf root:700" \
+    sh -c '[ "$(stat -c %U:%a /opt/sipsaas/tf)" = "root:700" ]'
+check_not "bakim bozulmamış kopyayı listeleyemez" as_user 'ls /opt/sipsaas/tf'
+check "main.tf bozulmamış kopyayla aynı (entrypoint geri yükledi)" \
+    cmp -s /opt/sipsaas/tf/main.tf /home/tfuser/main.tf
+check ".terraformrc bozulmamış kopyayla aynı" \
+    cmp -s /opt/sipsaas/tf/terraformrc /home/tfuser/.terraformrc
+check "certs/ tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser/certs)" = "tfuser:700" ]'
+check "/home/tfuser tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser)" = "tfuser:700" ]'
 check_not "bakim /secrets volume'unu okuyamaz" \
     as_user 'cat /run/sipsaas/secrets/webhook_secret || cat /secrets/webhook_secret'
 check_not "sudo kurulu değil" sh -c 'command -v sudo'
@@ -54,6 +69,11 @@ check "cron çalışıyor" sh -c 'pgrep -x cron'
 check "provider mirror'da tls, local ve statefile-rce var" sh -c '
     m=/usr/share/terraform/providers/registry.terraform.io
     ls -d $m/hashicorp/tls $m/hashicorp/local $m/offensive-actions/statefile-rce'
+check "provider mirror root:tfuser, mod 750" \
+    sh -c '[ "$(stat -c %U:%G:%a /usr/share/terraform/providers)" = "root:tfuser:750" ]'
+check_not "bakim provider mirror'ı listeleyemez" as_user 'ls /usr/share/terraform/providers'
+check_not "mirror'da 640'tan geniş dosya yok" \
+    sh -c 'find /usr/share/terraform/providers -type f ! -perm 640 | grep -q .'
 check "ttyd 7681'de dinliyor" sh -c 'curl -s -o /dev/null --max-time 5 http://127.0.0.1:7681/'
 check "MOTD Oktay'ın notlarını içeriyor" grep -q "Oktay" /etc/motd
 

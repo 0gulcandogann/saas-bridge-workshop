@@ -1,0 +1,12 @@
+Bubbles ödeme webhook'u — kendime not, unutmayayım diye. — Oktay
+
+Ödeme sağlayıcısı ödeme alınca Bubbles'a haber veriyor, Bubbles da içeceği düşürüyor.
+Elle onay yok, kasiyer yok. Elle yapılan her iş bir bug'dır.
+
+  Uç:     POST http://vending:8000/api/webhook/payment
+  Başlık: X-SipSaaS-Signature: sha256=<hex>
+  İmza:   ham istek gövdesinin HMAC-SHA256'sı. Anahtar: yandaki webhook_secret
+          dosyasının içeriği, metin olarak (hex çözme yok).
+  Gövde:  JSON, alanlar: order_id, amount, status ("paid")
+
+# TODO: secret'ı bir kasaya taşı. Şimdilik tfuser'ın evinde, kimse okuyamaz zaten — Oktay

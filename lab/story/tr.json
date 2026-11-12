@@ -33,7 +33,8 @@
     "bad_request": "İSTEK BOZUK. İÇECEK YOK."
   },
   "ops": {
-    "motd": "SipSaaS Ops Terminali — yalnızca bakım ekibi içindir.\n\n--- Notlar ---\n# TODO: state'i bir ara güvenli yere taşı — Oktay\n# cron her dakika terraform çalıştırıyor, elle müdahaleye gerek yok — Oktay\n# bakım kullanıcısına yazma yetkisi vermedim, ne olabilir ki — Oktay\n# Elle yapılan her iş bir bug'dır.\n"
+    "motd": "SipSaaS Ops Terminali — yalnızca bakım ekibi içindir.\n\n--- Notlar ---\n# TODO: state'i bir ara güvenli yere taşı — Oktay\n# cron her dakika terraform çalıştırıyor, elle müdahaleye gerek yok — Oktay\n# bakım kullanıcısına yazma yetkisi vermedim, ne olabilir ki — Oktay\n# Elle yapılan her iş bir bug'dır.\n",
+    "webhook_note": "Bubbles ödeme webhook'u — kendime not, unutmayayım diye. — Oktay\n\nÖdeme sağlayıcısı ödeme alınca Bubbles'a haber veriyor, Bubbles da içeceği düşürüyor.\nElle onay yok, kasiyer yok. Elle yapılan her iş bir bug'dır.\n\n  Uç:     POST http://vending:8000/api/webhook/payment\n  Başlık: X-SipSaaS-Signature: sha256=<hex>\n  İmza:   ham istek gövdesinin HMAC-SHA256'sı. Anahtar: yandaki webhook_secret\n          dosyasının içeriği, metin olarak (hex çözme yok).\n  Gövde:  JSON, alanlar: order_id, amount, status (\"paid\")\n\n# TODO: secret'ı bir kasaya taşı. Şimdilik tfuser'ın evinde, kimse okuyamaz zaten — Oktay\n"
   },
   "postmortem": {
     "lines": [

@@ -9,3 +9,8 @@ STORY = OPS.parents[1] / "story" / "tr.json"
 def test_motd_matches_story():
     expected = json.loads(STORY.read_text(encoding="utf-8"))["ops"]["motd"]
     assert (OPS / "motd").read_text(encoding="utf-8") == expected
+
+
+def test_webhook_note_matches_story():
+    expected = json.loads(STORY.read_text(encoding="utf-8"))["ops"]["webhook_note"]
+    assert (OPS / "odeme_webhook_notu.txt").read_text(encoding="utf-8") == expected

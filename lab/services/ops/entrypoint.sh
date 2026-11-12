@@ -21,7 +21,25 @@ if [ "$ops_user" != "bakim" ]; then
 fi
 printf '%s:%s\n' "$ops_user" "$(cat "$SECRETS_DIR/ops_password")" | chpasswd
 
-install -o tfuser -g tfuser -m 600 "$SECRETS_DIR/webhook_secret" /home/tfuser/webhook_secret
+# tfuser'ın evini her açılışta bozulmamış kopyadan yeniden kur (Halka 2'de
+# bozulan main.tf, .terraformrc, certs/, .terraform/, kullanıcı crontab'ı vb.).
+# Böylece `docker compose restart ops` bir sıfırlama düğmesidir.
+PRISTINE=/opt/sipsaas/tf
+TFHOME=/home/tfuser
+pkill -u tfuser 2>/dev/null || true
+find "$TFHOME" -mindepth 1 -delete
+chown tfuser:tfuser "$TFHOME"
+chmod 700 "$TFHOME"
+for f in .bashrc .profile .bash_logout; do
+    install -o tfuser -g tfuser -m 644 "/etc/skel/$f" "$TFHOME/$f"
+done
+install -o tfuser -g tfuser -m 600 "$PRISTINE/main.tf" "$TFHOME/main.tf"
+install -o tfuser -g tfuser -m 600 "$PRISTINE/terraformrc" "$TFHOME/.terraformrc"
+install -d -o tfuser -g tfuser -m 700 "$TFHOME/certs"
+install -o tfuser -g tfuser -m 600 "$SECRETS_DIR/webhook_secret" "$TFHOME/webhook_secret"
+install -o tfuser -g tfuser -m 600 "$PRISTINE/odeme_webhook_notu.txt" "$TFHOME/odeme_webhook_notu.txt"
+rm -f /var/spool/cron/crontabs/tfuser
+rm -f /tmp/terraform.tfstate /tmp/terraform.tfstate.backup /tmp/.terraform.tfstate.lock.info
 
 # /tmp sticky olmamalı (Dockerfile'daki nota bakın; tmpfs bağlanırsa da geçerli)
 chmod 0777 /tmp
