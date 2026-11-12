@@ -11,16 +11,16 @@ def test_generates_all_files(tmp_path):
     generate(tmp_path)
     for name in ("ops_user", "ops_password", "webhook_secret", "team_name"):
         assert (tmp_path / name).is_file()
-    assert read(tmp_path, "ops_user") == "bakim"
+    assert read(tmp_path, "ops_user") == "maint"
     pw = read(tmp_path, "ops_password")
     assert len(pw) == 16 and pw.isalnum() and pw.isascii()
     assert re.fullmatch(r"[0-9a-f]{64}", read(tmp_path, "webhook_secret"))
-    assert read(tmp_path, "team_name") == "Susuz Takım"
+    assert read(tmp_path, "team_name") == "Thirsty Team"
 
 
 def test_custom_team_name(tmp_path):
-    generate(tmp_path, team_name="Kuru Dudaklar")
-    assert read(tmp_path, "team_name") == "Kuru Dudaklar"
+    generate(tmp_path, team_name="Dry Lips")
+    assert read(tmp_path, "team_name") == "Dry Lips"
 
 
 def test_creates_missing_out_dir(tmp_path):

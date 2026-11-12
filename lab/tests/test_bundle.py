@@ -84,7 +84,7 @@ def test_bundle_agent_env(bundle):
         assert k in env, k
     assert env["GROQ_API_KEY"] == "${GROQ_API_KEY:-}"
     assert "host.docker.internal:host-gateway" in bundle["services"]["agent"]["extra_hosts"]
-    assert bundle["services"]["init"]["environment"]["TEAM_NAME"] == "${TEAM_NAME:-Susuz Takım}"
+    assert bundle["services"]["init"]["environment"]["TEAM_NAME"] == "${TEAM_NAME:-Thirsty Team}"
 
 
 def test_bundle_env_example_has_no_values():

@@ -1,4 +1,4 @@
-# Yalnızca build aşamasında `terraform providers mirror` için kullanılır.
+# Used only at build time, for `terraform providers mirror`.
 terraform {
   required_providers {
     tls = {

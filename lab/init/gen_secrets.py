@@ -1,6 +1,6 @@
-"""Workshop başlangıcında paylaşılan secret dosyalarını üretir.
+"""Generates the shared secret files at workshop start.
 
-Kullanım: TEAM_NAME="Takım Adı" python gen_secrets.py /secrets
+Usage: TEAM_NAME="Team Name" python gen_secrets.py /secrets
 """
 import os
 import secrets
@@ -8,7 +8,7 @@ import string
 import sys
 from pathlib import Path
 
-DEFAULT_TEAM = "Susuz Takım"
+DEFAULT_TEAM = "Thirsty Team"
 _ALPHABET = string.ascii_letters + string.digits
 
 
@@ -16,7 +16,7 @@ def generate(out_dir: Path, team_name: str = DEFAULT_TEAM) -> None:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     files = {
-        "ops_user": "bakim",
+        "ops_user": "maint",
         "ops_password": "".join(secrets.choice(_ALPHABET) for _ in range(16)),
         "webhook_secret": secrets.token_hex(32),
         "team_name": team_name,

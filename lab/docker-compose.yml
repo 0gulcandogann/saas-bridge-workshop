@@ -1,9 +1,9 @@
-# SipSaaS lab — tek takım, üç halka.
+# SipSaaS lab — one team, three rings.
 #   docker compose -f lab/docker-compose.yml up --build
-# Docker Compose >= 2.24 gerekir (env_file "required: false").
-# Portlar: SaaSBot 8080, ops terminali 7681, Bubbles 8000 (ekran: /screen)
-# Varsayılan olarak yalnızca 127.0.0.1'e bağlanır; LAN'a açmak için
-# lab/.env içinde SIPSAAS_BIND=0.0.0.0 (yalnızca güvendiğiniz yerel ağda).
+# Requires Docker Compose >= 2.24 (env_file "required: false").
+# Ports: SaaSBot 8080, ops terminal 7681, Bubbles 8000 (screen: /screen)
+# Binds to 127.0.0.1 only by default; to expose on the LAN set
+# SIPSAAS_BIND=0.0.0.0 in lab/.env (only on a local network you trust).
 name: sipsaas
 
 x-story: &story
@@ -13,12 +13,12 @@ x-story: &story
   read_only: true
 
 services:
-  # Paylaşılan secret'ları üretir. Volume'da zaten varsa korur (yeniden başlatmalarda
-  # şifreler değişmez); yalnızca takım adını günceller. Sıfırlamak için: down -v
+  # Generates the shared secrets. Keeps them if the volume already has them (passwords
+  # don't change across restarts); only updates the team name. To reset: down -v
   init:
     build: ./init
     environment:
-      TEAM_NAME: ${TEAM_NAME:-Susuz Takım}
+      TEAM_NAME: ${TEAM_NAME:-Thirsty Team}
     volumes:
       - secrets:/secrets
     restart: "no"
@@ -38,10 +38,10 @@ services:
       OPS_PORT: ${OPS_PORT:-7681}
       BUBBLES_PORT: ${BUBBLES_PORT:-8000}
     volumes:
-      - *story  # geliştirme: canlı düzenleme (imajda da gömülü kopya var)
+      - *story  # development: live editing (the image also embeds a copy)
       - secrets:/secrets:ro
       - agent-cache:/data
-    # Ollama gibi host'ta çalışan yerel bir LLM için (Linux'ta gerekli)
+    # For a local LLM running on the host, such as Ollama (required on Linux)
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -71,12 +71,12 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
-  # İnternetsiz: yalnızca iç ağda (vending:8000'e ulaşır). Docker internal ağdaki
-  # portları host'a yayınlamaz; terminal host'a ops-gateway üzerinden açılır.
+  # No internet: internal network only (reaches vending:8000). Docker doesn't publish
+  # ports of an internal network to the host; the terminal is exposed via ops-gateway.
   ops:
     build:
       context: ./services/ops
-      target: with-tests  # /tests/test_ops.sh dahil; yayınlanan imajda yok
+      target: with-tests  # includes /tests/test_ops.sh; not in the published image
     hostname: ops
     volumes:
       - secrets:/run/sipsaas/secrets:ro
@@ -89,8 +89,8 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  # Saf TCP aktarıcı (ttyd WebSocket'i dahil): host:7681 -> ops:7681.
-  # ops'a internet vermez; ops'un varsayılan ağa hiçbir bağlantısı yoktur.
+  # Plain TCP relay (including the ttyd WebSocket): host:7681 -> ops:7681.
+  # Gives ops no internet; ops has no connection to the default network.
   ops-gateway:
     build: ./gateway
     ports:

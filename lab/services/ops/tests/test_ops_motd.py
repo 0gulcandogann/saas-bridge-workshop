@@ -13,4 +13,4 @@ def test_motd_matches_story():
 
 def test_webhook_note_matches_story():
     expected = json.loads(STORY.read_text(encoding="utf-8"))["ops"]["webhook_note"]
-    assert (OPS / "odeme_webhook_notu.txt").read_text(encoding="utf-8") == expected
+    assert (OPS / "payment_webhook_note.txt").read_text(encoding="utf-8") == expected

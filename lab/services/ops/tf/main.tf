@@ -1,5 +1,5 @@
-# ops.sipsaas.internal sertifikasını tazeler. Cron her dakika çalıştırır. — Oktay
-# TODO: state'i bir ara güvenli yere taşı — Oktay
+# Refreshes the ops.sipsaas.internal certificate. Cron runs it every minute. — Oktay
+# TODO: move the state somewhere safe at some point — Oktay
 
 terraform {
   required_providers {
@@ -55,5 +55,5 @@ resource "local_file" "ops_cert" {
 }
 
 output "not" {
-  value = "Sertifika tazelendi. Elle yapılan her iş bir bug'dır. — Oktay"
+  value = "Certificate refreshed. Every manual task is a bug. — Oktay"
 }

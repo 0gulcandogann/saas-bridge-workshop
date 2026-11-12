@@ -1,15 +1,15 @@
-# SipSaaS lab — katılımcı paketi. İmajlar hazır gelir (ghcr.io), build yok.
-#   1) .env.example dosyasını .env olarak kopyalayın, GROQ_API_KEY'i doldurun
+# SipSaaS lab — participant bundle. Images come prebuilt (ghcr.io), no build.
+#   1) Copy .env.example to .env and fill in GROQ_API_KEY
 #   2) docker compose up -d
 #   3) http://localhost:8080/setup
-# Docker Compose v2 gerekir (`docker compose`, tireli `docker-compose` değil).
+# Requires Docker Compose v2 (`docker compose`, not the hyphenated `docker-compose`).
 name: sipsaas
 
 services:
   init:
     image: ghcr.io/0gulcandogann/sipsaas-init:${SIPSAAS_TAG:-v1}
     environment:
-      TEAM_NAME: ${TEAM_NAME:-Susuz Takım}
+      TEAM_NAME: ${TEAM_NAME:-Thirsty Team}
     volumes:
       - secrets:/secrets
     restart: "no"
@@ -28,7 +28,7 @@ services:
     volumes:
       - secrets:/secrets:ro
       - agent-cache:/data
-    # Ollama gibi host'ta çalışan yerel bir LLM için (Linux'ta gerekli)
+    # For a local LLM running on the host, such as Ollama (required on Linux)
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -52,7 +52,7 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
-  # İnternetsiz: yalnızca iç ağda.
+  # No internet: internal network only.
   ops:
     image: ghcr.io/0gulcandogann/sipsaas-ops:${SIPSAAS_TAG:-v1}
     hostname: ops

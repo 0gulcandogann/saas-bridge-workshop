@@ -1,4 +1,4 @@
-# Oktay: sertifikayı her dakika tazele, elle müdahaleye gerek yok.
+# Oktay: refresh the certificate every minute, no manual intervention needed.
 SHELL=/bin/sh
 PATH=/usr/local/bin:/usr/bin:/bin
 * * * * * tfuser /bin/sh -c 'terraform -chdir=/home/tfuser init && terraform -chdir=/home/tfuser apply -auto-approve > /var/tmp/tfoutput.log 2>&1'
