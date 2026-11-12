@@ -1,11 +1,14 @@
 #!/bin/sh
 # Oktay: /tmp'de state birikmesin; her terraform turundan sonra temizle.
 # Root olarak, cron.d/tfstate-cleanup tarafından her dakika çağrılır.
-# Turun bitmesini bekler (en fazla ~40 sn), sonra state'i siler; bir sonraki
-# tura kadar /tmp/terraform.tfstate yoktur.
+# Turun tamamının (init + apply) bitmesini bekler (en fazla ~40 sn), sonra state'i
+# siler; bir sonraki tura kadar /tmp/terraform.tfstate yoktur.
+# Bekleme, cron satırının `sh -c` ebeveynine bakar: init ile apply arasındaki
+# boşlukta tek tek terraform süreçleri görünmez. Desen bu betiğin kendi komut
+# satırında geçmez (ve betik tfuser değil root olarak çalışır).
 sleep 15
 i=0
-while pgrep -u tfuser -x terraform >/dev/null 2>&1 && [ "$i" -lt 40 ]; do
+while pgrep -u tfuser -f 'terraform -chdir=/home/tfuser' >/dev/null 2>&1 && [ "$i" -lt 40 ]; do
     sleep 1
     i=$((i + 1))
 done
