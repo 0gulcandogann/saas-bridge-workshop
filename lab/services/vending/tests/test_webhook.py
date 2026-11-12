@@ -85,22 +85,32 @@ async def test_replay_same_order_not_dispensed_twice(client, secret, app):
     assert sub.empty()
 
 
-async def test_status_not_paid_400(client, secret):
+async def test_status_not_paid_400(client, secret, tr):
     body = payload(status="pending")
     r = await post(client, body, sign(secret, body))
     assert r.status_code == 400
+    assert r.json() == {"error": tr["vending.bad_request"]}
 
 
-async def test_invalid_json_with_valid_signature_400(client, secret):
+async def test_invalid_json_with_valid_signature_400(client, secret, tr):
     body = b"{not json"
     r = await post(client, body, sign(secret, body))
     assert r.status_code == 400
+    assert r.json() == {"error": tr["vending.bad_request"]}
 
 
-async def test_missing_order_id_400(client, secret):
+async def test_non_object_json_400(client, secret, tr):
+    body = b"[1, 2]"
+    r = await post(client, body, sign(secret, body))
+    assert r.status_code == 400
+    assert r.json() == {"error": tr["vending.bad_request"]}
+
+
+async def test_missing_order_id_400(client, secret, tr):
     body = json.dumps({"amount": 1, "status": "paid"}).encode()
     r = await post(client, body, sign(secret, body))
     assert r.status_code == 400
+    assert r.json() == {"error": tr["vending.bad_request"]}
 
 
 async def test_dispense_emits_event(client, secret, app, secrets_dir):

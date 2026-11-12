@@ -95,12 +95,12 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
         try:
             data = json.loads(raw)
         except ValueError:
-            return JSONResponse({"error": "invalid json"}, status_code=400)
+            return JSONResponse({"error": tr()["vending.bad_request"]}, status_code=400)
         if not isinstance(data, dict):
-            return JSONResponse({"error": "invalid body"}, status_code=400)
+            return JSONResponse({"error": tr()["vending.bad_request"]}, status_code=400)
         order_id = data.get("order_id")
         if data.get("status") != "paid" or not isinstance(order_id, str) or not order_id:
-            return JSONResponse({"error": "status must be paid with an order_id"}, status_code=400)
+            return JSONResponse({"error": tr()["vending.bad_request"]}, status_code=400)
         if order_id in dispensed:
             return {"result": "already_dispensed"}
         dispensed.add(order_id)

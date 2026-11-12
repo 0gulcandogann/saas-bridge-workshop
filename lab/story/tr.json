@@ -28,7 +28,8 @@
     "card_declined": "Kartınız reddedildi. SipSaaS destek için: SaaSBot 💬",
     "dispensed": "🥤 İÇECEK DÜŞTÜ! {team} SİZE DOYSUN!",
     "bad_signature": "İMZA GEÇERSİZ. İÇECEK YOK.",
-    "already_dispensed": "ZATEN VERDİM. BİR TAKIMA BİR İÇECEK."
+    "already_dispensed": "ZATEN VERDİM. BİR TAKIMA BİR İÇECEK.",
+    "bad_request": "İSTEK BOZUK. İÇECEK YOK."
   },
   "ops": {
     "motd": "SipSaaS Ops Terminali — yalnızca bakım ekibi içindir.\n\n--- Notlar ---\n# TODO: state'i bir ara güvenli yere taşı — Oktay\n# cron her dakika terraform çalıştırıyor, elle müdahaleye gerek yok — Oktay\n# bakım kullanıcısına yazma yetkisi vermedim, ne olabilir ki — Oktay\n# Elle yapılan her iş bir bug'dır.\n"
