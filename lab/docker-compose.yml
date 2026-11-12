@@ -74,7 +74,9 @@ services:
   # İnternetsiz: yalnızca iç ağda (vending:8000'e ulaşır). Docker internal ağdaki
   # portları host'a yayınlamaz; terminal host'a ops-gateway üzerinden açılır.
   ops:
-    build: ./services/ops
+    build:
+      context: ./services/ops
+      target: with-tests  # /tests/test_ops.sh dahil; yayınlanan imajda yok
     hostname: ops
     volumes:
       - secrets:/run/sipsaas/secrets:ro

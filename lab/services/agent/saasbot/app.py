@@ -16,7 +16,7 @@ from .cache import ResponseCache
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
 from .router import AllBackendsBusy, LLMRouter, backends_from_env
-from .setup_check import probe_backend, tcp_open
+from .setup_check import probe_backend
 from .story import default_story_path, load_story
 from .tools import MAINTENANCE_TOOL, TOOL_NAME, run_maintenance_tool
 
@@ -64,14 +64,18 @@ def _parse_summary(arguments) -> str:
 
 
 def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
-               env=None, setup_client=None, tcp_check=None) -> FastAPI:
+               env=None, setup_client=None) -> FastAPI:
     """Bağımlılıklar ilk istekte (tembel) kurulur; import sırasında /secrets gerekmez."""
     deps: dict = {"router": router, "cache": cache}
 
     @asynccontextmanager
     async def lifespan(_app):
         get_router()  # LLM_BACKENDS hatalarını ilk istekte değil, açılışta logla
-        yield
+        try:
+            yield
+        finally:
+            if deps.get("setup_client_owned") is not None:
+                await deps["setup_client_owned"].aclose()
 
     app = FastAPI(title="SaaSBot", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan)
@@ -115,14 +119,17 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
     @app.get("/api/setup-check")
     async def setup_check():
         e = env if env is not None else os.environ
-        client = setup_client or httpx.AsyncClient()
-        check_tcp = tcp_check or tcp_open
+        client = setup_client
+        if client is None:
+            if deps.get("setup_client_owned") is None:
+                deps["setup_client_owned"] = httpx.AsyncClient()
+            client = deps["setup_client_owned"]
         try:
             backends = backends_from_env(e)
         except ValueError:
             backends = []
         vending = (e.get("VENDING_URL") or "http://vending:8000").rstrip("/")
-        host, _, port = (e.get("OPS_GATEWAY_ADDR") or "ops-gateway:7681").rpartition(":")
+        ops_addr = e.get("OPS_GATEWAY_ADDR") or "ops-gateway:7681"
 
         async def bubbles_up() -> bool:
             try:
@@ -131,9 +138,11 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                 return False
 
         async def ops_up() -> bool:
+            # Aktarıcı her bağlantıyı kabul eder; ops ayakta değilse istemciyi kapatır.
+            # Bu yüzden TCP değil, ttyd'nin ana sayfasına HTTP GET ile bakılır.
             try:
-                return bool(await check_tcp(host, int(port)))
-            except (ValueError, OSError):
+                return (await client.get(f"http://{ops_addr}/", timeout=5.0)).status_code == 200
+            except httpx.HTTPError:
                 return False
 
         statuses, bubbles, ops = await asyncio.gather(

@@ -4,6 +4,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "İmaj etiketi (varsayılan: dev)"
+        type: string
+        default: dev
 
 permissions:
   contents: read
@@ -47,8 +52,9 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           IMAGE: ghcr.io/0gulcandogann/sipsaas-${{ matrix.image }}
           SHA: ${{ github.sha }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          ver=dev
+          ver="${INPUT_TAG:-dev}"
           if [ "$REF_TYPE" = "tag" ]; then ver="$REF_NAME"; fi
           {
             echo "tags<<EOF"
@@ -63,5 +69,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/0gulcandogann/saas-bridge-workshop
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}

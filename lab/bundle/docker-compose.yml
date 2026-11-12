@@ -2,7 +2,7 @@
 #   1) .env.example dosyasını .env olarak kopyalayın, GROQ_API_KEY'i doldurun
 #   2) docker compose up -d
 #   3) http://localhost:8080/setup
-# Docker Compose >= 2.24 önerilir.
+# Docker Compose v2 gerekir (`docker compose`, tireli `docker-compose` değil).
 name: sipsaas
 
 services:

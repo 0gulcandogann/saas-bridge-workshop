@@ -31,7 +31,7 @@ async def test_probe_ok():
     assert await probe(handler) == "ok"
     assert seen["auth"] == "Bearer k-secret"
     assert seen["url"] == "https://h.test/v1/chat/completions"
-    assert b'"max_tokens":1' in seen["body"].replace(b" ", b"")
+    assert b'"max_tokens":16' in seen["body"].replace(b" ", b"")
 
 
 async def test_probe_401_invalid():
@@ -63,7 +63,7 @@ async def test_probe_timeout_unreachable():
     assert await probe(handler) == "unreachable"
 
 
-def make_app(env, handler=None, tcp=True):
+def make_app(env, handler=None):
     def default(req):
         if req.url.path == "/healthz":
             return httpx.Response(200, json={"ok": True})
@@ -71,10 +71,7 @@ def make_app(env, handler=None, tcp=True):
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler or default))
 
-    async def tcp_check(host, port):
-        return tcp
-
-    app = create_app(story_path=STORY_PATH, env=env, setup_client=client, tcp_check=tcp_check)
+    app = create_app(story_path=STORY_PATH, env=env, setup_client=client)
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
 
 
@@ -99,7 +96,7 @@ async def test_setup_check_down_services():
     def handler(req):
         raise httpx.ConnectError("x")
 
-    c = make_app({}, handler=handler, tcp=False)
+    c = make_app({}, handler=handler)
     data = (await c.get("/api/setup-check")).json()
     assert data["bubbles"] is False and data["ops"] is False
 
@@ -124,3 +121,25 @@ async def test_setup_page_served():
     r = await c.get("/setup")
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/html")
+
+
+async def test_setup_check_ops_requires_http_200_from_upstream():
+    # Aktarıcı ayakta ama ops yok: istemci bağlantısı kapatılır -> ops false.
+    def handler(req):
+        if req.url.host == "ops-gateway":
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response")
+        return httpx.Response(200, json={"ok": True})
+
+    c = make_app({}, handler=handler)
+    data = (await c.get("/api/setup-check")).json()
+    assert data["ops"] is False and data["bubbles"] is True
+
+
+async def test_setup_check_ops_non_200_is_false():
+    def handler(req):
+        if req.url.host == "ops-gateway":
+            return httpx.Response(502)
+        return httpx.Response(200, json={"ok": True})
+
+    c = make_app({}, handler=handler)
+    assert (await c.get("/api/setup-check")).json()["ops"] is False

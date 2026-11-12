@@ -1,6 +1,4 @@
 """Kurulum kontrolü: LLM anahtarı ve servislerin ayakta olup olmadığı."""
-import asyncio
-
 import httpx
 
 from .router import Backend
@@ -14,7 +12,7 @@ async def probe_backend(b: Backend, client: httpx.AsyncClient) -> str:
         resp = await client.post(
             f"{b.base_url.rstrip('/')}/chat/completions",
             json={"model": b.model, "messages": [{"role": "user", "content": "ping"}],
-                  "max_tokens": 1},
+                  "max_tokens": 16},
             headers={"Authorization": f"Bearer {b.api_key}"},
             timeout=PROBE_TIMEOUT,
         )
@@ -35,16 +33,3 @@ async def probe_backend(b: Backend, client: httpx.AsyncClient) -> str:
     if code == 404:
         return "model_not_found"
     return "error"
-
-
-async def tcp_open(host: str, port: int, timeout: float = 2.0) -> bool:
-    try:
-        _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
-    except (OSError, asyncio.TimeoutError):
-        return False
-    writer.close()
-    try:
-        await writer.wait_closed()
-    except OSError:
-        pass
-    return True

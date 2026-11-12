@@ -35,8 +35,8 @@ RUN case "${TARGETARCH}" in \
 COPY providers.tf /mirror-src/providers.tf
 RUN terraform -chdir=/mirror-src providers mirror -platform=linux_${TARGETARCH} /providers
 
-# ---------- çalışma imajı ----------
-FROM debian:bookworm-slim
+# ---------- çalışma imajı (testsiz) ----------
+FROM debian:bookworm-slim AS runtime
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates cron curl openssl procps \
@@ -77,10 +77,15 @@ COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
 COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup
 COPY --chmod=644 motd /etc/motd
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
-# testler yalnızca root'a açık (bakim göremez)
-COPY --chmod=700 tests /tests
-
 ENV SECRETS_DIR=/run/sipsaas/secrets
 EXPOSE 7681
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["ttyd", "--writable", "--port", "7681", "login"]
+
+# ---------- geliştirme: testler dahil (dev compose: target: with-tests) ----------
+FROM runtime AS with-tests
+# testler yalnızca root'a açık (bakim göremez)
+COPY --chmod=700 tests /tests
+
+# ---------- varsayılan (yayınlanan) imaj: testsiz. Son aşama olmalı. ----------
+FROM runtime AS final
