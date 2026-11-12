@@ -106,6 +106,18 @@ bash scripts/make_bundle.sh      # dist/sipsaas-lab.zip üretir (git'e girmez)
 - Katılımcı akışı: `.env` içine Groq anahtarı, `docker compose up -d`, <http://localhost:8080/setup> kontrol sayfası.
 - Geliştirme akışı (yukarıdaki `lab/docker-compose.yml`, build ile) aynen devam eder.
 
+### İmajları yayınlama (eğitmenler için)
+
+İmajlar `.github/workflows/images.yml` ile derlenir (amd64 + arm64) ve ghcr.io'ya gönderilir. Workflow yalnızca `v*` etiketi itildiğinde veya elle (`workflow_dispatch`) çalışır.
+
+```sh
+git tag v1 && git push origin v1
+```
+
+- Workflow bitince GitHub → Packages → her `sipsaas-*` paketi (init, agent, vending, ops, gateway) → Package settings → Change visibility → **Public**. Katılımcıların giriş yapmadan `docker compose pull` çekebilmesi için bu zorunludur.
+- Dikkat: Bu, lab kodunu imajların içinde herkese açık hale getirir; bu bilinçli olarak kabul edilmiştir (spec 5c).
+- Paket varsayılan etiketi `v1` olduğundan `v1` etiketi `:v1` imajlarını üretir.
+
 ## Önbelleği ısıtma (eğitmenler için)
 
 Aynı soruya verilen cevaplar kalıcı olarak önbelleğe alınır. Böylece salonda herkes aynı şeyi sorduğunda ücretsiz kotalar boşuna harcanmaz. Önbellek, `docker compose down -v` yapılana kadar yeniden başlatmalarda korunur. Workshop'tan önce sık sorulan soruları bir kez yollamak için:
