@@ -93,6 +93,19 @@ Ollama'yı bulut kaynaklarıyla aynı listeye yedek olarak da ekleyebilirsiniz.
 
   Secret'lar ve SaaSBot önbelleği bundan etkilenmez; hepsini sıfırlamak için aşağıdaki **Sıfırlama** bölümüne bakın.
 
+## Katılımcı paketi (eğitmenler için)
+
+Katılımcılar repoyu klonlamaz; küçük bir zip indirir (compose dosyası + `.env.example` + `START.md`). İmajlar `ghcr.io/0gulcandogann/sipsaas-<servis>` adresinden hazır gelir.
+
+```sh
+bash scripts/make_bundle.sh      # dist/sipsaas-lab.zip üretir (git'e girmez)
+```
+
+- Zip'i katılımcılara dağıtın ve [`docs/participant-prep.md`](docs/participant-prep.md) metnini e-postayla gönderin (`<<PAKET_LINKI>>` yerine zip'in adresini yazın). Katılımcılar etkinlikten önce evde `docker compose pull` yapmalı; salon Wi-Fi'ı ortaktır.
+- İmaj etiketi `SIPSAAS_TAG` ile seçilir (varsayılan `v1`). Paket dosyaları: `lab/bundle/`.
+- Katılımcı akışı: `.env` içine Groq anahtarı, `docker compose up -d`, <http://localhost:8080/setup> kontrol sayfası.
+- Geliştirme akışı (yukarıdaki `lab/docker-compose.yml`, build ile) aynen devam eder.
+
 ## Önbelleği ısıtma (eğitmenler için)
 
 Aynı soruya verilen cevaplar kalıcı olarak önbelleğe alınır. Böylece salonda herkes aynı şeyi sorduğunda ücretsiz kotalar boşuna harcanmaz. Önbellek, `docker compose down -v` yapılana kadar yeniden başlatmalarda korunur. Workshop'tan önce sık sorulan soruları bir kez yollamak için:
