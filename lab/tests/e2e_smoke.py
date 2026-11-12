@@ -6,6 +6,9 @@
 
 Yığın erişilebilir değilse modül atlanır (Docker'sız `pytest lab` yeşil kalır);
 SIPSAAS_E2E=1 ile atlamak yerine başarısız olur.
+
+UYARI: imzalı ödeme testi Bubbles ekranında gerçek bir içecek düşürür ve SSE ile
+projeksiyona yayınlanır. Workshop sırasında canlı bir lab'a karşı çalıştırmayın.
 """
 import hashlib
 import hmac

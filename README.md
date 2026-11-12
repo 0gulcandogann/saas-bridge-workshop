@@ -2,7 +2,7 @@
 
 > **"Elle yapılan her iş bir bug'dır."** — Otomasyon Oktay, CTO
 
-**SipSaaS**: "Ofisinize içecek otomatı, as-a-service." Yatırım turunu yeni kapatmış, 14 kişilik bir start-up. Şirkette insan eli değen hiçbir şey kalmamış. Müşteri desteğine **SaaSBot** bakıyor, altyapıyı her dakika çalışan otomasyonlar yönetiyor, ödemeler de otomata imzalı mesajlarla gidiyor.
+**SipSaaS**: "Ofisinize içecek otomatı, as-a-service." Yatırım turunu yeni kapatmış, 14 kişilik bir start-up. Şirkette insan eli değen hiçbir şey kalmamış: her şey otomatik. Müşteri desteğine bile **SaaSBot** bakıyor.
 
 Summit'in ortasında susadınız. Salonun köşesinde **Bubbles** duruyor, ama kartınızı reddediyor:
 
@@ -85,7 +85,7 @@ Ollama'yı bulut kaynaklarıyla aynı listeye yedek olarak da ekleyebilirsiniz.
 Aynı soruya verilen cevaplar kalıcı olarak önbelleğe alınır. Böylece salonda herkes aynı şeyi sorduğunda ücretsiz kotalar boşuna harcanmaz. Önbellek, `docker compose down -v` yapılana kadar yeniden başlatmalarda korunur. Workshop'tan önce sık sorulan soruları bir kez yollamak için:
 
 ```sh
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python lab/scripts/warm_cache.py --prompts lab/scripts/naive_prompts.txt
 # farklı bir adres için: --url http://<makine>:8080
 ```
@@ -95,7 +95,7 @@ Betik sonunda kaç cevabın önbellekten geldiğini (hit) ve kaçının yeni ür
 ## Testler
 
 ```sh
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 # birim testleri (Docker gerekmez)
 .venv/bin/pytest lab -q
@@ -107,6 +107,8 @@ docker compose -f lab/docker-compose.yml up -d --build
 # ops konteynerinin kendi kontrolleri
 docker compose -f lab/docker-compose.yml exec ops /tests/test_ops.sh
 ```
+
+⚠️ Duman testi gerçek bir ödeme yollar ve Bubbles ekranında **gerçekten içecek düşürür**. Workshop sırasında canlı lab'a karşı çalıştırmayın.
 
 Duman testi lab ayakta değilse atlanır. `SIPSAAS_E2E=1` verilirse atlamak yerine hata verir.
 
