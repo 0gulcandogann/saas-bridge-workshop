@@ -33,13 +33,14 @@ Göreviniz basit: **Bubbles'tan bir içecek alın.** Harita yok.
 
 2. `lab/.env` içinde:
    - `TEAM_NAME`: takımınızın adı. Bubbles bunu ekranda bağırır.
-   - `LLM_BACKENDS`: **tek satırlık** bir JSON listesi. Hazır gelen girdilerin `api_key` alanlarını doldurun. Anahtarı olmayan girdiyi silebilirsiniz. Birden fazla kaynak varsa SaaSBot aralarında sırayla dolaşır, biri meşgulse ötekine geçer.
+   - `GROQ_API_KEY`: yalnızca bunu doldurmanız yeterli. SaaSBot üç Groq modeli arasında sırayla dolaşır, biri meşgulse ötekine geçer.
      - Groq anahtarı (ücretsiz): <https://console.groq.com/keys>
-     - Gemini anahtarı (ücretsiz): <https://aistudio.google.com/apikey>
+     - İsteğe bağlı: `GEMINI_API_KEY` ile yedek Gemini kaynağı ekleyebilirsiniz (ücretsiz): <https://aistudio.google.com/apikey>
+     - İleri seviye: `LLM_BACKENDS` (tek satırlık JSON listesi, ör. Ollama) doluysa anahtarlar yok sayılır; ayrıntı için aşağıdaki Ollama bölümüne bakın.
 
    - `SIPSAAS_BIND`: portların bağlanacağı adres. Varsayılan `127.0.0.1`, yani lab yalnızca bu makineden açılır. Katılımcılar başka makinelerden bağlanacaksa `SIPSAAS_BIND=0.0.0.0` yapın. Lab kasıtlı olarak zafiyetlidir: bunu yalnızca güvendiğiniz yerel ağda yapın.
 
-   `lab/.env` git'e girmez. Anahtarlarınızı paylaşmayın. `LLM_BACKENDS` hatalıysa SaaSBot açılışta bunu loglar (`docker compose -f lab/docker-compose.yml logs agent`) ve her mesaja "çok yoğunum" diye cevap verir.
+   `lab/.env` git'e girmez. Anahtarlarınızı paylaşmayın. LLM yapılandırması (anahtar ya da `LLM_BACKENDS`) hatalıysa SaaSBot açılışta bunu loglar (`docker compose -f lab/docker-compose.yml logs agent`) ve her mesaja "çok yoğunum" diye cevap verir.
 
 3. Lab'ı ayağa kaldırın:
 

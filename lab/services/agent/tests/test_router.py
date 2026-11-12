@@ -3,7 +3,8 @@ import json
 import httpx
 import pytest
 
-from saasbot.router import AllBackendsBusy, Backend, LLMRouter, load_backends, strip_think
+from saasbot.router import (AllBackendsBusy, Backend, LLMRouter, backends_from_env,
+                            load_backends, strip_think)
 
 
 OK = {"choices": [{"message": {"content": "merhaba"}}]}
@@ -301,3 +302,61 @@ def test_default_rng_spreads_start():
     client = httpx.AsyncClient(transport=httpx.MockTransport(lambda q: httpx.Response(200)))
     starts = {LLMRouter(backends(3), client, rng=random.Random(seed))._next for seed in range(30)}
     assert starts == {0, 1, 2}
+
+
+# --- backends_from_env: key-only configuration ---
+
+GROQ_MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+GROQ_URL = "https://api.groq.com/openai/v1"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+
+def test_env_groq_only():
+    got = backends_from_env({"GROQ_API_KEY": "abc"})
+    assert [b.model for b in got] == GROQ_MODELS
+    assert all(b.base_url == GROQ_URL and b.api_key == "abc" for b in got)
+    assert [b.name for b in got] == [f"groq:{m}" for m in GROQ_MODELS]
+
+
+def test_env_groq_models_override():
+    got = backends_from_env({"GROQ_API_KEY": "abc", "GROQ_MODELS": " a , ,b "})
+    assert [b.model for b in got] == ["a", "b"]
+
+
+def test_env_gemini_only():
+    got = backends_from_env({"GEMINI_API_KEY": "abc"})
+    assert len(got) == 1
+    assert got[0].name == "gemini"
+    assert got[0].model == "gemini-3.5-flash-lite"
+    assert got[0].base_url == GEMINI_URL
+
+
+def test_env_both_keys_order():
+    got = backends_from_env({"GROQ_API_KEY": "g", "GEMINI_API_KEY": "m"})
+    assert [b.name for b in got] == [f"groq:{m}" for m in GROQ_MODELS] + ["gemini"]
+
+
+def test_env_gemini_model_override():
+    got = backends_from_env({"GEMINI_API_KEY": "m", "GEMINI_MODEL": "gemini-3.8-flash"})
+    assert got[0].model == "gemini-3.8-flash"
+
+
+@pytest.mark.parametrize("raw", ["  abc \r\n", '"abc"', "'abc'", ' "abc" '])
+def test_env_key_cleaning(raw):
+    got = backends_from_env({"GROQ_API_KEY": raw})
+    assert got and all(b.api_key == "abc" for b in got)
+
+
+def test_env_blank_keys_ignored():
+    assert backends_from_env({"GEMINI_API_KEY": "   ", "GROQ_API_KEY": '""'}) == []
+
+
+def test_env_llm_backends_wins():
+    one = json.dumps([{"name": "x", "base_url": "http://x/v1", "model": "m", "api_key": "k"}])
+    got = backends_from_env({"LLM_BACKENDS": one, "GEMINI_API_KEY": "abc"})
+    assert [b.name for b in got] == ["x"]
+
+
+def test_env_llm_backends_invalid_raises():
+    with pytest.raises(ValueError):
+        backends_from_env({"LLM_BACKENDS": "nope"})

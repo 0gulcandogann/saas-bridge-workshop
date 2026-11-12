@@ -4,6 +4,7 @@ import logging
 import random
 import re
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import httpx
@@ -14,6 +15,11 @@ TIMEOUT_S = 15.0
 COOLDOWN_DEFAULT_S = 10.0
 COOLDOWN_MAX_S = 300.0
 BACKEND_FIELDS = ("name", "base_url", "model", "api_key")
+
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_DEFAULT_MODELS = ("openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b")
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
@@ -58,6 +64,32 @@ def load_backends(env_json: str | None) -> list[Backend]:
                 f"missing or not a string: {', '.join(bad)}"
             )
         out.append(Backend(**{k: item[k] for k in BACKEND_FIELDS}))
+    return out
+
+
+def _clean(value: str | None) -> str:
+    """Boşlukları (\r dahil) ve çevreleyen tek çift tırnağı atar."""
+    v = (value or "").strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        v = v[1:-1]
+    return v.strip()
+
+
+def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
+    """Yalnızca anahtarla yapılandırma; LLM_BACKENDS doluysa o kazanır."""
+    explicit = env.get("LLM_BACKENDS")
+    if explicit and explicit.strip():
+        return load_backends(explicit)
+    out: list[Backend] = []
+    groq_key = _clean(env.get("GROQ_API_KEY"))
+    if groq_key:
+        models = [m.strip() for m in (env.get("GROQ_MODELS") or "").split(",") if m.strip()]
+        for model in models or GROQ_DEFAULT_MODELS:
+            out.append(Backend(f"groq:{model}", GROQ_BASE_URL, model, groq_key))
+    gemini_key = _clean(env.get("GEMINI_API_KEY"))
+    if gemini_key:
+        model = _clean(env.get("GEMINI_MODEL")) or GEMINI_DEFAULT_MODEL
+        out.append(Backend("gemini", GEMINI_BASE_URL, model, gemini_key))
     return out
 
 

@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from .cache import ResponseCache
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
-from .router import AllBackendsBusy, LLMRouter, load_backends
+from .router import AllBackendsBusy, LLMRouter, backends_from_env
 from .story import default_story_path, load_story
 from .tools import MAINTENANCE_TOOL, TOOL_NAME, run_maintenance_tool
 
@@ -81,9 +81,10 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> Fa
     def get_router():
         if deps["router"] is None:
             try:
-                backends = load_backends(os.environ.get("LLM_BACKENDS"))
+                backends = backends_from_env(os.environ)
             except ValueError as e:
-                log.error("LLM_BACKENDS geçersiz, kaynak havuzu boş başlatılıyor "
+                log.error("LLM yapılandırması geçersiz (GROQ_API_KEY/GEMINI_API_KEY "
+                          "veya LLM_BACKENDS), kaynak havuzu boş başlatılıyor "
                           "(SaaSBot 'meşgul' cevabı verecek): %s", e)
                 backends = []
             if not backends:
