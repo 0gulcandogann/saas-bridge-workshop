@@ -17,7 +17,6 @@ Göreviniz basit: **Bubbles'tan bir içecek alın.** Harita yok.
 ## Gereksinimler
 
 - Docker ve **Docker Compose ≥ 2.24** (`docker compose version`; `env_file` içindeki `required: false` bu sürümle geldi)
-- **Apple Silicon (M1/M2/…) kullanıcıları:** ops konteyneri yalnızca `linux/amd64` olarak gelir (compose'da `platform: linux/amd64`). Docker Desktop'ta Rosetta/QEMU emülasyonu açık olmalı (*Settings → General → "Use Rosetta for x86_64/amd64 emulation"*). İlk build ve terraform turları biraz daha yavaş olabilir.
 - Boşta portlar: `8080`, `7681`, `8000`
 - SaaSBot'un konuşabilmesi için en az bir LLM kaynağı:
   - ücretsiz bir **Groq** ve/veya **Google Gemini** API anahtarı, **ya da**

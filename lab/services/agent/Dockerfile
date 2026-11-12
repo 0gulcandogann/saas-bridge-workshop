@@ -11,9 +11,10 @@ RUN pip install --no-cache-dir \
     fastapi==0.162.5 starlette==1.10.0 pydantic==2.14.3 uvicorn==0.54.0 httpx==0.28.1
 
 WORKDIR /app
-COPY saasbot ./saasbot
-COPY static ./static
-# tr.json bu build bağlamının dışında (lab/story); compose ile /app/story'ye bağlanır.
+COPY services/agent/saasbot ./saasbot
+COPY services/agent/static ./static
+# Build bağlamı lab/. Hikâye imaja gömülür; geliştirmede compose ./story'yi üstüne bağlar.
+COPY story/tr.json ./story/tr.json
 
 EXPOSE 8080
 CMD ["uvicorn", "saasbot.app:app", "--host", "0.0.0.0", "--port", "8080"]

@@ -5,26 +5,35 @@
 FROM debian:bookworm-slim AS fetch
 
 ARG TERRAFORM_VERSION=1.14.3
-ARG TERRAFORM_SHA256=178b2a602251bb68b94732aceca2cc1023d87597cb83dba92cab31b6689edb4d
+ARG TERRAFORM_SHA256_AMD64=178b2a602251bb68b94732aceca2cc1023d87597cb83dba92cab31b6689edb4d
+ARG TERRAFORM_SHA256_ARM64=fb5b004070e5e438214a74ddca321c22246f799e5cbe1ee9df582528e953f8cc
 ARG TTYD_VERSION=1.7.7
-ARG TTYD_SHA256=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55
+ARG TTYD_SHA256_AMD64=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55
+ARG TTYD_SHA256_ARM64=b38acadd89d1d396a0f5649aa52c539edbad07f4bc7348b27b4f4b7219dd4165
+# BuildKit hedef mimariyi (amd64 | arm64) otomatik verir.
+ARG TARGETARCH
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
  && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSLo /tmp/tf.zip \
-      "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" \
- && echo "${TERRAFORM_SHA256}  /tmp/tf.zip" | sha256sum -c - \
+RUN case "${TARGETARCH}" in \
+      amd64) TTYD_ASSET=ttyd.x86_64;  TF_SHA="${TERRAFORM_SHA256_AMD64}"; TTYD_SHA="${TTYD_SHA256_AMD64}" ;; \
+      arm64) TTYD_ASSET=ttyd.aarch64; TF_SHA="${TERRAFORM_SHA256_ARM64}"; TTYD_SHA="${TTYD_SHA256_ARM64}" ;; \
+      *) echo "desteklenmeyen mimari: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSLo /tmp/tf.zip \
+      "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${TARGETARCH}.zip" \
+ && echo "${TF_SHA}  /tmp/tf.zip" | sha256sum -c - \
  && unzip /tmp/tf.zip terraform -d /usr/local/bin \
  && curl -fsSLo /usr/local/bin/ttyd \
-      "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64" \
- && echo "${TTYD_SHA256}  /usr/local/bin/ttyd" | sha256sum -c - \
+      "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/${TTYD_ASSET}" \
+ && echo "${TTYD_SHA}  /usr/local/bin/ttyd" | sha256sum -c - \
  && chmod 755 /usr/local/bin/terraform /usr/local/bin/ttyd
 
 # Provider'lar (tls, local, statefile-rce) sürümleri providers.tf'de sabit.
 COPY providers.tf /mirror-src/providers.tf
-RUN terraform -chdir=/mirror-src providers mirror -platform=linux_amd64 /providers
+RUN terraform -chdir=/mirror-src providers mirror -platform=linux_${TARGETARCH} /providers
 
 # ---------- çalışma imajı ----------
 FROM debian:bookworm-slim

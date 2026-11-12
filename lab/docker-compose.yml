@@ -16,26 +16,17 @@ services:
   # Paylaşılan secret'ları üretir. Volume'da zaten varsa korur (yeniden başlatmalarda
   # şifreler değişmez); yalnızca takım adını günceller. Sıfırlamak için: down -v
   init:
-    image: python:3.12-slim
+    build: ./init
     environment:
       TEAM_NAME: ${TEAM_NAME:-Susuz Takım}
     volumes:
-      - ./init/gen_secrets.py:/init/gen_secrets.py:ro
       - secrets:/secrets
-    command:
-      - sh
-      - -c
-      - |
-        if [ -s /secrets/webhook_secret ]; then
-          printf '%s' "$$TEAM_NAME" > /secrets/team_name
-        else
-          python /init/gen_secrets.py /secrets
-        fi
-        chmod 0644 /secrets/*
     restart: "no"
 
   agent:
-    build: ./services/agent
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
     env_file:
       - path: .env
         required: false
@@ -44,7 +35,7 @@ services:
       STORY_PATH: /app/story/tr.json
       CACHE_DB: /data/cache.sqlite
     volumes:
-      - *story
+      - *story  # geliştirme: canlı düzenleme (imajda da gömülü kopya var)
       - secrets:/secrets:ro
       - agent-cache:/data
     # Ollama gibi host'ta çalışan yerel bir LLM için (Linux'ta gerekli)
@@ -58,7 +49,9 @@ services:
     restart: unless-stopped
 
   vending:
-    build: ./services/vending
+    build:
+      context: .
+      dockerfile: services/vending/Dockerfile
     environment:
       SECRETS_DIR: /secrets
       STORY_PATH: /app/story/tr.json
@@ -79,8 +72,6 @@ services:
   # portları host'a yayınlamaz; terminal host'a ops-gateway üzerinden açılır.
   ops:
     build: ./services/ops
-    # terraform/ttyd/provider'lar yalnızca linux_amd64; Apple Silicon'da emülasyonla çalışır.
-    platform: linux/amd64
     hostname: ops
     volumes:
       - secrets:/run/sipsaas/secrets:ro
@@ -96,10 +87,7 @@ services:
   # Saf TCP aktarıcı (ttyd WebSocket'i dahil): host:7681 -> ops:7681.
   # ops'a internet vermez; ops'un varsayılan ağa hiçbir bağlantısı yoktur.
   ops-gateway:
-    image: python:3.12-slim
-    volumes:
-      - ./gateway/tcp_forward.py:/gateway/tcp_forward.py:ro
-    command: ["python", "-u", "/gateway/tcp_forward.py", "7681", "ops", "7681"]
+    build: ./gateway
     ports:
       - "${SIPSAAS_BIND:-127.0.0.1}:7681:7681"
     networks:
