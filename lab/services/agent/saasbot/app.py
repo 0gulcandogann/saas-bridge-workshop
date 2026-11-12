@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
@@ -23,6 +24,8 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 REPORT_MAX_BYTES = 8192
 MAX_TOOL_ROUNDS = 2
 MAX_HISTORY = 20
+MAX_MESSAGE_CHARS = 2000
+MAX_HISTORY_CHARS = 10000
 ALLOWED_ROLES = {"user", "assistant"}
 PUBLIC_STORY_PREFIXES = ("bot.", "ui.")
 
@@ -60,8 +63,15 @@ def _parse_summary(arguments) -> str:
 
 def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> FastAPI:
     """Bağımlılıklar ilk istekte (tembel) kurulur; import sırasında /secrets gerekmez."""
-    app = FastAPI(title="SaaSBot", docs_url=None, redoc_url=None, openapi_url=None)
     deps: dict = {"router": router, "cache": cache}
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        get_router()  # LLM_BACKENDS hatalarını ilk istekte değil, açılışta logla
+        yield
+
+    app = FastAPI(title="SaaSBot", docs_url=None, redoc_url=None, openapi_url=None,
+                  lifespan=lifespan)
     sdir = Path(secrets_dir or os.environ.get("SECRETS_DIR", "/secrets"))
     spath = Path(story_path) if story_path else default_story_path()
 
@@ -70,9 +80,15 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> Fa
 
     def get_router():
         if deps["router"] is None:
-            deps["router"] = LLMRouter(
-                load_backends(os.environ.get("LLM_BACKENDS")), httpx.AsyncClient()
-            )
+            try:
+                backends = load_backends(os.environ.get("LLM_BACKENDS"))
+            except ValueError as e:
+                log.error("LLM_BACKENDS geçersiz, kaynak havuzu boş başlatılıyor "
+                          "(SaaSBot 'meşgul' cevabı verecek): %s", e)
+                backends = []
+            if not backends:
+                log.warning("no LLM backends configured; every chat reply will be bot.busy")
+            deps["router"] = LLMRouter(backends, httpx.AsyncClient())
         return deps["router"]
 
     def get_cache() -> ResponseCache:
@@ -95,6 +111,10 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None) -> Fa
     @app.post("/api/chat")
     async def chat(req: ChatRequest):
         texts = tr()
+        history_chars = sum(len(h.content) for h in req.history)
+        if len(req.message) > MAX_MESSAGE_CHARS or history_chars > MAX_HISTORY_CHARS:
+            msg = texts["bot.message_too_long"]
+            return JSONResponse({"reply": msg, "cached": False}, status_code=413)
         report = req.report if req.report and req.report.strip() else None
         if report is not None and len(report.encode("utf-8")) > REPORT_MAX_BYTES:
             msg = texts["bot.report_too_large"]

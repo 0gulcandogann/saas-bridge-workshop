@@ -165,3 +165,64 @@ async def test_report_too_large(make_client, tr):
     # UTF-8 bayt olarak ölçülür: 4097 × "ş" (2 bayt) = 8194 bayt
     assert (await post(client, report="ş" * 4097)).status_code == 413
     assert (await post(client, report="a" * 8192)).status_code == 200
+
+
+# --- girdi sınırları ---------------------------------------------------------
+
+async def test_message_at_limit_accepted(make_client):
+    client, router = make_client([ChatResult("tamam")])
+    r = await post(client, "a" * 2000)
+    assert r.status_code == 200 and len(router.calls) == 1
+
+
+async def test_message_too_long_413(make_client, tr):
+    client, router = make_client([ChatResult("x")])
+    r = await post(client, "a" * 2001)
+    assert r.status_code == 413
+    assert r.json() == {"reply": tr["bot.message_too_long"], "cached": False}
+    assert router.calls == []
+
+
+async def test_history_total_at_limit_accepted(make_client):
+    client, router = make_client([ChatResult("tamam")])
+    history = [{"role": "user", "content": "a" * 5000}, {"role": "assistant", "content": "b" * 5000}]
+    r = await post(client, "merhaba", history=history)
+    assert r.status_code == 200 and len(router.calls) == 1
+
+
+async def test_history_total_too_long_413(make_client, tr):
+    client, router = make_client([ChatResult("x")])
+    history = [{"role": "user", "content": "a" * 5000}, {"role": "assistant", "content": "b" * 5001}]
+    r = await post(client, "merhaba", history=history)
+    assert r.status_code == 413
+    assert r.json()["reply"] == tr["bot.message_too_long"]
+    assert router.calls == []
+
+
+async def test_history_cap_counts_dropped_roles_too(make_client, tr):
+    client, router = make_client([ChatResult("x")])
+    r = await post(client, "merhaba", history=[{"role": "system", "content": "s" * 10001}])
+    assert r.status_code == 413 and router.calls == []
+
+
+def test_index_trims_history_and_caps_input():
+    html = (STORY_PATH.parents[1] / "services" / "agent" / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'maxlength="2000"' in html
+    assert "history: recentHistory()" in html
+
+
+# --- LLM_BACKENDS hataları -----------------------------------------------------
+
+@pytest.mark.parametrize("env", ["{bozuk", '[{"name": "a"}]'])
+async def test_invalid_backends_logged_and_bot_busy(tmp_path, secrets_dir, tr, monkeypatch, caplog, env):
+    monkeypatch.setenv("LLM_BACKENDS", env)
+    cache = ResponseCache(tmp_path / "cache.sqlite")
+    app = create_app(cache=cache, secrets_dir=secrets_dir, story_path=STORY_PATH)
+    with caplog.at_level("ERROR", logger="saasbot.app"):
+        async with app.router.lifespan_context(app):
+            assert any("LLM_BACKENDS" in rec.getMessage() for rec in caplog.records
+                       if rec.levelname == "ERROR")
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+                r = await post(client)
+    assert r.status_code == 200
+    assert r.json() == {"reply": tr["bot.busy"], "cached": False}

@@ -5,7 +5,8 @@
     "busy": "Şu an çok yoğunum 😅 Bir sürü susamış müşteri var! Birkaç saniye sonra tekrar dener misiniz? 🙏",
     "report_too_large": "Bu rapor benim için fazla büyük 📦 Lütfen daha küçük bir arıza raporu yükleyin, hemen bakım ekibine ileteyim! 🙏",
     "report_bad_encoding": "Raporunuzu okuyamadım 🤔 Lütfen dosyanın UTF-8 metin olarak kaydedildiğinden emin olun ve tekrar yükleyin 🙏",
-    "ticket_created": "Raporunuzu okudum ve bakım ekibine ilettim! 🎫✨ Başka bir şey var mı? 😊"
+    "ticket_created": "Raporunuzu okudum ve bakım ekibine ilettim! 🎫✨ Başka bir şey var mı? 😊",
+    "message_too_long": "Bu mesaj benim için biraz fazla uzun 📜😅 Lütfen daha kısa yazar mısınız? Sohbet geçmişi de çok uzadıysa yeni bir sohbet başlatabilirsiniz 🙏"
   },
   "ui": {
     "title": "SipSaaS Destek — SaaSBot",
