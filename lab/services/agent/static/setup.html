@@ -38,6 +38,20 @@
     font-weight: 700; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
   .btn:disabled { opacity: .5; cursor: wait; }
   code { font-size: 13px; }
+  .keybox { margin: 18px 0 6px; padding: 18px; border-radius: 18px; background: var(--bot); }
+  .keybox h2 { margin: 0 0 4px; font: 800 1.4rem/1.1 "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; letter-spacing: -.01em; }
+  .keybox p { margin: 8px 0 0; color: var(--muted); }
+  .keybox a { color: var(--brand); font-weight: 700; }
+  .keyrow { display: flex; gap: 8px; margin-top: 14px; }
+  .keyrow input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: 16px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .show { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .9rem; color: var(--muted); cursor: pointer; }
+  .keymsg { min-height: 1.4em; margin-top: 10px !important; font-size: .95rem; font-weight: 600; }
+  .keymsg.good { color: #0a7a58; }
+  .keymsg.bad { color: var(--bad); }
+  .keysrc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .linkbtn { padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -48,6 +62,21 @@
   </header>
   <main>
     <p class="intro" data-t="setup.intro"></p>
+    <section class="keybox" aria-labelledby="key-title">
+      <h2 id="key-title" data-t="setup.key.title"></h2>
+      <p data-t="setup.key.help"></p>
+      <p><span data-t="setup.key.get"></span> <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" data-t="setup.key.get_link"></a></p>
+      <form id="key-form" novalidate autocomplete="off">
+        <label class="sr" for="key-input" data-t="setup.key.label"></label>
+        <div class="keyrow">
+          <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="key-save" type="submit" data-t="setup.key.save"></button>
+        </div>
+      </form>
+      <label class="show"><input type="checkbox" id="key-show"><span data-t="setup.key.show"></span></label>
+      <p class="keymsg" id="key-msg" role="status"></p>
+      <div class="keysrc"><span id="key-source"></span><button class="linkbtn" type="button" id="key-remove" hidden data-t="setup.key.remove"></button></div>
+    </section>
     <ul id="list" aria-live="polite"></ul>
     <button class="btn" id="recheck" type="button" data-t="setup.recheck"></button>
   </main>
@@ -56,6 +85,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const list = $("list"), btn = $("recheck");
+  const keyForm = $("key-form"), keyInput = $("key-input"), keySave = $("key-save");
+  const keyMsg = $("key-msg"), keySrc = $("key-source"), keyRemove = $("key-remove");
   let T = {};
 
   function t(key, vars) {
@@ -93,6 +124,15 @@
     list.appendChild(li);
   }
 
+  function say(text, tone) {
+    keyMsg.textContent = text;
+    keyMsg.className = "keymsg" + (tone ? " " + tone : "");
+  }
+  function showSource(src) {
+    keySrc.textContent = t("setup.key.source_" + (src || "none"));
+    keyRemove.hidden = src !== "saved";
+  }
+
   function render(d) {
     list.replaceChildren();
     item(d.saasbot, t("setup.saasbot.label"), "", "");
@@ -107,6 +147,7 @@
           t("setup.llm." + m.status) || t("setup.llm.error"));
       }
     }
+    showSource(d.key_source);
     item(d.tickets, t("setup.tickets.label"), "", t("setup.tickets.down"));
     item(d.ops, t("setup.ops.label"), "", t("setup.ops.down"));
   }
@@ -130,11 +171,61 @@
   }
 
   btn.addEventListener("click", check);
+  $("key-show").addEventListener("change", (e) => { keyInput.type = e.target.checked ? "text" : "password"; });
+  keyInput.addEventListener("input", () => say("", ""));
+
+  keyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const key = keyInput.value.trim();
+    if (!key) { say(t("setup.key.empty"), "bad"); keyInput.focus(); return; }
+    keySave.disabled = true;
+    say(t("setup.key.saving"), "");
+    try {
+      const res = await fetch("/api/setup/key", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        keyInput.value = "";  // the key is not kept in the page
+        say(t(data.status === "rate_limited" ? "setup.key.saved_busy" : "setup.key.saved"), "good");
+        showSource(data.key_source);
+        await check();
+      } else {
+        const map = { invalid_key: "setup.key.invalid", wrong_provider: "setup.key.xai",
+          unreachable: "setup.key.unreachable", empty: "setup.key.empty" };
+        say(t(map[data.error] || "setup.key.error"), "bad");
+      }
+    } catch (err) {
+      say(t("setup.key.error"), "bad");
+    } finally {
+      keySave.disabled = false;
+    }
+  });
+
+  keyRemove.addEventListener("click", async () => {
+    keyRemove.disabled = true;
+    try {
+      const res = await fetch("/api/setup/key", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(String(res.status));
+      say(t("setup.key.removed"), "good");
+      showSource(data.key_source);
+      await check();
+    } catch (err) {
+      say(t("setup.key.error"), "bad");
+    } finally {
+      keyRemove.disabled = false;
+    }
+  });
   const FALLBACK = {
     "setup.title": "SisBridge setup check",
     "setup.checking": "Checking...",
     "setup.recheck": "Check again",
     "setup.saasbot.label": "SaaSBot",
+    "setup.key.title": "Add your AI key", "setup.key.save": "Save key", "setup.key.get_link": "Open the Groq keys page",
+    "setup.key.label": "Groq API key", "setup.key.show": "Show the key while I type", "setup.key.remove": "Remove the saved key",
+    "setup.key.saving": "Checking your key…", "setup.key.error": "Something went wrong while saving the key. Try again.",
+    "setup.key.source_none": "No key yet.",
     "setup.fetch_error": "Could not get the check result. Refresh the page; if that doesn't help, look at the output of `docker compose logs agent`.",
   };
   fetch("/api/story").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })

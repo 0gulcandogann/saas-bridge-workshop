@@ -39,19 +39,16 @@ This can take a few minutes and downloads quite a lot of data; do it on your hom
 
 ## 5. Run it once to try it
 
-1. Create and open the `.env` file from the terminal (copying it with Explorer/Finder often goes wrong: Notepad saves `.env.txt`, Explorer makes `.env - Copy.example`):
-   - Mac/Linux: `cp .env.example .env` then `open -e .env` (any editor on Linux)
-   - Windows (PowerShell): `copy .env.example .env` then `notepad .env`
-
-   Type your key at the end of the `GROQ_API_KEY=` line and save.
-2. `docker compose up -d`
-3. Open http://localhost:8080/setup in your browser. If everything is green, you're ready.
-4. If you like, clean up with `docker compose down -v`.
+1. `docker compose up -d`
+2. Open http://localhost:8080/setup in your browser, paste your free Groq key into the box and press **Save key**. The page checks the key right away. (No file editing needed.)
+3. If everything is green, you're ready.
+4. If you like, clean up with `docker compose down -v` (this also forgets the saved key).
 
 ### Common problems
 
-- If the `/setup` page says "no key" or "key not accepted": check that the `.env` file is really named `.env` (not `.env.txt`), that it is in the same folder as `docker-compose.yml`, and that there is no space or quote at the start/end of the key. After fixing it, run `docker compose up -d` again.
-- `port is already allocated` error: remove the `#` at the start of the `SAASBOT_PORT`, `OPS_PORT`, `TICKETS_PORT` lines in `.env` and enter a free port number (e.g. `SAASBOT_PORT=8081`), then `docker compose up -d`. If you changed `SAASBOT_PORT`, open the page on that port instead of 8080 (e.g. http://localhost:8081/setup).
+- If the `/setup` page says "not accepted": copy the key again from the Groq page, with no space at the start or end. It must be a **Groq** key (Groq with a q) that starts with `gsk_`; a Grok key from x.ai starts with `xai-` and will not work.
+- If the key box says it could not reach Groq: check your internet connection and try again.
+- `port is already allocated` error: create the `.env` file (Mac/Linux: `cp .env.example .env` then `open -e .env`; Windows PowerShell: `copy .env.example .env` then `notepad .env`), remove the `#` at the start of the `SAASBOT_PORT`, `OPS_PORT`, `TICKETS_PORT` lines and enter a free port number (e.g. `SAASBOT_PORT=8081`), then `docker compose up -d`. If you changed `SAASBOT_PORT`, open the page on that port instead of 8080 (e.g. http://localhost:8081/setup).
 - `no configuration file provided` error: you're in the wrong folder; open a terminal in the folder that contains `docker-compose.yml`.
 - `Cannot connect to the Docker daemon`: open Docker Desktop and wait for it to start fully.
 

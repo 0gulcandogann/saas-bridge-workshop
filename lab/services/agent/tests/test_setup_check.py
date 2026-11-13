@@ -104,7 +104,7 @@ async def test_setup_check_down_services():
 async def test_setup_check_shape_has_no_addresses():
     c = make_app({"SAASBOT_PORT": "9090", "OPS_PORT": "9091"})
     r = await c.get("/api/setup-check")
-    assert set(r.json()) == {"saasbot", "llm", "tickets", "ops"}
+    assert set(r.json()) == {"saasbot", "llm", "tickets", "ops", "key_source"}
     for leak in ("localhost", "9091", "7681", "8000", "http"):
         assert leak not in r.text, leak
 

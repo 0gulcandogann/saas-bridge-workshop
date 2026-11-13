@@ -13,21 +13,17 @@ Your mission: **Get a ticket to SisBridge Summit '26.** There is no map.
 First **open Docker Desktop** (it must be running). Then open a terminal in the folder that contains `docker-compose.yml`
 (Windows 11: right-click in the folder → "Open in Terminal"; Mac: right-click the folder in Finder → Services → "New Terminal at Folder").
 
-1. Create and open the `.env` file:
-   - Mac/Linux: `cp .env.example .env` then `open -e .env`
-   - Windows (PowerShell): `copy .env.example .env` then `notepad .env`
-
-   (`.env.example` looks hidden in Mac Finder; that's normal.)
-2. Paste your free Groq key at the end of the `GROQ_API_KEY=` line and save (https://console.groq.com/keys).
-3. Run:
+1. Run:
 
    ```
    docker compose up -d
    ```
 
-4. Open in your browser: http://localhost:8080/setup — if everything is green, you're ready. Then start at http://localhost:8080
+2. Open http://localhost:8080/setup in your browser and paste your free Groq key into the box, then press **Save key**.
+   - Get a key at https://console.groq.com/keys (sign in with Google or GitHub, no card needed). It is **Groq with a q**, not Grok: the key starts with `gsk_`.
+3. When every line on that page is green, you're ready. Start at http://localhost:8080
 
-Trouble? If it says "no key", check your `.env` file; if it says "port is already allocated", remove the `#` at the start of the port lines in `.env` and pick a different number. Details: the prep guide (participant-prep.md).
+Trouble? If the page says "no key" or "not accepted", copy the key again from the Groq page (no spaces). If you see "port is already allocated", see the prep guide (participant-prep.md).
 
 ## Reset
 

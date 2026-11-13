@@ -75,6 +75,9 @@ def _clean(value: str | None) -> str:
     return v.strip()
 
 
+clean_key = _clean  # public name for the /setup page
+
+
 def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
     """Configuration from the key alone; if LLM_BACKENDS is set, it wins."""
     explicit = env.get("LLM_BACKENDS")

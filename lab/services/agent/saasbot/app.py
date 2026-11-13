@@ -6,9 +6,10 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
@@ -16,7 +17,9 @@ from pydantic import BaseModel
 from .cache import ResponseCache
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
-from .router import AllBackendsBusy, LLMRouter, backends_from_env
+from .keystore import PROVIDERS, KeyStore
+from .router import (GROQ_BASE_URL, GROQ_DEFAULT_MODELS, AllBackendsBusy, Backend, LLMRouter,
+                     backends_from_env, clean_key)
 from .setup_check import probe_backend
 from .story import default_story_path, load_story
 from .tools import MAINTENANCE_TOOL, TOOL_NAME, run_maintenance_tool
@@ -35,11 +38,17 @@ DEFAULT_TICKETS_URL = "http://tickets:8000"
 TICKET_TIMEOUT = 5.0
 SSE_RETRY_MS = 3000
 SSE_READ_TIMEOUT = 45.0  # the ticket office sends a heartbeat every 15 s
+MAX_KEY_CHARS = 300
+DEFAULT_KEY_STORE = "/data/llm_keys.json"
 
 
 class HistoryItem(BaseModel):
     role: str
     content: str
+
+
+class KeyRequest(BaseModel):
+    key: str
 
 
 class ChatRequest(BaseModel):
@@ -69,9 +78,10 @@ def _parse_summary(arguments) -> str:
 
 
 def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
-               env=None, setup_client=None, tickets_client=None) -> FastAPI:
+               env=None, setup_client=None, tickets_client=None,
+               llm_client=None, key_store=None) -> FastAPI:
     """Dependencies are built lazily on first request; /secrets is not needed at import time."""
-    deps: dict = {"router": router, "cache": cache}
+    deps: dict = {"router": router, "cache": cache, "router_injected": router is not None}
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -79,7 +89,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         try:
             yield
         finally:
-            for owned in ("setup_client_owned", "tickets_client_owned"):
+            for owned in ("setup_client_owned", "tickets_client_owned", "llm_client_owned"):
                 if deps.get(owned) is not None:
                     await deps[owned].aclose()
 
@@ -93,10 +103,55 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
     def tr() -> dict:
         return load_story(spath)
 
+    def get_store() -> KeyStore:
+        if key_store is not None:
+            return key_store
+        if deps.get("store") is None:
+            deps["store"] = KeyStore(Path(get_env().get("KEY_STORE") or DEFAULT_KEY_STORE))
+        return deps["store"]
+
+    def llm_env() -> dict:
+        """The environment plus any key saved from the /setup page (a saved key wins)."""
+        merged = dict(get_env())
+        for provider, var in (("groq", "GROQ_API_KEY"), ("gemini", "GEMINI_API_KEY")):
+            saved = get_store().get(provider)
+            if saved:
+                merged[var] = saved
+        return merged
+
+    def key_source() -> str:
+        e = get_env()
+        if (e.get("LLM_BACKENDS") or "").strip():
+            return "custom"
+        if any(get_store().get(p) for p in PROVIDERS):
+            return "saved"
+        if clean_key(e.get("GROQ_API_KEY")) or clean_key(e.get("GEMINI_API_KEY")):
+            return "env"
+        return "none"
+
+    def get_llm_client() -> httpx.AsyncClient:
+        if llm_client is not None:
+            return llm_client
+        if deps.get("llm_client_owned") is None:
+            deps["llm_client_owned"] = httpx.AsyncClient()
+        return deps["llm_client_owned"]
+
+    def get_setup_client() -> httpx.AsyncClient:
+        if setup_client is not None:
+            return setup_client
+        if deps.get("setup_client_owned") is None:
+            deps["setup_client_owned"] = httpx.AsyncClient()
+        return deps["setup_client_owned"]
+
+    def reset_router() -> None:
+        """Rebuild the backend pool on the next request (after a key was saved or removed)."""
+        if not deps["router_injected"]:
+            deps["router"] = None
+
     def get_router():
         if deps["router"] is None:
             try:
-                backends = backends_from_env(os.environ)
+                backends = backends_from_env(llm_env())
             except ValueError as e:
                 log.error("Invalid LLM configuration (GROQ_API_KEY/GEMINI_API_KEY "
                           "or LLM_BACKENDS), starting with an empty backend pool "
@@ -104,7 +159,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                 backends = []
             if not backends:
                 log.warning("no LLM backends configured; every chat reply will be bot.busy")
-            deps["router"] = LLMRouter(backends, httpx.AsyncClient())
+            deps["router"] = LLMRouter(backends, get_llm_client())
         return deps["router"]
 
     def get_env():
@@ -140,13 +195,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
     @app.get("/api/setup-check")
     async def setup_check():
         e = get_env()
-        client = setup_client
-        if client is None:
-            if deps.get("setup_client_owned") is None:
-                deps["setup_client_owned"] = httpx.AsyncClient()
-            client = deps["setup_client_owned"]
+        client = get_setup_client()
         try:
-            backends = backends_from_env(e)
+            backends = backends_from_env(llm_env())
         except ValueError:
             backends = []
         tickets = tickets_base()
@@ -176,7 +227,51 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                     for b, st in zip(backends, statuses)],
             "tickets": tickets_ok,
             "ops": ops,
+            "key_source": key_source(),  # "saved" | "env" | "custom" | "none"; never the key itself
         }
+
+    def same_origin(request: Request) -> bool:
+        """Browsers send Origin on cross-site requests; refuse those. curl and friends send none."""
+        origin = request.headers.get("origin")
+        return not origin or urlparse(origin).netloc == request.headers.get("host", "")
+
+    @app.post("/api/setup/key")
+    async def save_key(req: KeyRequest, request: Request):
+        """Check a Groq key with one tiny call, then save it. The key is never echoed back."""
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        key = clean_key(req.key)
+        if not key:
+            return JSONResponse({"error": "empty"}, status_code=400)
+        if len(key) > MAX_KEY_CHARS or any(ch.isspace() for ch in key):
+            return JSONResponse({"error": "invalid_key"}, status_code=400)
+        if key.startswith("xai-"):  # a Grok (xAI) key: a different company than Groq
+            return JSONResponse({"error": "wrong_provider"}, status_code=400)
+        status = await probe_backend(
+            Backend("groq:check", GROQ_BASE_URL, GROQ_DEFAULT_MODELS[0], key), get_setup_client())
+        if status == "invalid_key":
+            return JSONResponse({"error": "invalid_key"}, status_code=400)
+        if status == "unreachable":
+            return JSONResponse({"error": "unreachable"}, status_code=502)
+        try:
+            get_store().set("groq", key)
+        except OSError:
+            log.exception("could not save the key")
+            return JSONResponse({"error": "not_saved"}, status_code=500)
+        reset_router()
+        return {"ok": True, "status": status, "key_source": key_source()}
+
+    @app.delete("/api/setup/key")
+    async def delete_key(request: Request):
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        try:
+            get_store().clear()
+        except OSError:
+            log.exception("could not remove the saved key")
+            return JSONResponse({"error": "not_saved"}, status_code=500)
+        reset_router()
+        return {"ok": True, "key_source": key_source()}
 
     @app.get("/api/ticket")
     async def ticket():
@@ -254,6 +349,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history,
                     {"role": "user", "content": user_content}]
         tools = [MAINTENANCE_TOOL] if report else None
+
+        if getattr(get_router(), "backends", None) == [] and key_source() == "none":
+            return {"reply": texts["bot.no_key"], "cached": False}  # no AI key yet: say how to add one
 
         used_tool = False
         try:

@@ -32,7 +32,7 @@ Your mission is simple: **Get a ticket to SisBridge Summit '26.** There is no ma
 
 2. In `lab/.env`:
    - `ATTENDEE_NAME`: your name, printed on your ticket.
-   - `GROQ_API_KEY`: this is the only one you need to fill in. SaaSBot rotates across three Groq models and moves to the next one if one is busy.
+   - `GROQ_API_KEY`: this is the only one you need to fill in (or skip it and paste the key on the <http://localhost:8080/setup> page after starting the lab; a key saved there is kept in the SaaSBot data volume, removed by `down -v`, and wins over `.env`). SaaSBot rotates across three Groq models and moves to the next one if one is busy.
      - Groq key (free): <https://console.groq.com/keys>
      - Optional: add a backup Gemini backend with `GEMINI_API_KEY` (free): <https://aistudio.google.com/apikey>
      - Advanced: if `LLM_BACKENDS` (a single-line JSON list, e.g. Ollama) is set, the keys are ignored; see the Ollama section below.
@@ -97,7 +97,7 @@ bash scripts/make_bundle.sh      # produces dist/sisbridge-lab.zip (not committe
 
 - Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (replace `<<BUNDLE_LINK>>` with the zip's address). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
 - The image tag is chosen with `SISBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
-- Participant flow: Groq key in `.env`, `docker compose up -d`, the <http://localhost:8080/setup> check page.
+- Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
 - The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
 
 ### Publishing the images (for instructors)
