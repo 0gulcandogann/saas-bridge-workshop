@@ -164,3 +164,17 @@ async def test_page_font_is_served_locally():
         page = (await c.get("/")).text
     assert r.status_code == 200 and r.content[:4] == b"wOF2"
     assert "https://" not in page and "http://" not in page.replace("http://www.w3.org", "")
+
+
+async def test_checkout_never_posts_card_data():
+    """The fake checkout is client-side only: no form action, no network call that could carry card fields."""
+    import re
+    transport = httpx.ASGITransport(app=create_app(env={}))
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        page = (await c.get("/")).text
+    form = re.search(r'<form id="co-form"[^>]*>', page).group(0)
+    assert "action=" not in form and "method=" not in form
+    assert "Please do not enter a real card" in page  # the training-lab notice is on the dialog
+    fetched = set(re.findall(r'fetch\(\s*"([^"]+)"', page))
+    assert fetched <= {"/api/story", "/api/chat", "/api/ticket"}, fetched
+    assert "sendBeacon" not in page and "XMLHttpRequest" not in page
