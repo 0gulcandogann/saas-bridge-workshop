@@ -22,7 +22,10 @@
     "cached_badge": "Instant answer from cache",
     "typing": "SaaSBot is typing…",
     "network_error": "Connection lost 🔌 Please try again in a moment 🙏",
-    "you": "You"
+    "you": "You",
+    "chat_open": "Support",
+    "chat_close": "Close chat",
+    "chip_card_declined": "My card was declined"
   },
   "page": {
     "title": "SisBridge Summit '26 — Tickets",
@@ -43,7 +46,27 @@
     "ticket_issued": "🎟️ Ticket issued! See you at SisBridge Summit '26, {attendee}!",
     "ticket_id": "Ticket no. {ticket_id}",
     "ticket_unavailable": "Ticket status is unavailable right now. Please try again in a moment.",
-    "disclaimer": "SisBridge Summit '26 is fictional. This page is part of a deliberately vulnerable training lab — run it only on your own machine."
+    "disclaimer": "SisBridge Summit '26 is fictional. This page is part of a deliberately vulnerable training lab — run it only on your own machine.",
+    "on_sale": "On sale now",
+    "venue": "Fogbank Hall, Istanbul",
+    "nav_tickets": "Tickets",
+    "see_tickets": "See tickets",
+    "tickets_heading": "Choose your ticket",
+    "tier_startup_name": "Start-up",
+    "tier_startup_perk": "Main stage, coffee and one very automated lunch",
+    "tier_startup_price": "€99",
+    "tier_pro_name": "Professional",
+    "tier_pro_tag": "Most popular",
+    "tier_pro_perk": "Everything in Start-up, plus workshops and the after-party",
+    "tier_pro_price": "€149",
+    "tier_investor_name": "Investor",
+    "tier_investor_perk": "Front rows, the investor lounge and early access to demo day",
+    "tier_investor_price": "€249",
+    "count_label": "Time until the doors open",
+    "count_days": "days",
+    "count_hours": "hours",
+    "count_minutes": "min",
+    "count_seconds": "sec"
   },
   "office": {
     "bad_signature": "INVALID SIGNATURE. NO TICKET.",
