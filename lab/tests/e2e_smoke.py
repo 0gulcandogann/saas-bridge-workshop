@@ -81,7 +81,7 @@ def test_setup_check_has_no_addresses():
     r = httpx.get(f"{AGENT}/api/setup-check", timeout=60.0)
     assert r.status_code == 200
     data = r.json()
-    assert set(data) == {"saasbot", "llm", "tickets", "ops"}
+    assert set(data) == {"saasbot", "llm", "tickets", "ops", "key_source"}
     assert data["tickets"] is True and data["ops"] is True
 
 
