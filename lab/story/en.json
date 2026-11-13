@@ -47,7 +47,8 @@
   },
   "office": {
     "bad_signature": "INVALID SIGNATURE. NO TICKET.",
-    "bad_request": "BROKEN REQUEST. NO TICKET."
+    "bad_request": "BROKEN REQUEST. NO TICKET.",
+    "too_large": "REQUEST TOO LARGE. NO TICKET."
   },
   "ops": {
     "motd": "SisBridge Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# Every manual task is a bug.\n",

@@ -16,6 +16,7 @@ EXPECTED_KEYS = {
     "bot.ticket_created",
     "office.bad_request",
     "office.bad_signature",
+    "office.too_large",
     "ops.motd",
     "ops.webhook_note",
     "page.admit",

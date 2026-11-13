@@ -34,6 +34,7 @@ PUBLIC_STORY_PREFIXES = ("bot.", "ui.", "setup.", "page.")
 DEFAULT_TICKETS_URL = "http://tickets:8000"
 TICKET_TIMEOUT = 5.0
 SSE_RETRY_MS = 3000
+SSE_READ_TIMEOUT = 45.0  # the ticket office sends a heartbeat every 15 s
 
 
 class HistoryItem(BaseModel):
@@ -202,7 +203,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
             try:
                 async with get_tickets_client().stream(
                         "GET", f"{tickets_base()}/api/events",
-                        timeout=httpx.Timeout(TICKET_TIMEOUT, read=None)) as resp:
+                        timeout=httpx.Timeout(TICKET_TIMEOUT, read=SSE_READ_TIMEOUT)) as resp:
                     if resp.status_code != 200:
                         return
                     async for chunk in resp.aiter_bytes():

@@ -91,3 +91,21 @@ async def test_ticket_events_upstream_down_ends_cleanly(handler):
     assert r.headers["content-type"].startswith("text/event-stream")
     assert "event:" not in r.text and "boom" not in r.text
     assert r.text.startswith("retry: ")
+
+
+async def test_ticket_events_read_timeout_is_finite_and_ends_cleanly():
+    seen = {}
+
+    class Stalls(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b": hello\n\n"
+            raise httpx.ReadTimeout("no heartbeat")
+
+    def handler(req):
+        seen["timeout"] = req.extensions["timeout"]
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, stream=Stalls())
+
+    r = await make(handler).get("/api/ticket/events")
+    assert r.status_code == 200
+    assert seen["timeout"]["read"] == 45.0
+    assert ": hello" in r.text

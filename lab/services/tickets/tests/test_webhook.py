@@ -206,3 +206,42 @@ async def test_sse_stream_format(app):
     assert json.loads(frame.split("data: ", 1)[1]) == ticket
     assert (await gen.__anext__()).startswith(":")  # keep-alive comment
     await gen.aclose()
+
+
+async def test_oversized_body_413_before_signature(client, secret, tr, monkeypatch):
+    import boxoffice.app as mod
+
+    def boom(*a, **k):
+        raise AssertionError("signature evaluated for oversized body")
+
+    monkeypatch.setattr(mod, "expected_signature", boom)
+    body = b"x" * (16 * 1024 + 1)
+    r = await post(client, body, sign(secret, body))
+    assert r.status_code == 413
+    assert r.json() == {"error": tr["office.too_large"]}
+
+
+async def test_large_amount_integer_400_not_500(client, secret, tr):
+    body = ('{"order_id": "o-big", "status": "paid", "amount": 1' + "0" * 400 + "}").encode()
+    r = await signed(client, secret, body)
+    assert r.status_code == 400
+    assert r.json() == {"error": tr["office.bad_request"]}
+
+
+async def test_deeply_nested_json_400_not_500(client, secret, tr, monkeypatch):
+    import boxoffice.app as mod
+
+    depth = 8000  # the largest nesting that fits in the 16 KiB limit
+    body = ("[" * depth + "]" * depth).encode()
+    r = await signed(client, secret, body)
+    assert r.status_code == 400
+
+    # On interpreters whose parser does overflow, RecursionError must also map to 400.
+    def overflow(_raw):
+        raise RecursionError("maximum recursion depth exceeded")
+
+    monkeypatch.setattr(mod.json, "loads", overflow)
+    r = await signed(client, secret, payload("o-deep"))
+    monkeypatch.undo()
+    assert r.status_code == 400
+    assert r.json() == {"error": tr["office.bad_request"]}

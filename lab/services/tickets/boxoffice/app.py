@@ -21,6 +21,7 @@ log = logging.getLogger("boxoffice.app")
 SIGNATURE_HEADER = "X-SisBridge-Signature"
 HEARTBEAT_SECONDS = 15
 ATTENDEE_MAX_CHARS = 60
+MAX_BODY_BYTES = 16 * 1024
 DEFAULT_ATTENDEE = "Thirsty Attendee"
 TICKET_PREFIX = "SB26-"
 _ID_ALPHABET = string.ascii_uppercase + string.digits
@@ -78,7 +79,12 @@ def _read(secrets_dir: Path, name: str) -> str:
 
 
 def _is_number(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:  # integer too large for a float
+        return False
 
 
 def create_app(secrets_dir=None, story_path=None) -> FastAPI:
@@ -113,7 +119,13 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
 
     @app.post("/api/webhook/payment")
     async def payment(request: Request):
+        # Size limit first: nothing is hashed or parsed for oversized bodies.
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+            return error("office.too_large", 413)
         raw = await request.body()
+        if len(raw) > MAX_BODY_BYTES:
+            return error("office.too_large", 413)
         try:
             secret = _read(sdir, "webhook_secret")
         except OSError:
@@ -125,7 +137,7 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
             return error("office.bad_signature", 401)
         try:
             data = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             return error("office.bad_request", 400)
         if not isinstance(data, dict):
             return error("office.bad_request", 400)
