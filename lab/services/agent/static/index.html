@@ -31,6 +31,8 @@
   button, input, select, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .on-dark :focus-visible, .hero :focus-visible, footer :focus-visible, .board :focus-visible { outline-color: #fff; }
+  .hero .pass :focus-visible { outline-color: var(--ink); }   /* the pass is white: a white ring would vanish */
+  .chat header :focus-visible { outline-color: #fff; }
   h1, h2, h3, p, dl, dd, ul, figure { margin: 0; }
   ul { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
@@ -184,8 +186,8 @@
   .badge { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--paper); color: var(--ink); font: 800 1.5rem/1 var(--sans); }
   .fare.pop .badge { background: var(--tulip); }
   .fare.last .badge { background: var(--cobalt); color: #fff; }
-  .f-name { font: 800 1.9rem/1 var(--sans); font-stretch: 85%; letter-spacing: -.01em; }
-  .f-tag { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 10px; vertical-align: 5px; background: var(--ink); color: #fff; font: 700 .75rem/1.6 var(--sans); }
+  .f-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 800 1.9rem/1 var(--sans); font-stretch: 85%; letter-spacing: -.01em; }
+  .f-tag { display: inline-block; padding: 2px 10px; border-radius: 10px; background: var(--ink); color: #fff; font: 700 .75rem/1.6 var(--sans); }
   .f-perk { color: var(--soft); }
   .f-price { text-align: right; font: 800 2.6rem/1 var(--sans); font-stretch: 85%; font-variant-numeric: tabular-nums; }
   .fare-note { margin-top: 16px; color: var(--soft); font-size: .92rem; }
@@ -331,6 +333,10 @@
     .fare { grid-template-columns: 56px minmax(0, 1fr) auto; }
     .f-perk { grid-column: 2 / -1; grid-row: 2; }
     .fare .buy { grid-column: 1 / -1; }
+    /* the five-column board gets too cramped below this width: stack each departure */
+    .cols { display: none; }
+    .slot { grid-template-columns: 62px minmax(0, 1fr); }
+    .slot .who, .slot .gate, .slot .state { grid-column: 2; }
     .co { grid-template-columns: minmax(0, 1fr); }
     .co-sum { order: -1; padding-block: 20px; }
     .co-sum .sum-note, .co-sum .sum-line:not(.total) { display: none; }
@@ -341,9 +347,6 @@
     .count div { min-width: 60px; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stats div:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 22px; }
-    .cols { display: none; }
-    .slot { grid-template-columns: 62px minmax(0, 1fr); }
-    .slot .who, .slot .gate, .slot .state { grid-column: 2; }
     .specs div { grid-template-columns: 90px 1fr; }
     .stamp { font-size: 1.15rem; top: 40px; right: 68px; border-width: 3px; padding: 3px 9px 2px; }
     .pass-top { padding-inline: 22px; }
@@ -566,7 +569,7 @@
       <p class="lede">Fogbank Hall sits at the foot of the bridge on the European shore. Follow the lamps.</p>
       <div class="venue">
         <figure class="route-map">
-          <svg viewBox="0 0 560 210" role="img" aria-label="Route: Bridgeside metro, four minutes on foot to Fogbank Hall, then six minutes on foot to Pier 4 and the ferry">
+          <svg viewBox="0 78 560 126" role="img" aria-label="Route: Bridgeside metro, four minutes on foot to Fogbank Hall, then six minutes on foot to Pier 4 and the ferry">
             <path d="M70 112H490" stroke="#1d3df0" stroke-width="12" stroke-linecap="round"/>
             <g fill="#fff" stroke="#0d1330" stroke-width="5">
               <circle cx="70" cy="112" r="20"/><circle cx="280" cy="112" r="20"/><circle cx="490" cy="112" r="20"/>
