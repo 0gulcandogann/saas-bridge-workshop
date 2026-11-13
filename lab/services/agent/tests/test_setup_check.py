@@ -154,3 +154,13 @@ async def test_setup_check_ops_non_200_is_false():
 
     c = make_app({}, handler=handler)
     assert (await c.get("/api/setup-check")).json()["ops"] is False
+
+
+async def test_page_font_is_served_locally():
+    """The page works offline: its display font ships with the app, no CDN."""
+    transport = httpx.ASGITransport(app=create_app(env={}))
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.get("/static/fonts/big-shoulders-display.woff2")
+        page = (await c.get("/")).text
+    assert r.status_code == 200 and r.content[:4] == b"wOF2"
+    assert "https://" not in page and "http://" not in page.replace("http://www.w3.org", "")

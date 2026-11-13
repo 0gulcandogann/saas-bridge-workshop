@@ -9,6 +9,7 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -83,6 +84,8 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
 
     app = FastAPI(title="SaaSBot", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan)
+    # Fonts and other page assets (the page itself is served at "/").
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     sdir = Path(secrets_dir or os.environ.get("SECRETS_DIR", "/secrets"))
     spath = Path(story_path) if story_path else default_story_path()
 
