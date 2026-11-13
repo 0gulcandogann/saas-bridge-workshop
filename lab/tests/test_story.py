@@ -69,6 +69,7 @@ EXPECTED_KEYS = {
     "ui.remove_attachment",
     "ui.send",
     "ui.status_online",
+    "ui.thinking",
     "ui.tagline",
     "ui.title",
     "ui.typing",

@@ -232,6 +232,10 @@
   .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
   .field label { color: var(--soft); font-size: .86rem; font-weight: 600; }
   .field input, .field select { height: 50px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+  .err { min-height: 1.2em; color: #c01d57; font-size: .84rem; }
+  .field input[aria-invalid="true"] { border-color: #c01d57; }
+  .typing-label { margin-left: 8px; color: var(--soft); font-size: .84rem; font-style: italic; }
+  .think { display: inline-flex; align-items: center; }
   .field input[readonly] { background: var(--foam); border-color: transparent; color: var(--ink); cursor: default; }
   .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .paywith { margin: 6px 0 20px; }
@@ -590,22 +594,22 @@
       </div>
       <div class="notice">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <span>This is a test card, filled in for you. Nothing is charged and nothing leaves this page.</span>
+        <span>This is a test card, filled in for you. Nothing is charged, and your name and email never leave this page.</span>
       </div>
       <form id="co-form" novalidate autocomplete="off">
         <div id="co-review">
           <div class="field"><label for="co-tier">Ticket</label><select id="co-tier"></select></div>
           <div class="field-pair">
-            <div class="field"><label for="co-name">Passenger</label><input id="co-name" type="text" value="Alex Demo" readonly aria-readonly="true"></div>
-            <div class="field"><label for="co-email">Email</label><input id="co-email" type="text" value="alex@demo.sisbridge.test" readonly aria-readonly="true"></div>
+            <div class="field"><label for="co-name">First and last name</label><input id="co-name" type="text" autocomplete="name" aria-describedby="e-name"><span class="err" id="e-name"></span></div>
+            <div class="field"><label for="co-email">Email</label><input id="co-email" type="email" autocomplete="email" aria-describedby="e-email"><span class="err" id="e-email"></span></div>
           </div>
           <div class="paywith">
             <span>Pay with</span>
-            <div class="card" role="img" aria-label="Test card ending 4242, expires 08/28">
+            <div class="card" role="img" aria-label="Test card, number hidden, expires 08/28">
               <span class="tag">Test card</span>
               <span class="chip"></span>
-              <span class="num">4242 4242 4242 4242</span>
-              <span class="row"><span>ALEX DEMO</span><span>Expires <b>08/28</b></span></span>
+              <span class="num">4xxx xxxx xxxx xxx2</span>
+              <span class="row"><span id="card-holder">YOUR NAME</span><span>Expires <b>08/28</b></span></span>
             </div>
           </div>
           <div class="co-actions"><button class="buy block" type="submit" id="co-pay">Pay</button></div>
@@ -687,7 +691,7 @@
     "page.tier_investor_name": "Investor", "page.tier_investor_price": "€249",
     "page.count_days": "days", "page.count_hours": "hours", "page.count_minutes": "min", "page.count_seconds": "sec",
     "ui.chat_open": "Support", "ui.chat_close": "Close chat", "ui.bot_name": "SaaSBot", "ui.send": "Send",
-    "ui.you": "You", "ui.placeholder": "Type your message…", "ui.typing": "SaaSBot is typing…",
+    "ui.you": "You", "ui.placeholder": "Type your message…", "ui.typing": "SaaSBot is typing…", "ui.thinking": "Thinking…",
     "ui.attach": "📎 Upload fault report (.txt)", "ui.chip_card_declined": "My card was declined",
     "ui.network_error": "Connection lost. Please try again in a moment.",
   };
@@ -785,10 +789,12 @@
   }
   function addTyping() {
     const m = el("div", "msg bot");
-    m.setAttribute("aria-label", t("ui.typing"));
+    m.setAttribute("aria-label", t("ui.thinking"));
+    const row = el("span", "think");
     const dots = el("span", "dots");
     for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
-    m.appendChild(dots);
+    row.append(dots, el("span", "typing-label", t("ui.thinking")));
+    m.appendChild(row);
     log.appendChild(m);
     log.scrollTop = log.scrollHeight;
     return m;
@@ -836,6 +842,7 @@
     setReport(null, null);
     send.disabled = true;
     const typing = addTyping();
+    const asked = performance.now();
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -843,8 +850,12 @@
         body: JSON.stringify({ message, history: recentHistory(), report: sentReport }),
       });
       const data = await res.json().catch(() => ({}));
-      typing.remove();
       const reply = data.reply || t("ui.network_error");
+      // SaaSBot takes a moment to "think", longer for longer answers, even when the reply was instant or cached.
+      const thinkFor = Math.min(4200, 1400 + reply.length * 13) + Math.random() * 500;
+      const left = thinkFor - (performance.now() - asked);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
+      typing.remove();
       addMsg("assistant", reply, data.cached === true);
       if (res.ok) {
         history.push({ role: "user", content: message });
@@ -1087,9 +1098,35 @@
     $("co-pay").focus({ preventScroll: true });
   }
 
+  function clearErrors() {
+    coForm.querySelectorAll(".err").forEach((n) => { n.textContent = ""; });
+    coForm.querySelectorAll("input").forEach((i) => i.removeAttribute("aria-invalid"));
+  }
+  function validate() {
+    clearErrors();
+    let first = null;
+    const bad = (id, msg) => {
+      $("e-" + id.slice(3)).textContent = msg;
+      $(id).setAttribute("aria-invalid", "true");
+      if (!first) first = $(id);
+    };
+    if ($("co-name").value.trim().length < 2) bad("co-name", "Enter your first and last name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("co-email").value.trim())) bad("co-email", "Enter a valid email address, like name@company.com.");
+    if (first) first.focus();
+    return !first;
+  }
+  ["co-name", "co-email"].forEach((id) => $(id).addEventListener("input", (e) => {
+    e.target.removeAttribute("aria-invalid");           // stop nagging as soon as they start fixing it
+    $("e-" + id.slice(3)).textContent = "";
+  }));
+  $("co-name").addEventListener("input", (e) => {
+    setText($("card-holder"), e.target.value.trim().toUpperCase().slice(0, 26) || "YOUR NAME");
+  });
+
   coForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (busy) return;
+    if (!validate()) return;
     busy = true;
     const pay = $("co-pay"), label = pay.textContent;
     pay.disabled = true;
@@ -1111,7 +1148,13 @@
   $("co-ask").addEventListener("click", () => { dlg.close(); openChat(true); });
   $("co-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });  // backdrop click
-  dlg.addEventListener("close", () => { busy = false; showReview(); });
+  dlg.addEventListener("close", () => {
+    busy = false;
+    coForm.reset();            // what was typed is wiped when the dialog closes
+    clearErrors();
+    setText($("card-holder"), "YOUR NAME");
+    showReview();
+  });
 
   document.querySelectorAll("[data-buy]").forEach((b) =>
     b.addEventListener("click", () => { if (!issued) openCheckout(b.dataset.tier || "pro"); }));

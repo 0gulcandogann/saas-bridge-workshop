@@ -25,7 +25,8 @@
     "you": "You",
     "chat_open": "Support",
     "chat_close": "Close chat",
-    "chip_card_declined": "My card was declined"
+    "chip_card_declined": "My card was declined",
+    "thinking": "Thinking…"
   },
   "page": {
     "title": "SisBridge Summit '26 — Tickets",

@@ -167,16 +167,17 @@ async def test_page_font_is_served_locally():
 
 
 async def test_checkout_never_posts_card_data():
-    """The fake checkout is client-side only: a pre-filled test card, no card inputs, no network call that could carry them."""
+    """The fake checkout is client-side only: a pre-filled, masked test card, no card inputs, no network call that could carry data."""
     import re
     transport = httpx.ASGITransport(app=create_app(env={}))
     async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
         page = (await c.get("/")).text
     form = re.search(r'<form id="co-form"[^>]*>', page).group(0)
     assert "action=" not in form and "method=" not in form
-    assert "This is a test card" in page and "4242 4242 4242 4242" in page  # pre-filled test card
-    assert 'name="card"' not in page and 'id="co-card"' not in page  # nothing to type a real card into
-    assert re.findall(r'<input[^>]*id="co-(?:name|email)"[^>]*readonly', page)  # prefilled fields are read-only
+    assert "This is a test card" in page and "never leave this page" in page
+    assert "4xxx xxxx xxxx xxx2" in page  # only the first and last digit of the test card are ever shown
+    assert "4242 4242 4242 4242" not in page and "4242" not in page  # the full number is not in the page at all
+    assert 'name="card"' not in page and 'id="co-card"' not in page  # nothing to type a card into
     fetched = set(re.findall(r'fetch\(\s*"([^"]+)"', page))
     assert fetched <= {"/api/story", "/api/chat", "/api/ticket"}, fetched
     assert "sendBeacon" not in page and "XMLHttpRequest" not in page
