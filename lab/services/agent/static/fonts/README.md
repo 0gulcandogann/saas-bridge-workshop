@@ -1,3 +1,4 @@
-Big Shoulders Display (variable, latin subset) — Copyright The Big Shoulders Project Authors.
-Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
-Source: https://github.com/xotypeco/big_shoulders — bundled so the page works without a CDN.
+Bundled so the page works without a CDN. Both are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+
+- Bricolage Grotesque (variable, latin subset) - Copyright The Bricolage Grotesque Project Authors.
+- JetBrains Mono (variable, latin subset) - Copyright 2020 The JetBrains Mono Project Authors.

@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SisBridge setup check</title>
 <style>
+  @font-face { font-family: "Bricolage Grotesque";
+    src: url("/static/fonts/bricolage-grotesque.woff2") format("woff2");
+    font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
   :root {
-    --bg: #06141a; --panel: #0b2029; --ink: #eaf3f4; --muted: #9db8c0;
-    --brand: #0b2029; --brand-ink: #eaf3f4; --bot: #102a35; --line: #1d4350; --bad: #ff6572;
-    color-scheme: dark;
+    --bg: #f7f8fc; --panel: #ffffff; --ink: #0d1330; --muted: #4a5173;
+    --brand: #1d3df0; --brand-ink: #ffffff; --bot: #dcebf3; --line: rgba(13, 19, 48, .16); --bad: #c01d57;
+    color-scheme: light;
   }
-  @font-face { font-family: "Big Shoulders Display";
-    src: url("/static/fonts/big-shoulders-display.woff2") format("woff2");
-    font-weight: 100 900; font-display: swap; }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body { background: var(--bg); color: var(--ink);
-    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.45 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex; justify-content: center; }
   .app { width: 100%; max-width: 720px; min-height: 100dvh; background: var(--panel);
     border-inline: 1px solid var(--line); }
@@ -24,7 +24,7 @@
     background: var(--brand); color: var(--brand-ink); }
   .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-ink);
     color: var(--brand); display: grid; place-items: center; font-size: 22px; flex: none; }
-  .brand { font: 800 1.5rem/1 "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .03em; }
+  .brand { font: 800 1.5rem/1 "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; letter-spacing: -.01em; }
   main { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
   .intro, .hint { color: var(--muted); }
   ul { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
