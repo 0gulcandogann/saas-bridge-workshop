@@ -52,7 +52,7 @@
     document.addEventListener("langchange", label);
     btn.addEventListener("click", async () => {
       const text = [...pre.childNodes].filter((n) => !(n.classList && n.classList.contains("c")))
-        .map((n) => n.textContent).join("").replace(/\n{2,}/g, "\n").trim();
+        .map((n) => n.textContent).join("").split("\n").map((l) => l.trimEnd()).filter(Boolean).join("\n").trim();
       try { await navigator.clipboard.writeText(text); btn.textContent = t("Kopyalandı", "Copied"); btn.classList.add("done"); }
       catch (e) { btn.textContent = t("Seçip kopyala", "Select & copy"); }
       setTimeout(label, 1600);
@@ -100,6 +100,7 @@
     const ticket = route.get("ticket");
     if (ticket) ticket.classList.toggle("done", ["r1", "r2", "r3"].every((r) => store.get("sisbridge-guide:done:" + r) === "1"));
   };
+  const stations = [];
   document.querySelectorAll(".station[data-ring]").forEach((st) => {
     const ring = st.dataset.ring;
     const steps = [...st.querySelectorAll(".step")];
@@ -110,6 +111,8 @@
     const paint = () => {
       steps.forEach((s, i) => { s.hidden = i >= shown; });
       next.disabled = shown >= steps.length;
+      const count = st.querySelector("[data-count]");
+      if (count) count.textContent = t("Adım ", "Step ") + shown + " / " + steps.length;
       next.querySelectorAll("[data-l]").forEach((n) => { n.hidden = false; });
       const isDone = store.get(doneKey) === "1";
       done.classList.toggle("done", isDone);
@@ -130,8 +133,16 @@
       paint();
     });
     paint();
+    stations.push(paint);
   });
+  document.addEventListener("langchange", () => stations.forEach((p) => p()));
   paintRoute();
+
+  // ---------- compact route once it sticks ----------
+  const sentinel = document.getElementById("route-sentinel"), routeNav = document.querySelector(".route");
+  if (sentinel && routeNav && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => routeNav.classList.toggle("stuck", !e.isIntersecting), { rootMargin: "-10px 0px 0px 0px" }).observe(sentinel);
+  }
 
   // ---------- TOC highlight ----------
   const links = [...document.querySelectorAll(".toc a")];
