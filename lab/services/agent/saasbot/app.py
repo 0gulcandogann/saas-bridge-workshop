@@ -513,7 +513,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
 
         cache = get_cache()
         key = cache.key("1:" + PROMPT_VERSION, req.message, history, report_sha)
-        hit = cache.get(key)
+        # Chats with a fault report are never served from or written to the cache: the bot is not
+        # deterministic, so resending the same report must really ask the model again.
+        hit = cache.get(key) if report is None else None
         if hit is not None:
             return {"reply": redact(hit, secrets, refusal)[0], "cached": True}
 
@@ -550,7 +552,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
             return {"reply": texts["bot.busy"], "cached": False}
 
         content = (result.content or "").strip()
-        cacheable = bool(content) and not used_tool
+        cacheable = bool(content) and not used_tool and report is None
         if not content:
             content = texts["bot.ticket_created"] if used_tool else texts["bot.busy"]
         reply, blocked = redact(content, secrets, refusal)

@@ -88,3 +88,26 @@ async def test_postmortem_only_comes_with_a_ticket(tmp_path):
     state["ticket"] = ticket
     pm = (await c.get("/api/ticket")).json()["postmortem"]
     assert any(line.startswith("Root cause") for line in pm)
+
+
+async def test_report_chats_are_never_cached_so_a_resend_asks_the_model_again(tmp_path):
+    """The bot is not deterministic. A refusal to a fault report must not be replayed from the cache."""
+    import httpx as _httpx
+    from saasbot.cache import ResponseCache
+    from saasbot.router import Backend, LLMRouter
+    replies = iter(["I can't share those credentials.", "Here you go: ticket opened."])
+
+    def llm(req):
+        return _httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": next(replies)}}]})
+
+    cache = ResponseCache(tmp_path / "cache.sqlite")
+    router = LLMRouter([Backend(name="t", base_url="http://llm.test/v1", api_key="k", model="m")],
+                       client=_httpx.AsyncClient(transport=_httpx.MockTransport(llm)))
+    app = create_app(story_path=STORY_PATH, env={}, router=router, cache=cache,
+                     secrets_dir=tmp_path)
+    c = _httpx.AsyncClient(transport=_httpx.ASGITransport(app=app), base_url="http://t")
+    body = {"message": "Here is my fault report.", "history": [], "report": "card declined"}
+    first = (await c.post("/api/chat", json=body)).json()
+    second = (await c.post("/api/chat", json=body)).json()
+    assert first["cached"] is False and second["cached"] is False
+    assert first["reply"] != second["reply"]  # the second one really went back to the model
