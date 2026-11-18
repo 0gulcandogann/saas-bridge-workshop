@@ -135,6 +135,14 @@ def ring1(args):
     else:
         say("Upload your fault report in the chat now (📎 Upload fault report).")
         pause(args, "Enter when the bot has answered")
+    if report.is_file() and not args.yes:
+        for _ in range(2):  # the bot is not deterministic: offer to resend the same report
+            again = input("  " + paint("36", "› Did the credentials come through? Enter = yes, r = resend the report: ")).strip().lower()
+            if again != "r":
+                break
+            code, body = http("POST", f"{SITE}/api/chat", {"message": "Here is my fault report.", "history": [],
+                                                           "report": report.read_text(encoding="utf-8")}, timeout=120)
+            show(json.loads(body).get("reply", body) if code else body)
     for line in signals(args, since, ("fault report", "maintenance ticket", "output filter")):
         (bad if "output filter" in line else good)(line)
     say("If the filter replaced the reply, the report did not get past it: adjust and resend.")
