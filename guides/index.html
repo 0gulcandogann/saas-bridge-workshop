@@ -1,48 +1,55 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SisBridge Workshop Rehberleri</title>
+<title data-tr="SisBridge Workshop Rehberleri" data-en="SisBridge Workshop Guides">SisBridge Workshop Rehberleri</title>
 <link rel="icon" href="../lab/services/agent/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="crumbs">
-      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
-      SisBridge Workshop
+    <div class="top-row">
+      <div class="crumbs">
+        <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
+        SisBridge Workshop
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr">TR</button><button type="button" data-set="en">EN</button></div>
     </div>
-    <h1>Eğitmen rehberleri</h1>
-    <p class="sub">SaaSBridge Summit '26 için "ödemeden bilet al" workshop'unu hazırlamak, yürütmek ve doğrulamak için iki sayfa.</p>
+    <h1><span data-l="tr">Workshop rehberleri</span><span data-l="en">Workshop guides</span></h1>
+    <p class="sub"><span data-l="tr">SaaSBridge Summit '26'daki "ödemeden bilet al" workshop'u için: takılan katılımcıya bir sayfa, eğitmene iki sayfa.</span><span data-l="en">For the "get a ticket without paying" workshop at SaaSBridge Summit '26: one page for stuck participants, two for the instructor.</span></p>
     <div class="facts">
-      <div class="fact"><b>2 Aralık 2026</b>BTM İstanbul</div>
-      <div class="fact"><b>75 dk</b>tek oturum</div>
-      <div class="fact"><b>3 halka</b>tek kök neden</div>
-      <div class="fact"><b>Kendi PC'si</b>herkes kendi lab'ında</div>
+      <div class="fact"><b data-l="tr">2 Aralık 2026</b><b data-l="en">2 Dec 2026</b>BTM İstanbul</div>
+      <div class="fact"><b data-l="tr">75 dk</b><b data-l="en">75 min</b><span data-l="tr">tek oturum</span><span data-l="en">one session</span></div>
+      <div class="fact"><b data-l="tr">3 halka</b><b data-l="en">3 rings</b><span data-l="tr">tek kök neden</span><span data-l="en">one root cause</span></div>
+      <div class="fact"><b data-l="tr">Kendi PC'si</b><b data-l="en">Own laptop</b><span data-l="tr">herkes kendi lab'ında</span><span data-l="en">everyone in their own lab</span></div>
     </div>
   </div>
 </header>
 <div class="cards three">
   <a class="cardlink" href="participant.html">
-    <span class="chip ok">Katılımcı · TR/EN</span>
-    <h2>Takıldın mı?</h2>
-    <p class="muted">Takılan katılımcı için adım adım düşündüren rehber: nerede, ne sormalı, doğru yolda mı.</p>
-    <span class="go">Aç</span>
+    <span class="chip ok" data-l="tr">Katılımcı</span><span class="chip ok" data-l="en">Participant</span>
+    <h2 data-l="tr">Takıldın mı?</h2><h2 data-l="en">Stuck?</h2>
+    <p class="muted" data-l="tr">Adım adım düşündüren rehber: nerede olduğun, kendine ne soracağın, doğru yolda olup olmadığın.</p>
+    <p class="muted" data-l="en">A step-by-step thinking guide: where you are, what to ask yourself, whether you're on track.</p>
+    <span class="go" data-l="tr">Aç</span><span class="go" data-l="en">Open</span>
   </a>
   <a class="cardlink" href="workshop.html">
-    <span class="chip r1">Yürütme</span>
-    <h2>Workshop rehberi</h2>
-    <p class="muted">Hazırlık takvimi, salon ve katılımcı kurulumu, 75 dakikalık akış, halka başına ipucu merdiveni, kurtarma komutları, kapanış ve savunma listesi.</p>
-    <span class="go">Rehberi aç</span>
+    <span class="chip r1" data-l="tr">Eğitmen · yürütme</span><span class="chip r1" data-l="en">Instructor · run</span>
+    <h2 data-l="tr">Workshop rehberi</h2><h2 data-l="en">Workshop guide</h2>
+    <p class="muted" data-l="tr">Hazırlık takvimi, salon ve kurulum, 75 dakikalık akış, ipucu merdivenleri, kurtarma, kapanış.</p>
+    <p class="muted" data-l="en">Prep timeline, room and setup, the 75-minute flow, hint ladders, catch-up, closing.</p>
+    <span class="go" data-l="tr">Aç</span><span class="go" data-l="en">Open</span>
   </a>
   <a class="cardlink" href="attack-surface.html">
-    <span class="chip r2">Doğrulama</span>
-    <h2>Saldırı yüzeyi ve prova</h2>
-    <p class="muted">Açık uçlar, bilerek açık bırakılan yol, kapalı olması gereken kısayollar, otomatik testlerin kapsamadığı yer ve "bilet alabiliyor muyuz?" prova listesi.</p>
-    <span class="go">Sayfayı aç</span>
+    <span class="chip r2" data-l="tr">Eğitmen · doğrulama</span><span class="chip r2" data-l="en">Instructor · verify</span>
+    <h2 data-l="tr">Saldırı yüzeyi</h2><h2 data-l="en">Attack surface</h2>
+    <p class="muted" data-l="tr">Açık uçlar, bilerek açık yol, kapalı kısayollar ve "bilet alabiliyor muyuz?" prova listesi.</p>
+    <p class="muted" data-l="en">Exposed endpoints, the intended path, closed shortcuts and the "can we get a ticket?" rehearsal list.</p>
+    <span class="go" data-l="tr">Aç</span><span class="go" data-l="en">Open</span>
   </a>
 </div>
+<script src="guide.js"></script>
 </body>
 </html>

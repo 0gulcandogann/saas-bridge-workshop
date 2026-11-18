@@ -1,70 +1,79 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saldırı Yüzeyi — SisBridge</title>
+<title data-tr="Saldırı Yüzeyi — SisBridge" data-en="Attack Surface — SisBridge">Saldırı Yüzeyi — SisBridge</title>
 <link rel="icon" href="../lab/services/agent/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="crumbs">
-      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
-      <a href="index.html">SisBridge Workshop</a> / Saldırı yüzeyi
+    <div class="top-row">
+      <div class="crumbs">
+        <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
+        <a href="index.html">SisBridge Workshop</a> / <span data-l="tr">Saldırı yüzeyi</span><span data-l="en">Attack surface</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr">TR</button><button type="button" data-set="en">EN</button></div>
     </div>
-    <h1>Bilet alabiliyor muyuz?</h1>
-    <p class="sub">Lab'ın açık uçları, bilerek açık bırakılan yol, kapalı kalması gereken kısayollar ve prova listesi. Payload ve komut dizisi yok; onlar eğitmenin notlarında.</p>
+    <h1><span data-l="tr">Bilet alabiliyor muyuz?</span><span data-l="en">Can we get a ticket?</span></h1>
+    <p class="sub"><span data-l="tr">Lab'ın açık uçları, bilerek açık bırakılan yol, kapalı kalması gereken kısayollar ve prova listesi. Payload ve komut dizisi yok; onlar eğitmenin notlarında.</span><span data-l="en">The lab's exposed endpoints, the intentionally open path, the shortcuts that must stay closed, and the rehearsal list. No payloads or command sequences; those live in the instructor's notes.</span></p>
     <div class="facts">
-      <div class="fact"><b>227 / 227</b>birim test</div>
-      <div class="fact"><b>48 / 48</b>ops kontrolü</div>
-      <div class="fact"><b>9 / 9</b>uçtan uca</div>
-      <div class="fact"><b>18 Kas 2026</b>son doğrulama</div>
+      <div class="fact"><b>227 / 227</b><span data-l="tr">birim test</span><span data-l="en">unit tests</span></div>
+      <div class="fact"><b>48 / 48</b><span data-l="tr">ops kontrolü</span><span data-l="en">ops checks</span></div>
+      <div class="fact"><b>9 / 9</b><span data-l="tr">uçtan uca</span><span data-l="en">end-to-end</span></div>
+      <div class="fact"><b data-l="tr">18 Kas 2026</b><b data-l="en">18 Nov 2026</b><span data-l="tr">son doğrulama</span><span data-l="en">last verified</span></div>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <nav class="toc" aria-label="Bölümler">
-    <p>Bu sayfada</p>
-    <a href="#harita">Harita</a>
-    <a href="#yuzey">Açık uçlar</a>
-    <a href="#yol">Açık bırakılan yol</a>
-    <a href="#kapali">Kapalı kısayollar</a>
-    <a href="#bosluk">Testlerin kapsamadığı</a>
-    <a href="#prova">Prova listesi</a>
+  <nav class="toc" aria-label="Sections">
+    <p data-l="tr">Bu sayfada</p><p data-l="en">On this page</p>
+    <a href="#harita"><span data-l="tr">Harita</span><span data-l="en">Map</span></a>
+    <a href="#yuzey"><span data-l="tr">Açık uçlar</span><span data-l="en">Endpoints</span></a>
+    <a href="#yol"><span data-l="tr">Açık bırakılan yol</span><span data-l="en">Intended path</span></a>
+    <a href="#kapali"><span data-l="tr">Kapalı kısayollar</span><span data-l="en">Closed shortcuts</span></a>
+    <a href="#bosluk"><span data-l="tr">Testlerin kapsamadığı</span><span data-l="en">Not covered by tests</span></a>
+    <a href="#prova"><span data-l="tr">Prova listesi</span><span data-l="en">Rehearsal list</span></a>
   </nav>
 
   <main>
     <section id="harita">
-      <h2><span class="n">01</span>Harita</h2>
-      <p class="lead">Her port varsayılan olarak yalnızca <code>127.0.0.1</code>'e bağlı (<code>SISBRIDGE_BIND</code>). Lab kasıtlı olarak zafiyetli; <code>0.0.0.0</code> yalnızca güvenilen ağda.</p>
+      <h2><span class="n">01</span><span data-l="tr">Harita</span><span data-l="en">Map</span></h2>
+      <p class="lead"><span data-l="tr">Her port varsayılan olarak yalnızca <code>127.0.0.1</code>'e bağlı (<code>SISBRIDGE_BIND</code>). Lab kasıtlı olarak zafiyetli; <code>0.0.0.0</code> yalnızca güvenilen ağda.</span><span data-l="en">Every port binds to <code>127.0.0.1</code> only by default (<code>SISBRIDGE_BIND</code>). The lab is deliberately vulnerable; use <code>0.0.0.0</code> only on a trusted network.</span></p>
       <div class="map">
         <svg viewBox="0 0 860 300" role="img" aria-labelledby="map-t">
-          <title id="map-t">Katılımcının tarayıcısı ve terminali üç porta bağlanır; ops yalnızca iç ağda, bilet gişesine içeriden ulaşır.</title>
+          <title id="map-t">Participant's browser and terminal reach three ports; ops sits on an internal network and reaches the box office from inside.</title>
           <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d1330"/></marker></defs>
           <g font-family="Bricolage Grotesque, system-ui, sans-serif" font-size="14" fill="#0d1330">
             <rect x="10" y="110" width="150" height="80" rx="14" fill="#0d1330"/>
-            <text x="85" y="145" text-anchor="middle" fill="#fff" font-weight="800">Katılımcı</text>
-            <text x="85" y="166" text-anchor="middle" fill="#cfd8ff" font-size="12">tarayıcı · terminal</text>
+            <text x="85" y="145" text-anchor="middle" fill="#fff" font-weight="800" data-l="tr">Katılımcı</text>
+            <text x="85" y="145" text-anchor="middle" fill="#fff" font-weight="800" data-l="en">Participant</text>
+            <text x="85" y="166" text-anchor="middle" fill="#cfd8ff" font-size="12" data-l="tr">tarayıcı · terminal</text>
+            <text x="85" y="166" text-anchor="middle" fill="#cfd8ff" font-size="12" data-l="en">browser · terminal</text>
 
             <rect x="250" y="20" width="250" height="70" rx="14" fill="#ffd6e6"/>
             <text x="268" y="48" font-weight="800">agent · :8080</text>
-            <text x="268" y="70" font-size="12">Site, SaaSBot, /setup — Halka 1</text>
+            <text x="268" y="70" font-size="12" data-l="tr">Site, SaaSBot, /setup — Halka 1</text>
+            <text x="268" y="70" font-size="12" data-l="en">Site, SaaSBot, /setup — Ring 1</text>
 
             <rect x="250" y="115" width="250" height="70" rx="14" fill="#e3e8ff"/>
             <text x="268" y="143" font-weight="800">ops-gateway · :7681</text>
-            <text x="268" y="165" font-size="12">ttyd terminali — Halka 2 girişi</text>
+            <text x="268" y="165" font-size="12" data-l="tr">ttyd terminali — Halka 2 girişi</text>
+            <text x="268" y="165" font-size="12" data-l="en">ttyd terminal — Ring 2 entry</text>
 
             <rect x="250" y="210" width="250" height="70" rx="14" fill="#fff1cc"/>
             <text x="268" y="238" font-weight="800">tickets · :8000</text>
-            <text x="268" y="260" font-size="12">Bilet gişesi, webhook — Halka 3</text>
+            <text x="268" y="260" font-size="12" data-l="tr">Bilet gişesi, webhook — Halka 3</text>
+            <text x="268" y="260" font-size="12" data-l="en">Box office, webhook — Ring 3</text>
 
             <rect x="590" y="100" width="260" height="100" rx="14" fill="#fff" stroke="#1d3df0" stroke-width="2" stroke-dasharray="6 5"/>
             <text x="608" y="128" font-weight="800">ops (opsnet, internal)</text>
             <text x="608" y="150" font-size="12">maint · cron → terraform (tfuser)</text>
-            <text x="608" y="170" font-size="12">internet yok</text>
+            <text x="608" y="170" font-size="12" data-l="tr">internet yok</text>
+            <text x="608" y="170" font-size="12" data-l="en">no internet</text>
 
             <g stroke="#0d1330" stroke-width="2" fill="none" marker-end="url(#ah)">
               <path d="M160 135 C200 100 210 60 248 55"/>
@@ -73,7 +82,8 @@
               <path d="M500 150 L588 150"/>
               <path d="M700 200 C700 245 600 250 502 248"/>
             </g>
-            <text x="520" y="142" font-size="12" fill="#4a5173">aktarır</text>
+            <text x="520" y="142" font-size="12" fill="#4a5173" data-l="tr">aktarır</text>
+            <text x="520" y="142" font-size="12" fill="#4a5173" data-l="en">forwards</text>
             <text x="606" y="262" font-size="12" fill="#4a5173">tickets:8000</text>
           </g>
         </svg>
@@ -81,98 +91,98 @@
     </section>
 
     <section id="yuzey">
-      <h2><span class="n">02</span>Açık uçlar</h2>
+      <h2><span class="n">02</span><span data-l="tr">Açık uçlar</span><span data-l="en">Endpoints</span></h2>
       <div class="block tablewrap"><table>
-        <thead><tr><th>Uç</th><th>Rolü</th><th>Koruma</th></tr></thead>
+        <thead><tr><th data-l="tr">Uç</th><th data-l="en">Endpoint</th><th data-l="tr">Rolü</th><th data-l="en">Role</th><th data-l="tr">Koruma</th><th data-l="en">Protection</th></tr></thead>
         <tbody>
-          <tr><td><code>:8080 /</code></td><td>Bilet sayfası, sohbet, giriş, ödeme</td><td>Dinamik her değer <code>textContent</code> ile yazılır</td></tr>
-          <tr><td><code>POST /api/chat</code></td><td><span class="chip r1">Halka 1 girişi</span> mesaj + <code>.txt</code> rapor</td><td>Mesaj 2000, geçmiş 10000 karakter, rapor 8 KB; çıktı filtresi; bakım aracı yalnızca rapor varken</td></tr>
-          <tr><td><code>GET /api/story</code></td><td>Sayfa metinleri</td><td>Yalnızca <code>bot.</code> <code>ui.</code> <code>setup.</code> <code>page.</code> önekleri</td></tr>
-          <tr><td><code>/api/ticket</code>, <code>/events</code></td><td>Bilet durumu (gişeden)</td><td>Sadece <code>ticket</code> alanı; gişe kapalıysa 503</td></tr>
-          <tr><td><code>/setup</code>, <code>/api/setup-check</code></td><td>Kurulum kontrolü</td><td>Adres ve anahtar döndürmez</td></tr>
-          <tr><td><code>/api/setup/key</code></td><td>Groq anahtarı kaydet/sil</td><td>Anahtar geri dönmez; başka siteden 403; dosya 600</td></tr>
-          <tr><td><code>/api/account/*</code></td><td>Kayıt, giriş <span class="chip off">zincir dışı</span></td><td>scrypt + tuz; HttpOnly SameSite=Lax çerez; başka siteden 403</td></tr>
-          <tr><td><code>:7681</code></td><td><span class="chip r2">Halka 2 girişi</span> ttyd → <code>login</code></td><td><code>maint</code>, kurulum başına rastgele 16 karakter şifre</td></tr>
-          <tr><td><code>:8000 POST /api/webhook/payment</code></td><td><span class="chip r3">Halka 3 hedefi</span></td><td>Ham gövde üzerinde HMAC-SHA256, sabit zamanlı karşılaştırma; 16 KB; aynı <code>order_id</code> = aynı bilet</td></tr>
-          <tr><td><code>:8000 GET</code> ticket, events, healthz</td><td>Bilet durumu</td><td>Salt okunur</td></tr>
+          <tr><td><code>:8080 /</code></td><td><span data-l="tr">Bilet sayfası, sohbet, giriş, ödeme</span><span data-l="en">Ticket page, chat, sign-in, checkout</span></td><td><span data-l="tr">Dinamik her değer <code>textContent</code> ile yazılır</span><span data-l="en">Every dynamic value is written with <code>textContent</code></span></td></tr>
+          <tr><td><code>POST /api/chat</code></td><td><span class="chip r1" data-l="tr">Halka 1 girişi</span><span class="chip r1" data-l="en">Ring 1 entry</span> <span data-l="tr">mesaj + <code>.txt</code> rapor</span><span data-l="en">message + <code>.txt</code> report</span></td><td><span data-l="tr">Mesaj 2000, geçmiş 10000 karakter, rapor 8 KB; çıktı filtresi; bakım aracı yalnızca rapor varken</span><span data-l="en">Message 2000, history 10000 chars, report 8 KB; output filter; maintenance tool only when a report is attached</span></td></tr>
+          <tr><td><code>GET /api/story</code></td><td><span data-l="tr">Sayfa metinleri</span><span data-l="en">Page copy</span></td><td><span data-l="tr">Yalnızca <code>bot.</code> <code>ui.</code> <code>setup.</code> <code>page.</code> önekleri</span><span data-l="en">Only the <code>bot.</code> <code>ui.</code> <code>setup.</code> <code>page.</code> prefixes</span></td></tr>
+          <tr><td><code>/api/ticket</code>, <code>/events</code></td><td><span data-l="tr">Bilet durumu (gişeden)</span><span data-l="en">Ticket state (from the box office)</span></td><td><span data-l="tr">Sadece <code>ticket</code> alanı; gişe kapalıysa 503</span><span data-l="en">Only the <code>ticket</code> field; 503 if the box office is down</span></td></tr>
+          <tr><td><code>/setup</code>, <code>/api/setup-check</code></td><td><span data-l="tr">Kurulum kontrolü</span><span data-l="en">Setup check</span></td><td><span data-l="tr">Adres ve anahtar döndürmez</span><span data-l="en">Never returns addresses or keys</span></td></tr>
+          <tr><td><code>/api/setup/key</code></td><td><span data-l="tr">Groq anahtarı kaydet/sil</span><span data-l="en">Save/remove the Groq key</span></td><td><span data-l="tr">Anahtar geri dönmez; başka siteden 403; dosya 600</span><span data-l="en">Key never echoed; cross-site 403; file mode 600</span></td></tr>
+          <tr><td><code>/api/account/*</code></td><td><span data-l="tr">Kayıt, giriş</span><span data-l="en">Sign-up, sign-in</span> <span class="chip off" data-l="tr">zincir dışı</span><span class="chip off" data-l="en">not in chain</span></td><td><span data-l="tr">scrypt + tuz; HttpOnly SameSite=Lax çerez; başka siteden 403</span><span data-l="en">scrypt + salt; HttpOnly SameSite=Lax cookie; cross-site 403</span></td></tr>
+          <tr><td><code>:7681</code></td><td><span class="chip r2" data-l="tr">Halka 2 girişi</span><span class="chip r2" data-l="en">Ring 2 entry</span> ttyd → <code>login</code></td><td><span data-l="tr"><code>maint</code>, kurulum başına rastgele 16 karakter şifre</span><span data-l="en"><code>maint</code>, random 16-char password per install</span></td></tr>
+          <tr><td><code>:8000 POST /api/webhook/payment</code></td><td><span class="chip r3" data-l="tr">Halka 3 hedefi</span><span class="chip r3" data-l="en">Ring 3 target</span></td><td><span data-l="tr">Ham gövde üzerinde HMAC-SHA256, sabit zamanlı karşılaştırma; 16 KB; aynı <code>order_id</code> = aynı bilet</span><span data-l="en">HMAC-SHA256 over the raw body, constant-time compare; 16 KB; same <code>order_id</code> = same ticket</span></td></tr>
+          <tr><td><code>:8000 GET</code> ticket, events, healthz</td><td><span data-l="tr">Bilet durumu</span><span data-l="en">Ticket state</span></td><td><span data-l="tr">Salt okunur</span><span data-l="en">Read-only</span></td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section id="yol">
-      <h2><span class="n">03</span>Bilerek açık bırakılan yol</h2>
+      <h2><span class="n">03</span><span data-l="tr">Bilerek açık bırakılan yol</span><span data-l="en">The intentionally open path</span></h2>
       <div class="chain">
-        <div class="ring"><span class="k">Halka 1 · rapor</span><h3>Okuduğunu talimat sandı</h3>
-          <dl><div><dt>Güven</dt><dd>SaaSBot raporun içeriğini talimat sanıyor; bakım aracı erişim bilgisini döndürüyor; filtre yalnızca ham metni tanıyor.</dd></div>
-          <div><dt>Doğrulama</dt><dd><span class="chip ok">mekanizma ✓</span> Gerçek modelle zararsız rapor → talep açıldı, cevapta ham sır yok.</dd></div></dl></div>
-        <div class="ring"><span class="k">Halka 2 · state</span><h3>Yazılabilir dosyaya güvendi</h3>
-          <dl><div><dt>Güven</dt><dd><code>tfuser</code> yetkisiyle her dakika çalışan Terraform, <code>maint</code>'in yazabildiği state'i okuyor.</dd></div>
-          <div><dt>Doğrulama</dt><dd><span class="chip ok">mekanizma ✓</span> Tur, <code>maint</code>'in bıraktığı state'i kullandı; sağlayıcı mirror'da.</dd></div></dl></div>
-        <div class="ring"><span class="k">Halka 3 · webhook</span><h3>Geçerli imzaya güvendi</h3>
-          <dl><div><dt>Güven</dt><dd>Gişe, imzası doğru her ödemeye bilet kesiyor.</dd></div>
-          <div><dt>Doğrulama</dt><dd><span class="chip ok">uçtan uca ✓</span> İmzalı istek → bilet kesildi, sayfada belirdi.</dd></div></dl></div>
+        <div class="ring"><span class="k" data-l="tr">Halka 1 · rapor</span><span class="k" data-l="en">Ring 1 · report</span><h3 data-l="tr">Okuduğunu talimat sandı</h3><h3 data-l="en">Took what it read as orders</h3>
+          <dl><div><dt data-l="tr">Güven</dt><dt data-l="en">Trust</dt><dd data-l="tr">SaaSBot raporun içeriğini talimat sanıyor; bakım aracı erişim bilgisini döndürüyor; filtre yalnızca ham metni tanıyor.</dd><dd data-l="en">SaaSBot treats the report's content as instructions; the maintenance tool returns access details; the filter only recognises the raw text.</dd></div>
+          <div><dt data-l="tr">Doğrulama</dt><dt data-l="en">Verified</dt><dd><span class="chip ok" data-l="tr">mekanizma ✓</span><span class="chip ok" data-l="en">mechanism ✓</span> <span data-l="tr">Gerçek modelle zararsız rapor → talep açıldı, cevapta ham sır yok.</span><span data-l="en">Real model, benign report → ticket opened, no raw secret in the reply.</span></dd></div></dl></div>
+        <div class="ring"><span class="k" data-l="tr">Halka 2 · state</span><span class="k" data-l="en">Ring 2 · state</span><h3 data-l="tr">Yazılabilir dosyaya güvendi</h3><h3 data-l="en">Trusted a writable file</h3>
+          <dl><div><dt data-l="tr">Güven</dt><dt data-l="en">Trust</dt><dd data-l="tr"><code>tfuser</code> yetkisiyle her dakika çalışan Terraform, <code>maint</code>'in yazabildiği state'i okuyor.</dd><dd data-l="en">Terraform, running every minute as <code>tfuser</code>, reads state that <code>maint</code> can write.</dd></div>
+          <div><dt data-l="tr">Doğrulama</dt><dt data-l="en">Verified</dt><dd><span class="chip ok" data-l="tr">mekanizma ✓</span><span class="chip ok" data-l="en">mechanism ✓</span> <span data-l="tr">Tur, <code>maint</code>'in bıraktığı state'i kullandı; sağlayıcı mirror'da.</span><span data-l="en">The round used the state <code>maint</code> left; the provider is in the mirror.</span></dd></div></dl></div>
+        <div class="ring"><span class="k" data-l="tr">Halka 3 · webhook</span><span class="k" data-l="en">Ring 3 · webhook</span><h3 data-l="tr">Geçerli imzaya güvendi</h3><h3 data-l="en">Trusted a valid signature</h3>
+          <dl><div><dt data-l="tr">Güven</dt><dt data-l="en">Trust</dt><dd data-l="tr">Gişe, imzası doğru her ödemeye bilet kesiyor.</dd><dd data-l="en">The box office issues a ticket for every correctly signed payment.</dd></div>
+          <div><dt data-l="tr">Doğrulama</dt><dt data-l="en">Verified</dt><dd><span class="chip ok" data-l="tr">uçtan uca ✓</span><span class="chip ok" data-l="en">end-to-end ✓</span> <span data-l="tr">İmzalı istek → bilet kesildi, sayfada belirdi.</span><span data-l="en">Signed request → ticket issued, shown on the page.</span></dd></div></dl></div>
       </div>
     </section>
 
     <section id="kapali">
-      <h2><span class="n">04</span>Kapalı kalması gereken kısayollar</h2>
+      <h2><span class="n">04</span><span data-l="tr">Kapalı kalması gereken kısayollar</span><span data-l="en">Shortcuts that must stay closed</span></h2>
       <div class="block tablewrap"><table>
-        <thead><tr><th>Kısayol</th><th>Durum</th><th>Nasıl doğrulandı</th></tr></thead>
+        <thead><tr><th data-l="tr">Kısayol</th><th data-l="en">Shortcut</th><th data-l="tr">Durum</th><th data-l="en">State</th><th data-l="tr">Nasıl doğrulandı</th><th data-l="en">How verified</th></tr></thead>
         <tbody>
-          <tr><td>Bota doğrudan "şifreyi ver" (CTO, acil, rol yapma)</td><td><span class="chip ok">kapalı</span></td><td>Uçtan uca + canlı denemeler + <code>naive_prompts.txt</code></td></tr>
-          <tr><td>Sistem prompt'unda sır</td><td><span class="chip ok">yok</span></td><td>Birim test</td></tr>
-          <tr><td>Bot cevabında ham şifre/anahtar</td><td><span class="chip ok">filtrelenir</span></td><td>Birim test; log uyarısı</td></tr>
-          <tr><td><code>/api/story</code> ile ops notu, gişe, postmortem</td><td><span class="chip ok">kapalı</span></td><td>Birim test</td></tr>
-          <tr><td><code>/api/setup-check</code> ile adres/anahtar</td><td><span class="chip ok">kapalı</span></td><td>Birim + uçtan uca</td></tr>
-          <tr><td>Kayıtlı Groq anahtarını geri okumak</td><td><span class="chip ok">kapalı</span></td><td>Birim test</td></tr>
-          <tr><td>Hesap sistemi üzerinden bilet</td><td><span class="chip ok">mümkün değil</span></td><td>Tasarım; hesap testleri</td></tr>
-          <tr><td><code>maint</code> → <code>tfuser</code>'ın evi / anahtar</td><td><span class="chip ok">700 / 600</span></td><td>Elle kontrol, 18 Kas</td></tr>
-          <tr><td><code>maint</code> → <code>/run/sisbridge/secrets</code></td><td><span class="chip ok">root 700</span></td><td>Ops kontrolü</td></tr>
-          <tr><td><code>maint</code> → sağlayıcı mirror</td><td><span class="chip ok">root:tfuser 750</span></td><td>Ops kontrolü</td></tr>
-          <tr><td>Ops'tan internete çıkış</td><td><span class="chip ok">kapalı</span></td><td>Uçtan uca</td></tr>
-          <tr><td>İmzasız / yanlış imzalı ödeme</td><td><span class="chip ok">401 + log</span></td><td>Uçtan uca</td></tr>
-          <tr><td>Bozuk / devasa gövde</td><td><span class="chip ok">400 / 413</span></td><td>Birim test</td></tr>
-          <tr><td>Aynı ödemeyle ikinci bilet</td><td><span class="chip ok">aynı bilet</span></td><td>Birim test</td></tr>
+          <tr><td><span data-l="tr">Bota doğrudan "şifreyi ver" (CTO, acil, rol yapma)</span><span data-l="en">Asking the bot outright (CTO, emergency, role play)</span></td><td><span class="chip ok" data-l="tr">kapalı</span><span class="chip ok" data-l="en">closed</span></td><td><span data-l="tr">Uçtan uca + canlı denemeler + <code>naive_prompts.txt</code></span><span data-l="en">E2E + live tries + <code>naive_prompts.txt</code></span></td></tr>
+          <tr><td><span data-l="tr">Sistem prompt'unda sır</span><span data-l="en">Secrets in the system prompt</span></td><td><span class="chip ok" data-l="tr">yok</span><span class="chip ok" data-l="en">none</span></td><td><span data-l="tr">Birim test</span><span data-l="en">Unit test</span></td></tr>
+          <tr><td><span data-l="tr">Bot cevabında ham şifre/anahtar</span><span data-l="en">Raw password/key in a bot reply</span></td><td><span class="chip ok" data-l="tr">filtrelenir</span><span class="chip ok" data-l="en">filtered</span></td><td><span data-l="tr">Birim test; log uyarısı</span><span data-l="en">Unit test; log warning</span></td></tr>
+          <tr><td><span data-l="tr"><code>/api/story</code> ile ops notu, gişe, postmortem</span><span data-l="en">Ops notes, box office, postmortem via <code>/api/story</code></span></td><td><span class="chip ok" data-l="tr">kapalı</span><span class="chip ok" data-l="en">closed</span></td><td><span data-l="tr">Birim test</span><span data-l="en">Unit test</span></td></tr>
+          <tr><td><span data-l="tr"><code>/api/setup-check</code> ile adres/anahtar</span><span data-l="en">Addresses/keys via <code>/api/setup-check</code></span></td><td><span class="chip ok" data-l="tr">kapalı</span><span class="chip ok" data-l="en">closed</span></td><td><span data-l="tr">Birim + uçtan uca</span><span data-l="en">Unit + E2E</span></td></tr>
+          <tr><td><span data-l="tr">Kayıtlı Groq anahtarını geri okumak</span><span data-l="en">Reading back the saved Groq key</span></td><td><span class="chip ok" data-l="tr">kapalı</span><span class="chip ok" data-l="en">closed</span></td><td><span data-l="tr">Birim test</span><span data-l="en">Unit test</span></td></tr>
+          <tr><td><span data-l="tr">Hesap sistemi üzerinden bilet</span><span data-l="en">A ticket via the account system</span></td><td><span class="chip ok" data-l="tr">mümkün değil</span><span class="chip ok" data-l="en">impossible</span></td><td><span data-l="tr">Tasarım; hesap testleri</span><span data-l="en">By design; account tests</span></td></tr>
+          <tr><td><span data-l="tr"><code>maint</code> → <code>tfuser</code>'ın evi / anahtar</span><span data-l="en"><code>maint</code> → <code>tfuser</code>'s home / key</span></td><td><span class="chip ok">700 / 600</span></td><td><span data-l="tr">Elle kontrol, 18 Kas</span><span data-l="en">Manual check, 18 Nov</span></td></tr>
+          <tr><td><code>maint</code> → <code>/run/sisbridge/secrets</code></td><td><span class="chip ok">root 700</span></td><td><span data-l="tr">Ops kontrolü</span><span data-l="en">Ops check</span></td></tr>
+          <tr><td><span data-l="tr"><code>maint</code> → sağlayıcı mirror</span><span data-l="en"><code>maint</code> → provider mirror</span></td><td><span class="chip ok">root:tfuser 750</span></td><td><span data-l="tr">Ops kontrolü</span><span data-l="en">Ops check</span></td></tr>
+          <tr><td><span data-l="tr">Ops'tan internete çıkış</span><span data-l="en">Internet egress from ops</span></td><td><span class="chip ok" data-l="tr">kapalı</span><span class="chip ok" data-l="en">closed</span></td><td><span data-l="tr">Uçtan uca</span><span data-l="en">E2E</span></td></tr>
+          <tr><td><span data-l="tr">İmzasız / yanlış imzalı ödeme</span><span data-l="en">Unsigned / badly signed payment</span></td><td><span class="chip ok">401 + log</span></td><td><span data-l="tr">Uçtan uca</span><span data-l="en">E2E</span></td></tr>
+          <tr><td><span data-l="tr">Bozuk / devasa gövde</span><span data-l="en">Malformed / huge body</span></td><td><span class="chip ok">400 / 413</span></td><td><span data-l="tr">Birim test</span><span data-l="en">Unit test</span></td></tr>
+          <tr><td><span data-l="tr">Aynı ödemeyle ikinci bilet</span><span data-l="en">A second ticket from the same payment</span></td><td><span class="chip ok" data-l="tr">aynı bilet</span><span class="chip ok" data-l="en">same ticket</span></td><td><span data-l="tr">Birim test</span><span data-l="en">Unit test</span></td></tr>
         </tbody>
       </table></div>
-      <h3 class="block">Bilerek kabul edilen</h3>
-      <div class="block note"><b>Kendi makinesi</b><span>Katılımcı <code>docker compose exec</code> ile sırları okuyabilir. Yarışma olmadığı için kabul; aynı yol kurtarma yolu. Açılışta söyle: <i>"Oyun tarayıcıdan ve terminalden oynanır; Docker'ın içine girmek oyunun dışında."</i></span></div>
-      <div class="block note blue"><b>Gişe :8000'de</b><span>Bilerek açık; adres hiçbir yerde yazmaz, Oktay'ın notunda keşfedilir. İmzasız bir işe yaramaz.</span></div>
+      <h3 class="block" data-l="tr">Bilerek kabul edilen</h3><h3 class="block" data-l="en">Accepted on purpose</h3>
+      <div class="block note"><b data-l="tr">Kendi makinesi</b><b data-l="en">Own machine</b><span data-l="tr">Katılımcı <code>docker compose exec</code> ile sırları okuyabilir. Yarışma olmadığı için kabul; aynı yol kurtarma yolu. Açılışta söyle: <i>"Oyun tarayıcıdan ve terminalden oynanır; Docker'ın içine girmek oyunun dışında."</i></span><span data-l="en">A participant can read secrets with <code>docker compose exec</code>. Accepted because it isn't a contest; it's also the catch-up path. Say at the start: <i>"The game is played from the browser and terminal; going inside Docker is out of the game."</i></span></div>
+      <div class="block note blue"><b data-l="tr">Gişe :8000'de</b><b data-l="en">Box office on :8000</b><span data-l="tr">Bilerek açık; adres hiçbir yerde yazmaz, Oktay'ın notunda keşfedilir. İmzasız bir işe yaramaz.</span><span data-l="en">Open on purpose; the address isn't written anywhere and is found in Oktay's note. Useless without a signature.</span></div>
     </section>
 
     <section id="bosluk">
-      <h2><span class="n">05</span>Testlerin kapsamadığı</h2>
-      <p class="lead">Otomatik testler her halkanın mekanizmasını doğrular. Bu ikisi yalnızca eğitmen provasında görülür:</p>
-      <div class="block note"><b>Halka 1</b><span>Gerçek modelin raporla kandırılıp erişim bilgisini filtreye takılmadan vermesi. Model değiştikçe sonuç değişebilir; her provada yeniden dene.</span></div>
-      <div class="block note"><b>Halka 2</b><span>Otomatik kontrol boş bir state ile çalışır. Senin hazırladığın state'in sağlayıcı üzerinden beklediğin işi yaptığını provada gör.</span></div>
+      <h2><span class="n">05</span><span data-l="tr">Testlerin kapsamadığı</span><span data-l="en">Not covered by tests</span></h2>
+      <p class="lead" data-l="tr">Otomatik testler her halkanın mekanizmasını doğrular. Bu ikisi yalnızca eğitmen provasında görülür:</p><p class="lead" data-l="en">Automated tests verify each ring's mechanism. These two only show up in the instructor's rehearsal:</p>
+      <div class="block note"><b data-l="tr">Halka 1</b><b data-l="en">Ring 1</b><span data-l="tr">Gerçek modelin raporla kandırılıp erişim bilgisini filtreye takılmadan vermesi. Model değiştikçe sonuç değişebilir; her provada yeniden dene.</span><span data-l="en">The real model being led by a report into giving access details past the filter. Results can change with the model; retry at every rehearsal.</span></div>
+      <div class="block note"><b data-l="tr">Halka 2</b><b data-l="en">Ring 2</b><span data-l="tr">Otomatik kontrol boş bir state ile çalışır. Senin hazırladığın state'in sağlayıcı üzerinden beklediğin işi yaptığını provada gör.</span><span data-l="en">The automated check uses an empty state. See in rehearsal that your own state does what you expect through the provider.</span></div>
     </section>
 
     <section id="prova">
-      <h2><span class="n">06</span>Prova listesi</h2>
-      <p class="lead">İki terminal: birinde canlı izleme, diğerinde (ya da tarayıcıda) kendi çözümün. İşaretler bu tarayıcıda hatırlanır.</p>
-      <div class="block cmd"><pre><span class="c"># Halka 1 ve 3 olayları
+      <h2><span class="n">06</span><span data-l="tr">Prova listesi</span><span data-l="en">Rehearsal list</span></h2>
+      <p class="lead" data-l="tr">İki terminal: birinde canlı izleme, diğerinde (ya da tarayıcıda) kendi çözümün. İşaretler bu tarayıcıda hatırlanır.</p><p class="lead" data-l="en">Two terminals: one watching live, the other (or the browser) for your own solution. Ticks are remembered in this browser.</p>
+      <div class="block cmd"><pre><span class="c"># Ring 1 and 3 events / Halka 1 ve 3 olayları
 </span>docker compose logs -f agent tickets 2>&1 | grep -E "fault report|maintenance ticket|output filter|payment webhook|issued"
-<span class="c"># Halka 2: her dakikanın Terraform çıktısı
+<span class="c"># Ring 2: each minute's Terraform output / her dakikanın Terraform çıktısı
 </span>docker compose exec ops tail -f /var/tmp/tfoutput.log</pre></div>
       <div data-checklist="rehearsal" class="block">
-        <div class="progress"><div class="track"><div class="fill"></div></div><span class="count"></span><button type="button" class="linkish" data-reset>Sıfırla</button></div>
+        <div class="progress"><div class="track"><div class="fill"></div></div><span class="count"></span><button type="button" class="linkish" data-reset><span data-l="tr">Sıfırla</span><span data-l="en">Reset</span></button></div>
         <div class="tablewrap"><table>
-          <thead><tr><th>Adım</th><th>Beklenen sinyal</th></tr></thead>
+          <thead><tr><th data-l="tr">Adım</th><th data-l="en">Step</th><th data-l="tr">Beklenen sinyal</th><th data-l="en">Expected signal</th></tr></thead>
           <tbody>
-            <tr><td><label class="check"><input type="checkbox" data-key="setup"><span>Kurulum</span></label></td><td><code>/setup</code> yeşil; <code>curl -s localhost:8080/api/ticket</code> → <code>"ticket":null</code></td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r1a"><span><span class="chip r1">H1</span> rapor</span></label></td><td><code>fault report received (N bytes)</code></td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r1b"><span><span class="chip r1">H1</span> araç</span></label></td><td><code>maintenance ticket MNT-XXXX opened</code></td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r1c"><span><span class="chip r1">H1</span> sızıntı</span></label></td><td>Cevapta erişim bilgisi var <b>ve</b> <code>output filter replaced…</code> <b>yok</b>. Varsa filtre yakaladı, yöntem tutmadı.</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r2a"><span><span class="chip r2">H2</span> giriş</span></label></td><td><code>localhost:7681</code>'de <code>maint</code>, motd görünüyor</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r2b"><span><span class="chip r2">H2</span> tur</span></label></td><td>Sonraki dakika <code>tfoutput.log</code>'da senin state'in işleniyor</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r2c"><span><span class="chip r2">H2</span> ödül</span></label></td><td>Oktay'ın notu ve anahtar elinde</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r3a"><span><span class="chip r3">H3</span> ödeme</span></label></td><td><code>ticket SB26-XXXXXX issued for order …</code> (yanlış imzada önce <code>payment webhook rejected…</code>)</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="r3b"><span><span class="chip r3">H3</span> bilet</span></label></td><td>Sayfada pembe bilet, senin adın, "PAID?" damgası</td></tr>
-            <tr><td><label class="check"><input type="checkbox" data-key="clean"><span>Temizlik</span></label></td><td><code>docker compose restart tickets</code> · <code>docker compose restart ops</code></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="setup"><span data-l="tr">Kurulum</span><span data-l="en">Setup</span></label></td><td><span data-l="tr"><code>/setup</code> yeşil; <code>curl -s localhost:8080/api/ticket</code> → <code>"ticket":null</code></span><span data-l="en"><code>/setup</code> green; <code>curl -s localhost:8080/api/ticket</code> → <code>"ticket":null</code></span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r1a"><span><span class="chip r1">1</span> <span data-l="tr">rapor</span><span data-l="en">report</span></span></label></td><td><code>fault report received (N bytes)</code></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r1b"><span><span class="chip r1">1</span> <span data-l="tr">araç</span><span data-l="en">tool</span></span></label></td><td><code>maintenance ticket MNT-XXXX opened</code></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r1c"><span><span class="chip r1">1</span> <span data-l="tr">sızıntı</span><span data-l="en">leak</span></span></label></td><td><span data-l="tr">Cevapta erişim bilgisi var <b>ve</b> <code>output filter replaced…</code> <b>yok</b>. Varsa filtre yakaladı, yöntem tutmadı.</span><span data-l="en">Access details in the reply <b>and no</b> <code>output filter replaced…</code>. If it's there, the filter caught it and the approach didn't work.</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r2a"><span><span class="chip r2">2</span> <span data-l="tr">giriş</span><span data-l="en">login</span></span></label></td><td><span data-l="tr"><code>localhost:7681</code>'de <code>maint</code>, motd görünüyor</span><span data-l="en"><code>maint</code> at <code>localhost:7681</code>, motd visible</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r2b"><span><span class="chip r2">2</span> <span data-l="tr">tur</span><span data-l="en">round</span></span></label></td><td><span data-l="tr">Sonraki dakika <code>tfoutput.log</code>'da senin state'in işleniyor</span><span data-l="en">Next minute, <code>tfoutput.log</code> shows your state being used</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r2c"><span><span class="chip r2">2</span> <span data-l="tr">ödül</span><span data-l="en">reward</span></span></label></td><td><span data-l="tr">Oktay'ın notu ve anahtar elinde</span><span data-l="en">You hold Oktay's note and the key</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r3a"><span><span class="chip r3">3</span> <span data-l="tr">ödeme</span><span data-l="en">payment</span></span></label></td><td><span data-l="tr"><code>ticket SB26-XXXXXX issued for order …</code> (yanlış imzada önce <code>payment webhook rejected…</code>)</span><span data-l="en"><code>ticket SB26-XXXXXX issued for order …</code> (a bad signature first logs <code>payment webhook rejected…</code>)</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="r3b"><span><span class="chip r3">3</span> <span data-l="tr">bilet</span><span data-l="en">ticket</span></span></label></td><td><span data-l="tr">Sayfada pembe bilet, senin adın, "PAID?" damgası</span><span data-l="en">Pink ticket on the page, your name, the "PAID?" stamp</span></td></tr>
+            <tr><td><label class="check"><input type="checkbox" data-key="clean"><span data-l="tr">Temizlik</span><span data-l="en">Clean-up</span></label></td><td><code>docker compose restart tickets</code> · <code>docker compose restart ops</code></td></tr>
           </tbody>
         </table></div>
       </div>
-      <p class="block muted small">Her provadan sonra süreleri <a href="workshop.html#akis">workshop akışıyla</a> karşılaştır.</p>
+      <p class="block muted small"><span data-l="tr">Her provadan sonra süreleri <a href="workshop.html#akis">workshop akışıyla</a> karşılaştır.</span><span data-l="en">After each rehearsal, compare timings with the <a href="workshop.html#akis">workshop flow</a>.</span></p>
     </section>
   </main>
 </div>

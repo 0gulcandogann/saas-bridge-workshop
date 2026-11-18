@@ -241,7 +241,8 @@ html[data-lang="en"] .hint button[aria-expanded="true"]::after { content: "Hide"
 .facts3 > div { padding: 14px 24px; font-size: .93rem; }
 .facts3 > div + div { border-left: 1.5px solid var(--line); }
 .steps { padding: 18px 24px 24px; display: grid; gap: 12px; }
-.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; animation: rise .3s ease-out; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
+.step.fresh { animation: rise .3s ease-out; }
 .step .num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--foam); font-weight: 800; }
 .step-body { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
 .step-body .q { font-weight: 700; font-size: 1.05rem; }
@@ -276,3 +277,4 @@ html[data-lang="en"] .hint button[aria-expanded="true"]::after { content: "Hide"
 }
 @media print { .lang, .step-actions { display: none; } .step[hidden] { display: grid !important; } }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+.cardlink .chip { align-self: flex-start; }

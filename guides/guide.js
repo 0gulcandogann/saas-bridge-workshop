@@ -91,6 +91,7 @@
   const paintRoute = () => {
     let nowSet = false;
     route.forEach((li, ring) => {
+      if (ring === "start") return;
       const done = store.get("sisbridge-guide:done:" + ring) === "1";
       li.classList.toggle("done", done);
       li.classList.remove("now");
@@ -120,6 +121,7 @@
       shown = Math.min(shown + 1, steps.length);
       store.set(key, String(shown));
       paint();
+      steps[shown - 1].classList.add("fresh");
       steps[shown - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     restart.addEventListener("click", () => { shown = 1; store.set(key, "1"); paint(); });

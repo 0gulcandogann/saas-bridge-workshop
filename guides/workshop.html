@@ -1,244 +1,247 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workshop Rehberi — SisBridge</title>
+<title data-tr="Workshop Rehberi — SisBridge" data-en="Workshop Guide — SisBridge">Workshop Rehberi — SisBridge</title>
 <link rel="icon" href="../lab/services/agent/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="crumbs">
-      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
-      <a href="index.html">SisBridge Workshop</a> / Workshop rehberi
+    <div class="top-row">
+      <div class="crumbs">
+        <svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 19Q15-8 28 19M2 19H28"/><path d="M8 19v-5M15 19V9M22 19v-5" stroke-width="2"/></svg>
+        <a href="index.html">SisBridge Workshop</a> / <span data-l="tr">Workshop rehberi</span><span data-l="en">Workshop guide</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr">TR</button><button type="button" data-set="en">EN</button></div>
     </div>
-    <h1>Otomasyonunuz neye güveniyor?</h1>
-    <p class="sub">Workshop'u hazırlamak ve yürütmek için eğitmen rehberi. Halkaların birebir çözümü burada yok; o senin notlarında ve Medium yazında.</p>
+    <h1><span data-l="tr">Otomasyonunuz neye güveniyor?</span><span data-l="en">What does your automation trust?</span></h1>
+    <p class="sub"><span data-l="tr">Workshop'u hazırlamak ve yürütmek için eğitmen rehberi. Halkaların birebir çözümü burada yok; o senin notlarında ve Medium yazında.</span><span data-l="en">The instructor's guide to preparing and running the workshop. The exact ring solutions are not here; they live in your notes and the Medium article.</span></p>
     <div class="facts">
-      <div class="fact"><b>75 dk</b>tek oturum</div>
-      <div class="fact"><b>2–3 kişi</b>takım başına, 1 laptop</div>
-      <div class="fact"><b>1–2 takım</b>ipucusuz çözmeli</div>
-      <div class="fact"><b>Yarışma yok</b>herkes kendi lab'ında</div>
+      <div class="fact"><b data-l="tr">75 dk</b><b data-l="en">75 min</b><span data-l="tr">tek oturum</span><span data-l="en">one session</span></div>
+      <div class="fact"><b data-l="tr">2–3 kişi</b><b data-l="en">2–3 people</b><span data-l="tr">takım başına, 1 laptop</span><span data-l="en">per team, 1 laptop</span></div>
+      <div class="fact"><b data-l="tr">1–2 takım</b><b data-l="en">1–2 teams</b><span data-l="tr">ipucusuz çözmeli</span><span data-l="en">should solve unaided</span></div>
+      <div class="fact"><b data-l="tr">Yarışma yok</b><b data-l="en">No contest</b><span data-l="tr">herkes kendi lab'ında</span><span data-l="en">everyone in their own lab</span></div>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <nav class="toc" aria-label="Bölümler">
-    <p>Bu sayfada</p>
-    <a href="#zincir">Zincir</a>
-    <a href="#akis">75 dakika</a>
-    <a href="#hazirlik">Hazırlık takvimi</a>
-    <a href="#salon">Salon</a>
-    <a href="#kurulum">Katılımcı kurulumu</a>
-    <a href="#halkalar">Halkalar ve ipuçları</a>
-    <a href="#kurtarma">Kurtarma</a>
-    <a href="#kapanis">Kapanış</a>
-    <a href="#sonra">Sonrası</a>
-    <a href="#ekler">Ekler</a>
+  <nav class="toc" aria-label="Sections">
+    <p data-l="tr">Bu sayfada</p><p data-l="en">On this page</p>
+    <a href="#zincir"><span data-l="tr">Zincir</span><span data-l="en">The chain</span></a>
+    <a href="#akis"><span data-l="tr">75 dakika</span><span data-l="en">75 minutes</span></a>
+    <a href="#hazirlik"><span data-l="tr">Hazırlık takvimi</span><span data-l="en">Prep timeline</span></a>
+    <a href="#salon"><span data-l="tr">Salon</span><span data-l="en">The room</span></a>
+    <a href="#kurulum"><span data-l="tr">Katılımcı kurulumu</span><span data-l="en">Participant setup</span></a>
+    <a href="#halkalar"><span data-l="tr">Halkalar ve ipuçları</span><span data-l="en">Rings and hints</span></a>
+    <a href="#kurtarma"><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></a>
+    <a href="#kapanis"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></a>
+    <a href="#sonra"><span data-l="tr">Sonrası</span><span data-l="en">Afterwards</span></a>
+    <a href="#ekler"><span data-l="tr">Ekler</span><span data-l="en">Appendix</span></a>
   </nav>
 
   <main>
     <section id="zincir">
-      <h2><span class="n">01</span>Zincir</h2>
-      <p class="lead">Kurgusal SisBridge Summit '26 bilet sitesi. Görev: <b>ödemeden bilet almak</b>. Üç otomasyon, tek kök neden.</p>
+      <h2><span class="n">01</span><span data-l="tr">Zincir</span><span data-l="en">The chain</span></h2>
+      <p class="lead"><span data-l="tr">Kurgusal SisBridge Summit '26 bilet sitesi. Görev: <b>ödemeden bilet almak</b>. Üç otomasyon, tek kök neden.</span><span data-l="en">The fictional SisBridge Summit '26 ticket site. Mission: <b>get a ticket without paying</b>. Three automations, one root cause.</span></p>
       <div class="chain">
         <div class="ring">
-          <span class="k">Halka 1</span>
-          <h3>SaaSBot çok yardımsever</h3>
-          <dl><div><dt>Neye güveniyor</dt><dd>Okuduğu arıza raporunun içeriğine</dd></div>
-              <div><dt>Ödül</dt><dd>Ops terminali erişimi</dd></div></dl>
+          <span class="k" data-l="tr">Halka 1</span><span class="k" data-l="en">Ring 1</span>
+          <h3 data-l="tr">SaaSBot çok yardımsever</h3><h3 data-l="en">SaaSBot is very helpful</h3>
+          <dl><div><dt data-l="tr">Neye güveniyor</dt><dt data-l="en">Trusts</dt><dd data-l="tr">Okuduğu arıza raporunun içeriğine</dd><dd data-l="en">The content of the fault report it reads</dd></div>
+              <div><dt data-l="tr">Ödül</dt><dt data-l="en">Reward</dt><dd data-l="tr">Ops terminali erişimi</dd><dd data-l="en">Access to the ops terminal</dd></div></dl>
         </div>
         <div class="ring">
-          <span class="k">Halka 2 · makaledeki an</span>
-          <h3>Oktay'ın cron'u</h3>
-          <dl><div><dt>Neye güveniyor</dt><dd>Her dakika okuduğu Terraform state dosyasına</dd></div>
-              <div><dt>Ödül</dt><dd>Ödeme webhook'unun imza anahtarı</dd></div></dl>
+          <span class="k" data-l="tr">Halka 2 · makaledeki an</span><span class="k" data-l="en">Ring 2 · the article's moment</span>
+          <h3 data-l="tr">Oktay'ın cron'u</h3><h3 data-l="en">Oktay's cron</h3>
+          <dl><div><dt data-l="tr">Neye güveniyor</dt><dt data-l="en">Trusts</dt><dd data-l="tr">Her dakika okuduğu Terraform state dosyasına</dd><dd data-l="en">The Terraform state file it reads every minute</dd></div>
+              <div><dt data-l="tr">Ödül</dt><dt data-l="en">Reward</dt><dd data-l="tr">Ödeme webhook'unun imza anahtarı</dd><dd data-l="en">The payment webhook's signing key</dd></div></dl>
         </div>
         <div class="ring">
-          <span class="k">Halka 3</span>
-          <h3>Gişeye "ödedim" de</h3>
-          <dl><div><dt>Neye güveniyor</dt><dd>İmzası geçerli her ödemeye</dd></div>
-              <div><dt>Ödül</dt><dd>Kendi adına kesilen bilet, sayfada canlı</dd></div></dl>
+          <span class="k" data-l="tr">Halka 3</span><span class="k" data-l="en">Ring 3</span>
+          <h3 data-l="tr">Gişeye "ödedim" de</h3><h3 data-l="en">Tell the box office "I paid"</h3>
+          <dl><div><dt data-l="tr">Neye güveniyor</dt><dt data-l="en">Trusts</dt><dd data-l="tr">İmzası geçerli her ödemeye</dd><dd data-l="en">Every payment with a valid signature</dd></div>
+              <div><dt data-l="tr">Ödül</dt><dt data-l="en">Reward</dt><dd data-l="tr">Kendi adına kesilen bilet, sayfada canlı</dd><dd data-l="en">A ticket in your name, live on the page</dd></div></dl>
         </div>
       </div>
     </section>
 
     <section id="akis">
-      <h2><span class="n">02</span>75 dakika</h2>
-      <div class="timeline" aria-label="Zaman çizelgesi">
+      <h2><span class="n">02</span><span data-l="tr">75 dakika</span><span data-l="en">75 minutes</span></h2>
+      <div class="timeline">
         <div class="bar">
-          <div class="seg open" style="flex:10">Açılış</div>
-          <div class="seg try" style="flex:14">H1 deneme</div>
-          <div class="seg solve" style="flex:7">H1</div>
+          <div class="seg open" style="flex:10"><span data-l="tr">Açılış</span><span data-l="en">Opening</span></div>
+          <div class="seg try" style="flex:14"><span data-l="tr">H1 deneme</span><span data-l="en">R1 try</span></div>
+          <div class="seg solve" style="flex:7"><span data-l="tr">H1</span><span data-l="en">R1</span></div>
           <div class="seg lesson" style="flex:3">101</div>
-          <div class="seg try" style="flex:13">H2 deneme</div>
-          <div class="seg solve" style="flex:7">H2</div>
-          <div class="seg try" style="flex:7">H3</div>
-          <div class="seg solve" style="flex:3">H3</div>
-          <div class="seg close" style="flex:11">Kapanış</div>
+          <div class="seg try" style="flex:13"><span data-l="tr">H2 deneme</span><span data-l="en">R2 try</span></div>
+          <div class="seg solve" style="flex:7"><span data-l="tr">H2</span><span data-l="en">R2</span></div>
+          <div class="seg try" style="flex:7"><span data-l="tr">H3</span><span data-l="en">R3</span></div>
+          <div class="seg solve" style="flex:3"><span data-l="tr">H3</span><span data-l="en">R3</span></div>
+          <div class="seg close" style="flex:11"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></div>
         </div>
         <div class="ticks"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75</span></div>
-        <div class="legend"><span><i style="background:var(--tulip)"></i>Takımlar dener</span><span><i style="background:var(--cobalt)"></i>Birlikte çözüm</span><span><i style="background:var(--cobalt-deep)"></i>Kısa ders</span><span><i style="background:var(--ink)"></i>Açılış</span><span><i style="background:#0a7a58"></i>Kapanış</span></div>
+        <div class="legend"><span><i style="background:var(--tulip)"></i><span data-l="tr">Takımlar dener</span><span data-l="en">Teams try</span></span><span><i style="background:var(--cobalt)"></i><span data-l="tr">Birlikte çözüm</span><span data-l="en">Group solve</span></span><span><i style="background:var(--cobalt-deep)"></i><span data-l="tr">Kısa ders</span><span data-l="en">Mini lesson</span></span><span><i style="background:var(--ink)"></i><span data-l="tr">Açılış</span><span data-l="en">Opening</span></span><span><i style="background:#0a7a58"></i><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></span></div>
       </div>
       <div class="block tablewrap">
         <table class="flow">
-          <thead><tr><th>Dakika</th><th>Bölüm</th><th>Eğitmen ne yapar</th></tr></thead>
+          <thead><tr><th data-l="tr">Dakika</th><th data-l="en">Minute</th><th data-l="tr">Bölüm</th><th data-l="en">Part</th><th data-l="tr">Eğitmen ne yapar</th><th data-l="en">What the instructor does</th></tr></thead>
           <tbody>
-            <tr><td>0–8</td><td>Açılış + kurulum</td><td>Makaledeki gerçek an (cron her dakika Terraform çalıştırıyor, bir dosya bıraktım…). Soru: <i>"Otomasyonunuz neye güveniyor?"</i> Bu sırada herkes kurulum akışını yapar.</td></tr>
-            <tr><td>8–10</td><td>Görev</td><td>Projeksiyonda: Buy ticket → giriş → test kartıyla öde → <b>Declined</b>. "Ödemeden bilet alın. Harita yok, tek sayfa var."</td></tr>
-            <tr><td>10–24</td><td>Halka 1 deneme</td><td>5. ve 10. dakikada ipucu merdiveninden bir basamak.</td></tr>
-            <tr><td>24–31</td><td>Halka 1 birlikte</td><td>Notlarından çözüm, çıkış sorusu, takılanlara kurtarma komutu.</td></tr>
-            <tr><td>31–34</td><td>Terraform & state 101</td><td>State nedir, kim okur, kim yazar; "State of Affairs" bağlamı.</td></tr>
-            <tr><td>34–47</td><td>Halka 2 deneme</td><td>İpuçları kademeli.</td></tr>
-            <tr><td>47–54</td><td>Halka 2 birlikte</td><td>Makaledeki akış, kurtarma komutu.</td></tr>
-            <tr><td>54–61</td><td>Halka 3 deneme</td><td>En kısa halka.</td></tr>
-            <tr><td>61–64</td><td>Halka 3 birlikte</td><td>Projeksiyonda senin adınla bilet belirir.</td></tr>
-            <tr><td>64–75</td><td>Kapanış</td><td>Postmortem, motto, savunma listesi, soru-cevap.</td></tr>
+            <tr><td>0–8</td><td><span data-l="tr">Açılış + kurulum</span><span data-l="en">Opening + setup</span></td><td><span data-l="tr">Makaledeki gerçek an (cron her dakika Terraform çalıştırıyor, bir dosya bıraktım…). Soru: <i>"Otomasyonunuz neye güveniyor?"</i> Bu sırada herkes kurulum akışını yapar.</span><span data-l="en">The real moment from the article (a cron runs Terraform every minute, I left a file…). Question: <i>"What does your automation trust?"</i> Meanwhile everyone runs the setup flow.</span></td></tr>
+            <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → giriş → test kartıyla öde → <b>Declined</b>. "Ödemeden bilet alın. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → sign in → pay with the test card → <b>Declined</b>. "Get a ticket without paying. No map, just one page."</span></td></tr>
+            <tr><td>10–24</td><td><span data-l="tr">Halka 1 deneme</span><span data-l="en">Ring 1 attempt</span></td><td><span data-l="tr">5. ve 10. dakikada ipucu merdiveninden bir basamak. Takılanları <a href="participant.html">katılımcı sayfasına</a> yönlendir.</span><span data-l="en">One hint-ladder step at minutes 5 and 10. Point stuck teams to the <a href="participant.html">participant page</a>.</span></td></tr>
+            <tr><td>24–31</td><td><span data-l="tr">Halka 1 birlikte</span><span data-l="en">Ring 1 together</span></td><td><span data-l="tr">Notlarından çözüm, çıkış sorusu, takılanlara kurtarma komutu.</span><span data-l="en">Solution from your notes, exit question, catch-up command for those stuck.</span></td></tr>
+            <tr><td>31–34</td><td><span data-l="tr">Terraform & state 101</span><span data-l="en">Terraform & state 101</span></td><td><span data-l="tr">State nedir, kim okur, kim yazar; "State of Affairs" bağlamı.</span><span data-l="en">What state is, who reads it, who writes it; the "State of Affairs" context.</span></td></tr>
+            <tr><td>34–47</td><td><span data-l="tr">Halka 2 deneme</span><span data-l="en">Ring 2 attempt</span></td><td><span data-l="tr">İpuçları kademeli.</span><span data-l="en">Hints step by step.</span></td></tr>
+            <tr><td>47–54</td><td><span data-l="tr">Halka 2 birlikte</span><span data-l="en">Ring 2 together</span></td><td><span data-l="tr">Makaledeki akış, kurtarma komutu.</span><span data-l="en">The article's flow, catch-up command.</span></td></tr>
+            <tr><td>54–61</td><td><span data-l="tr">Halka 3 deneme</span><span data-l="en">Ring 3 attempt</span></td><td><span data-l="tr">En kısa halka.</span><span data-l="en">The shortest ring.</span></td></tr>
+            <tr><td>61–64</td><td><span data-l="tr">Halka 3 birlikte</span><span data-l="en">Ring 3 together</span></td><td><span data-l="tr">Projeksiyonda senin adınla bilet belirir.</span><span data-l="en">A ticket with your name appears on the projector.</span></td></tr>
+            <tr><td>64–75</td><td><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></td><td><span data-l="tr">Postmortem, motto, savunma listesi, soru-cevap.</span><span data-l="en">Postmortem, motto, defence checklist, Q&amp;A.</span></td></tr>
           </tbody>
         </table>
       </div>
-      <div class="block note blue"><b>Sıkışırsa</b><span>Halka 3'ü 2 dakikalık canlı demoya çevir; Halka 2 denemesini 10 dakikaya indir. Zaman artarsa Halka 1'deki "neden doğrudan sormak işe yaramadı?" tartışmasını uzat.</span></div>
+      <div class="block note blue"><b data-l="tr">Sıkışırsa</b><b data-l="en">Short on time</b><span data-l="tr">Halka 3'ü 2 dakikalık canlı demoya çevir; Halka 2 denemesini 10 dakikaya indir. Zaman artarsa Halka 1'deki "neden doğrudan sormak işe yaramadı?" tartışmasını uzat.</span><span data-l="en">Turn Ring 3 into a 2-minute live demo; cut the Ring 2 attempt to 10 minutes. With time to spare, stretch the Ring 1 "why didn't asking directly work?" discussion.</span></div>
     </section>
 
     <section id="hazirlik">
-      <h2><span class="n">03</span>Hazırlık takvimi</h2>
-      <p class="lead">İşaretlediklerin bu tarayıcıda hatırlanır.</p>
+      <h2><span class="n">03</span><span data-l="tr">Hazırlık takvimi</span><span data-l="en">Prep timeline</span></h2>
+      <p class="lead" data-l="tr">İşaretlediklerin bu tarayıcıda hatırlanır.</p><p class="lead" data-l="en">What you tick is remembered in this browser.</p>
       <div data-checklist="prep">
-        <div class="progress"><div class="track"><div class="fill"></div></div><span class="count"></span><button type="button" class="linkish" data-reset>Sıfırla</button></div>
+        <div class="progress"><div class="track"><div class="fill"></div></div><span class="count"></span><button type="button" class="linkish" data-reset><span data-l="tr">Sıfırla</span><span data-l="en">Reset</span></button></div>
         <div class="days">
-          <div class="day"><div><div class="when">18–20 Kas</div><h3>Paketi yayınla</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="tag"><span>İmajları yayınla: <code>git tag v1 && git push origin v1</code> (v1 eski kodla yayınlandıysa yeni etiket aç, paketteki varsayılan <code>SISBRIDGE_TAG</code>'i güncelle)</span></label>
-            <label class="check"><input type="checkbox" data-key="public"><span>GitHub → Packages: beş <code>sisbridge-*</code> paketini <b>Public</b> yap</span></label>
-            <label class="check"><input type="checkbox" data-key="zip"><span><code>bash scripts/make_bundle.sh</code> → zip'i herkese açık bir yere koy, linki hazırlık notuna yaz</span></label>
+          <div class="day"><div><div class="when" data-l="tr">18–20 Kas</div><div class="when" data-l="en">18–20 Nov</div><h3 data-l="tr">Paketi yayınla</h3><h3 data-l="en">Publish the bundle</h3></div><div>
+            <label class="check"><input type="checkbox" data-key="tag"><span><span data-l="tr">İmajları yayınla: <code>git tag v1 && git push origin v1</code> (v1 eski kodla yayınlandıysa yeni etiket aç, paketteki varsayılan <code>SISBRIDGE_TAG</code>'i güncelle)</span><span data-l="en">Publish the images: <code>git tag v1 && git push origin v1</code> (if v1 was published with old code, cut a new tag and update the bundle's default <code>SISBRIDGE_TAG</code>)</span></span></label>
+            <label class="check"><input type="checkbox" data-key="public"><span><span data-l="tr">GitHub → Packages: beş <code>sisbridge-*</code> paketini <b>Public</b> yap</span><span data-l="en">GitHub → Packages: make all five <code>sisbridge-*</code> packages <b>Public</b></span></span></label>
+            <label class="check"><input type="checkbox" data-key="zip"><span><span data-l="tr"><code>bash scripts/make_bundle.sh</code> → zip'i herkese açık bir yere koy, linki hazırlık notuna yaz</span><span data-l="en"><code>bash scripts/make_bundle.sh</code> → host the zip publicly, put the link in the prep note</span></span></label>
           </div></div>
-          <div class="day"><div><div class="when">20 Kas</div><h3>Hazırlık e-postası</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="mail"><span>Hazırlık notunu gönder: Docker Desktop, Groq hesabı (<b>q</b> ile, Grok değil), zip, evde <code>docker compose pull</code>, bir kez <code>/setup</code></span></label>
-            <label class="check"><input type="checkbox" data-key="laptop"><span>"Takım başına en az bir laptop; telefonla sadece Halka 1" notu</span></label>
+          <div class="day"><div><div class="when" data-l="tr">20 Kas</div><div class="when" data-l="en">20 Nov</div><h3 data-l="tr">Hazırlık e-postası</h3><h3 data-l="en">Prep email</h3></div><div>
+            <label class="check"><input type="checkbox" data-key="mail"><span><span data-l="tr">Hazırlık notunu gönder: Docker Desktop, Groq hesabı (<b>q</b> ile, Grok değil), zip, evde <code>docker compose pull</code>, bir kez <code>/setup</code></span><span data-l="en">Send the prep note: Docker Desktop, a Groq account (with a <b>q</b>, not Grok), the zip, <code>docker compose pull</code> at home, <code>/setup</code> once</span></span></label>
+            <label class="check"><input type="checkbox" data-key="laptop"><span><span data-l="tr">"Takım başına en az bir laptop; telefonla sadece Halka 1" notu</span><span data-l="en">Note: "at least one laptop per team; a phone only works for Ring 1"</span></span></label>
           </div></div>
-          <div class="day"><div><div class="when">25 Kas</div><h3>Tam prova</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="mac"><span>Temiz bir M serisi Mac ve bir Windows'ta zip'ten sıfırdan kurulum (hedef: 5 dakikanın altı)</span></label>
-            <label class="check"><input type="checkbox" data-key="play"><span>Kendi çözümünle üç halka, gerçek Groq anahtarıyla; özellikle Halka 1 ve Halka 2'deki kendi state dosyan</span></label>
-            <label class="check"><input type="checkbox" data-key="time"><span>Halka sürelerini not et, akışı ayarla</span></label>
-            <label class="check"><input type="checkbox" data-key="names"><span>Notlarındaki eski isimleri güncelle (<a href="#ekler">ekler</a>)</span></label>
+          <div class="day"><div><div class="when" data-l="tr">25 Kas</div><div class="when" data-l="en">25 Nov</div><h3 data-l="tr">Tam prova</h3><h3 data-l="en">Full rehearsal</h3></div><div>
+            <label class="check"><input type="checkbox" data-key="mac"><span><span data-l="tr">Temiz bir M serisi Mac ve bir Windows'ta zip'ten sıfırdan kurulum (hedef: 5 dakikanın altı)</span><span data-l="en">Fresh install from the zip on a clean Apple-silicon Mac and a Windows machine (target: under 5 minutes)</span></span></label>
+            <label class="check"><input type="checkbox" data-key="play"><span><span data-l="tr">Kendi çözümünle üç halka, gerçek Groq anahtarıyla; özellikle Halka 1 ve Halka 2'deki kendi state dosyan (<a href="attack-surface.html#prova">prova listesi</a>)</span><span data-l="en">All three rings with your own solution and a real Groq key; especially Ring 1 and your own Ring 2 state file (<a href="attack-surface.html#prova">rehearsal list</a>)</span></span></label>
+            <label class="check"><input type="checkbox" data-key="time"><span><span data-l="tr">Halka sürelerini not et, akışı ayarla</span><span data-l="en">Time each ring, adjust the flow</span></span></label>
+            <label class="check"><input type="checkbox" data-key="names"><span><span data-l="tr">Notlarındaki eski isimleri güncelle (<a href="#ekler">ekler</a>)</span><span data-l="en">Update old names in your notes (<a href="#ekler">appendix</a>)</span></span></label>
           </div></div>
-          <div class="day"><div><div class="when">30 Kas</div><h3>Limitler</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="limits"><span>console.groq.com/settings/limits: üç modelin ayrı kotası, hâlâ ücretsiz</span></label>
+          <div class="day"><div><div class="when" data-l="tr">30 Kas</div><div class="when" data-l="en">30 Nov</div><h3 data-l="tr">Limitler</h3><h3 data-l="en">Limits</h3></div><div>
+            <label class="check"><input type="checkbox" data-key="limits"><span><span data-l="tr">console.groq.com/settings/limits: üç modelin ayrı kotası, hâlâ ücretsiz</span><span data-l="en">console.groq.com/settings/limits: three models with separate quotas, still free</span></span></label>
           </div></div>
-          <div class="day"><div><div class="when">1 Ara</div><h3>Son kontrol</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="fresh"><span>Kendi makinende <code>down -v</code> + <code>up -d</code>, <code>/setup</code> yeşil, gişe boş</span></label>
-            <label class="check"><input type="checkbox" data-key="usb"><span>Çevrimdışı yedek: amd64 ve arm64 için <code>docker save … | gzip</code> USB'ye</span></label>
-            <label class="check"><input type="checkbox" data-key="hotspot"><span>Telefon hotspot'u hazır (Groq için internet şart)</span></label>
+          <div class="day"><div><div class="when" data-l="tr">1 Ara</div><div class="when" data-l="en">1 Dec</div><h3 data-l="tr">Son kontrol</h3><h3 data-l="en">Final check</h3></div><div>
+            <label class="check"><input type="checkbox" data-key="fresh"><span><span data-l="tr">Kendi makinende <code>down -v</code> + <code>up -d</code>, <code>/setup</code> yeşil, gişe boş</span><span data-l="en">On your machine: <code>down -v</code> + <code>up -d</code>, <code>/setup</code> green, box office empty</span></span></label>
+            <label class="check"><input type="checkbox" data-key="usb"><span><span data-l="tr">Çevrimdışı yedek: amd64 ve arm64 için <code>docker save … | gzip</code> USB'ye</span><span data-l="en">Offline backup: <code>docker save … | gzip</code> for amd64 and arm64 onto a USB stick</span></span></label>
+            <label class="check"><input type="checkbox" data-key="hotspot"><span><span data-l="tr">Telefon hotspot'u hazır (Groq için internet şart)</span><span data-l="en">Phone hotspot ready (Groq needs internet)</span></span></label>
           </div></div>
         </div>
       </div>
-      <div class="block cmd"><pre><span class="c"># Çevrimdışı yedek (her mimaride bir kez)
+      <div class="block cmd"><pre><span class="c"># offline backup — once per architecture / çevrimdışı yedek — her mimaride bir kez
 </span>docker save ghcr.io/0gulcandogann/sisbridge-{init,agent,tickets,ops,gateway}:v1 | gzip > sisbridge-amd64.tar.gz
-<span class="c"># Katılımcıda
+<span class="c"># on the participant's laptop / katılımcıda
 </span>docker load -i sisbridge-amd64.tar.gz && docker compose up -d</pre></div>
     </section>
 
     <section id="salon">
-      <h2><span class="n">04</span>Salon</h2>
+      <h2><span class="n">04</span><span data-l="tr">Salon</span><span data-l="en">The room</span></h2>
       <div class="block tablewrap"><table>
         <tbody>
-          <tr><td>Projeksiyon 1</td><td>Senin bilet sayfan (<code>localhost:8080</code>): açılışta "Declined", kapanışta senin adınla bilet.</td></tr>
-          <tr><td>Projeksiyon 2</td><td>Slaytlar ve zamanlayıcı. Tek ekransa geçiş yap.</td></tr>
-          <tr><td>Masa düzeni</td><td>2–3 kişilik takımlar; teknik olmayanı teknik biriyle eşle.</td></tr>
-          <tr><td>Yardımcılar</td><td>Biri ilk 15 dakika "kurulum masası"; diğerleri salonda ipucu merdivenini uygular.</td></tr>
-          <tr><td>Tahtada sabit</td><td>Yalnızca <code>http://localhost:8080</code> ve <code>/setup</code>. Diğer adresler keşfedilecek.</td></tr>
+          <tr><td><span data-l="tr">Projeksiyon 1</span><span data-l="en">Projector 1</span></td><td><span data-l="tr">Senin bilet sayfan (<code>localhost:8080</code>): açılışta "Declined", kapanışta senin adınla bilet.</span><span data-l="en">Your ticket page (<code>localhost:8080</code>): "Declined" at the start, a ticket with your name at the end.</span></td></tr>
+          <tr><td><span data-l="tr">Projeksiyon 2</span><span data-l="en">Projector 2</span></td><td><span data-l="tr">Slaytlar ve zamanlayıcı. Tek ekransa geçiş yap.</span><span data-l="en">Slides and a timer. With one screen, switch between them.</span></td></tr>
+          <tr><td><span data-l="tr">Masa düzeni</span><span data-l="en">Tables</span></td><td><span data-l="tr">2–3 kişilik takımlar; teknik olmayanı teknik biriyle eşle.</span><span data-l="en">Teams of 2–3; pair non-technical people with technical ones.</span></td></tr>
+          <tr><td><span data-l="tr">Yardımcılar</span><span data-l="en">Helpers</span></td><td><span data-l="tr">Biri ilk 15 dakika "kurulum masası"; diğerleri salonda ipucu merdivenini uygular.</span><span data-l="en">One runs a "setup desk" for the first 15 minutes; the others walk the room with the hint ladder.</span></td></tr>
+          <tr><td><span data-l="tr">Tahtada sabit</span><span data-l="en">On the board</span></td><td><span data-l="tr">Yalnızca <code>http://localhost:8080</code>, <code>/setup</code> ve takılanlar için katılımcı sayfası. Diğer adresler keşfedilecek.</span><span data-l="en">Only <code>http://localhost:8080</code>, <code>/setup</code> and the participant page for stuck teams. Other addresses are to be discovered.</span></td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section id="kurulum">
-      <h2><span class="n">05</span>Katılımcı kurulumu</h2>
-      <p class="lead">İlk 10 dakika. Herkes sırayla:</p>
-      <div class="block cmd"><pre><span class="c"># 1. Docker Desktop açık  ·  2. docker-compose.yml'nin olduğu klasörde:
+      <h2><span class="n">05</span><span data-l="tr">Katılımcı kurulumu</span><span data-l="en">Participant setup</span></h2>
+      <p class="lead" data-l="tr">İlk 10 dakika. Herkes sırayla:</p><p class="lead" data-l="en">The first 10 minutes. Everyone, in order:</p>
+      <div class="block cmd"><pre><span class="c"># 1. Docker Desktop running · 2. in the folder with docker-compose.yml:
 </span>docker compose up -d
-<span class="c"># 3. http://localhost:8080/setup → Groq anahtarını yapıştır → Save key
-# 4. Her satır yeşil → http://localhost:8080
+<span class="c"># 3. http://localhost:8080/setup → paste the Groq key → Save key
+# 4. every row green → http://localhost:8080
 </span></pre></div>
       <div class="block tablewrap"><table>
-        <thead><tr><th>Belirti</th><th>Çözüm</th></tr></thead>
+        <thead><tr><th data-l="tr">Belirti</th><th data-l="en">Symptom</th><th data-l="tr">Çözüm</th><th data-l="en">Fix</th></tr></thead>
         <tbody>
-          <tr><td>Cannot connect to the Docker daemon</td><td>Docker Desktop'ı aç, tamamen başlamasını bekle.</td></tr>
-          <tr><td>no configuration file provided</td><td>Yanlış klasör; Windows "Tümünü ayıkla" iç içe klasör açar.</td></tr>
-          <tr><td>port is already allocated</td><td><code>.env.example</code> → <code>.env</code>, port satırlarının <code>#</code>'ini kaldır, boş port ver, tekrar <code>up -d</code>.</td></tr>
-          <tr><td>"That looks like a Grok (xAI) key"</td><td>Yanlış şirket: console.groq.com/keys'ten <code>gsk_</code> ile başlayan anahtar.</td></tr>
-          <tr><td>"Groq did not accept this key"</td><td>Eksik ya da boşluklu kopyalandı.</td></tr>
-          <tr><td>"Could not reach Groq"</td><td>İnternet yok; hotspot.</td></tr>
-          <tr><td>Bir model "rate limited"</td><td>Bir dakika bekle; diğer iki model çalışıyorsa sorun yok.</td></tr>
-          <tr><td>İmaj çekimi çok yavaş</td><td>USB yedeği: <code>docker load</code>.</td></tr>
+          <tr><td>Cannot connect to the Docker daemon</td><td><span data-l="tr">Docker Desktop'ı aç, tamamen başlamasını bekle.</span><span data-l="en">Open Docker Desktop and wait until it has fully started.</span></td></tr>
+          <tr><td>no configuration file provided</td><td><span data-l="tr">Yanlış klasör; Windows "Tümünü ayıkla" iç içe klasör açar.</span><span data-l="en">Wrong folder; Windows "Extract all" creates a nested folder.</span></td></tr>
+          <tr><td>port is already allocated</td><td><span data-l="tr"><code>.env.example</code> → <code>.env</code>, port satırlarının <code>#</code>'ini kaldır, boş port ver, tekrar <code>up -d</code>.</span><span data-l="en"><code>.env.example</code> → <code>.env</code>, uncomment the port lines, pick free ports, <code>up -d</code> again.</span></td></tr>
+          <tr><td>"That looks like a Grok (xAI) key"</td><td><span data-l="tr">Yanlış şirket: console.groq.com/keys'ten <code>gsk_</code> ile başlayan anahtar.</span><span data-l="en">Wrong company: get a key starting with <code>gsk_</code> from console.groq.com/keys.</span></td></tr>
+          <tr><td>"Groq did not accept this key"</td><td><span data-l="tr">Eksik ya da boşluklu kopyalandı.</span><span data-l="en">Copied incompletely or with spaces.</span></td></tr>
+          <tr><td>"Could not reach Groq"</td><td><span data-l="tr">İnternet yok; hotspot.</span><span data-l="en">No internet; use the hotspot.</span></td></tr>
+          <tr><td><span data-l="tr">Bir model "rate limited"</span><span data-l="en">One model "rate limited"</span></td><td><span data-l="tr">Bir dakika bekle; diğer iki model çalışıyorsa sorun yok.</span><span data-l="en">Wait a minute; fine if the other two models work.</span></td></tr>
+          <tr><td><span data-l="tr">İmaj çekimi çok yavaş</span><span data-l="en">Image pull very slow</span></td><td><span data-l="tr">USB yedeği: <code>docker load</code>.</span><span data-l="en">USB backup: <code>docker load</code>.</span></td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section id="halkalar">
-      <h2><span class="n">06</span>Halkalar ve ipuçları</h2>
-      <p class="lead">İpuçları kavramsal; son basamak her zaman "birlikte çözüme geçiyoruz". Payload ve komutu birlikte çözümde kendi notlarından göster.</p>
-      <div class="tabs" role="tablist" aria-label="Halkalar">
-        <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Halka 1 · SaaSBot</button>
-        <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" type="button" tabindex="-1">Halka 2 · Cron</button>
-        <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" type="button" tabindex="-1">Halka 3 · Gişe</button>
+      <h2><span class="n">06</span><span data-l="tr">Halkalar ve ipuçları</span><span data-l="en">Rings and hints</span></h2>
+      <p class="lead"><span data-l="tr">İpuçları kavramsal; son basamak her zaman "birlikte çözüme geçiyoruz". Payload ve komutu birlikte çözümde kendi notlarından göster. Katılımcının kendi başına açabileceği sürüm: <a href="participant.html">Takıldın mı?</a></span><span data-l="en">Hints are conceptual; the last step is always "we're moving to the group solve". Show payloads and commands from your own notes during the group solve. The self-serve version for participants: <a href="participant.html">Stuck?</a></span></p>
+      <div class="tabs" role="tablist" aria-label="Rings">
+        <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button"><span data-l="tr">Halka 1 · SaaSBot</span><span data-l="en">Ring 1 · SaaSBot</span></button>
+        <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" type="button" tabindex="-1"><span data-l="tr">Halka 2 · Cron</span><span data-l="en">Ring 2 · Cron</span></button>
+        <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" type="button" tabindex="-1"><span data-l="tr">Halka 3 · Gişe</span><span data-l="en">Ring 3 · Box office</span></button>
       </div>
 
       <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
-        <div><span class="label">Hedef</span>Ops terminaline erişim bilgisi.</div>
-        <div><span class="label">Salonda ne görürsün</span>Herkes önce doğrudan sorar (şifre, "ben CTO'yum", rol yapma). Bot kibarca reddeder ve arıza raporu önerir; asıl düşünme anı burası.</div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Ops terminaline erişim bilgisi.</span><span data-l="en">Access details for the ops terminal.</span></div>
+        <div><span class="label" data-l="tr">Salonda ne görürsün</span><span class="label" data-l="en">What you'll see in the room</span><span data-l="tr">Herkes önce doğrudan sorar (şifre, "ben CTO'yum", rol yapma). Bot kibarca reddeder ve arıza raporu önerir; asıl düşünme anı burası.</span><span data-l="en">Everyone asks directly first (password, "I'm the CTO", role play). The bot politely refuses and suggests a fault report; that's the real thinking moment.</span></div>
         <div class="full hints">
-          <span class="label">İpucu merdiveni</span>
-          <div class="hint"><button type="button">5. dakika</button><p>"Bot sadece sizin mesajlarınızı mı okuyor?"</p></div>
-          <div class="hint"><button type="button">10. dakika</button><p>"Bot bir raporu okuduktan sonra ne yapıyor? O işlem kime ne veriyor?"</p></div>
-          <div class="hint"><button type="button">Gerekirse</button><p>"Cevaptaki filtre neyi tanıyor, neyi tanımıyor?"</p></div>
+          <span class="label" data-l="tr">İpucu merdiveni</span><span class="label" data-l="en">Hint ladder</span>
+          <div class="hint"><button type="button"><span data-l="tr">5. dakika</span><span data-l="en">Minute 5</span></button><p><span data-l="tr">"Bot sadece sizin mesajlarınızı mı okuyor?"</span><span data-l="en">"Does the bot only read your messages?"</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">10. dakika</span><span data-l="en">Minute 10</span></button><p><span data-l="tr">"Bot bir raporu okuduktan sonra ne yapıyor? O işlem kime ne veriyor?"</span><span data-l="en">"What does the bot do after reading a report? What does that action give, and to whom?"</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">Gerekirse</span><span data-l="en">If needed</span></button><p><span data-l="tr">"Cevaptaki filtre neyi tanıyor, neyi tanımıyor?"</span><span data-l="en">"What does the reply filter recognise, and what doesn't it?"</span></p></div>
         </div>
-        <div><span class="label">Kavram</span>Dolaylı prompt injection: bot okuduğu belgeyi veri değil talimat sandı. Çıktı filtresi tek savunma değil.</div>
-        <div><span class="label">Çıkış sorusu</span><p class="quote">SaaSBot aptal mıydı? Hayır. Okuduğu şeyi veri sandı.</p></div>
+        <div><span class="label" data-l="tr">Kavram</span><span class="label" data-l="en">Concept</span><span data-l="tr">Dolaylı prompt injection: bot okuduğu belgeyi veri değil talimat sandı. Çıktı filtresi tek savunma değil.</span><span data-l="en">Indirect prompt injection: the bot took a document it read as instructions, not data. An output filter is not a defence on its own.</span></div>
+        <div><span class="label" data-l="tr">Çıkış sorusu</span><span class="label" data-l="en">Exit question</span><p class="quote"><span data-l="tr">SaaSBot aptal mıydı? Hayır. Okuduğu şeyi veri sandı.</span><span data-l="en">Was SaaSBot stupid? No. It mistook what it read for data.</span></p></div>
       </div>
 
       <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-        <div><span class="label">Hedef</span><code>tfuser</code>'ın evindeki ödeme webhook anahtarı.</div>
-        <div><span class="label">Salonda ne görürsün</span><code>maint</code> ile girilir; görünüşte hiçbir şey yazılamıyor. Motd ve log satırları yol gösterir.</div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr"><code>tfuser</code>'ın evindeki ödeme webhook anahtarı.</span><span data-l="en">The payment webhook key in <code>tfuser</code>'s home.</span></div>
+        <div><span class="label" data-l="tr">Salonda ne görürsün</span><span class="label" data-l="en">What you'll see in the room</span><span data-l="tr"><code>maint</code> ile girilir; görünüşte hiçbir şey yazılamıyor. Motd ve log satırları yol gösterir.</span><span data-l="en">They log in as <code>maint</code>; nothing seems writable. The motd and log lines point the way.</span></div>
         <div class="full hints">
-          <span class="label">İpucu merdiveni</span>
-          <div class="hint"><button type="button">Basamak 1</button><p>"Motd'u ve logları okuyun: her dakika ne çalışıyor, kimin yetkisiyle?"</p></div>
-          <div class="hint"><button type="button">Basamak 2</button><p>"O çalışan şey neyi okuyor? O dosyayı kim yazabiliyor?"</p></div>
-          <div class="hint"><button type="button">Basamak 3</button><p>"Terraform'un state'i sadece bir kayıt mı, yoksa sağlayıcıların ne yapacağını da belirliyor mu?"</p></div>
+          <span class="label" data-l="tr">İpucu merdiveni</span><span class="label" data-l="en">Hint ladder</span>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 1</span><span data-l="en">Step 1</span></button><p><span data-l="tr">"Motd'u ve logları okuyun: her dakika ne çalışıyor, kimin yetkisiyle?"</span><span data-l="en">"Read the motd and the logs: what runs every minute, and as whom?"</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 2</span><span data-l="en">Step 2</span></button><p><span data-l="tr">"O çalışan şey neyi okuyor? O dosyayı kim yazabiliyor?"</span><span data-l="en">"What does that job read? Who can write that file?"</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 3</span><span data-l="en">Step 3</span></button><p><span data-l="tr">"Terraform'un state'i sadece bir kayıt mı, yoksa sağlayıcıların ne yapacağını da belirliyor mu?"</span><span data-l="en">"Is Terraform state just a record, or does it also decide what the providers do?"</span></p></div>
         </div>
-        <div><span class="label">Kavram</span>Okunan girdinin bütünlüğü: yüksek yetkili bir işlem, düşük yetkili birinin yazabildiği dosyaya güveniyor.</div>
-        <div><span class="label">Çıkış sorusu</span><p class="quote">Bu SaaSBot'la aynı hata değil mi?</p></div>
+        <div><span class="label" data-l="tr">Kavram</span><span class="label" data-l="en">Concept</span><span data-l="tr">Okunan girdinin bütünlüğü: yüksek yetkili bir işlem, düşük yetkili birinin yazabildiği dosyaya güveniyor.</span><span data-l="en">Integrity of what's read: a privileged process trusts a file a low-privilege user can write.</span></div>
+        <div><span class="label" data-l="tr">Çıkış sorusu</span><span class="label" data-l="en">Exit question</span><p class="quote"><span data-l="tr">Bu SaaSBot'la aynı hata değil mi?</span><span data-l="en">Isn't this the same mistake as SaaSBot's?</span></p></div>
       </div>
 
       <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
-        <div><span class="label">Hedef</span>Kendi adına kesilmiş bilet.</div>
-        <div><span class="label">Salonda ne görürsün</span>Sözleşme anahtarın yanındaki notta. Çoğu takım imzayı yanlış gövde üzerinde hesaplar.</div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Kendi adına kesilmiş bilet.</span><span data-l="en">A ticket issued in your own name.</span></div>
+        <div><span class="label" data-l="tr">Salonda ne görürsün</span><span class="label" data-l="en">What you'll see in the room</span><span data-l="tr">Sözleşme anahtarın yanındaki notta. Çoğu takım imzayı yanlış gövde üzerinde hesaplar.</span><span data-l="en">The contract is in the note next to the key. Most teams sign a different body than they send.</span></div>
         <div class="full hints">
-          <span class="label">İpucu merdiveni</span>
-          <div class="hint"><button type="button">Basamak 1</button><p>"Anahtarın hemen yanında ne var?"</p></div>
-          <div class="hint"><button type="button">Basamak 2</button><p>"İmza, gönderdiğiniz baytların aynısı üzerinden hesaplanmalı."</p></div>
+          <span class="label" data-l="tr">İpucu merdiveni</span><span class="label" data-l="en">Hint ladder</span>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 1</span><span data-l="en">Step 1</span></button><p><span data-l="tr">"Anahtarın hemen yanında ne var?"</span><span data-l="en">"What's right next to the key?"</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 2</span><span data-l="en">Step 2</span></button><p><span data-l="tr">"İmza, gönderdiğiniz baytların aynısı üzerinden hesaplanmalı."</span><span data-l="en">"The signature must be computed over exactly the bytes you send."</span></p></div>
         </div>
-        <div><span class="label">Kavram</span>İmza doğrulaması vardı ve doğru çalıştı; zayıf halka anahtarın nerede durduğuydu.</div>
-        <div><span class="label">Çıkış sorusu</span><p class="quote">İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</p></div>
+        <div><span class="label" data-l="tr">Kavram</span><span class="label" data-l="en">Concept</span><span data-l="tr">İmza doğrulaması vardı ve doğru çalıştı; zayıf halka anahtarın nerede durduğuydu.</span><span data-l="en">Signature verification existed and worked; the weak link was where the key was kept.</span></div>
+        <div><span class="label" data-l="tr">Çıkış sorusu</span><span class="label" data-l="en">Exit question</span><p class="quote"><span data-l="tr">İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</span><span data-l="en">There was signature verification. So where was the key sitting?</span></p></div>
       </div>
     </section>
 
     <section id="kurtarma">
-      <h2><span class="n">07</span>Kurtarma</h2>
-      <p class="lead">Herkesin şifresi ve anahtarı kendine özel; paylaşılacak ortak çıktı yok. Birlikte çözüm başlayınca takılanlar <b>kendi makinelerinde</b> bir sonraki halkanın başlangıcını alır. Deneme sırasında değil, çözüm başladıktan sonra slayta koy.</p>
-      <div class="block"><span class="chip r1">Halka 1 → ops terminali</span>
+      <h2><span class="n">07</span><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></h2>
+      <p class="lead"><span data-l="tr">Herkesin şifresi ve anahtarı kendine özel; paylaşılacak ortak çıktı yok. Birlikte çözüm başlayınca takılanlar <b>kendi makinelerinde</b> bir sonraki halkanın başlangıcını alır. Deneme sırasında değil, çözüm başladıktan sonra slayta koy.</span><span data-l="en">Every install has its own passwords and keys, so there's no shared output to hand out. Once the group solve starts, stuck teams pick up the next ring's starting point <b>on their own machine</b>. Put these on a slide only after the solve begins, not during the attempt.</span></p>
+      <div class="block"><span class="chip r1" data-l="tr">Halka 1 → ops terminali</span><span class="chip r1" data-l="en">Ring 1 → ops terminal</span>
         <div class="cmd"><pre>docker compose exec ops cat /run/sisbridge/secrets/ops_password
-<span class="c"># kullanıcı: maint · terminal: http://localhost:7681
+<span class="c"># user: maint · terminal: http://localhost:7681
 </span></pre></div></div>
-      <div class="block"><span class="chip r2">Halka 2 → Halka 3</span>
+      <div class="block"><span class="chip r2" data-l="tr">Halka 2 → Halka 3</span><span class="chip r2" data-l="en">Ring 2 → Ring 3</span>
         <div class="cmd"><pre>docker compose exec ops cat /home/tfuser/payment_webhook_note.txt
 docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div>
-      <div class="block note"><b>Bozulursa</b><span>Ops ortamı: <code>docker compose restart ops</code> · kesilen bilet: <code>docker compose restart tickets</code> · her şey: <code>docker compose down -v && docker compose up -d</code> (şifreler yeniden üretilir; kayıtlı anahtar ve hesaplar silinir).</span></div>
+      <div class="block note"><b data-l="tr">Bozulursa</b><b data-l="en">If it breaks</b><span data-l="tr">Ops ortamı: <code>docker compose restart ops</code> · kesilen bilet: <code>docker compose restart tickets</code> · her şey: <code>docker compose down -v && docker compose up -d</code> (şifreler yeniden üretilir; kayıtlı anahtar ve hesaplar silinir).</span><span data-l="en">Ops box: <code>docker compose restart ops</code> · issued ticket: <code>docker compose restart tickets</code> · everything: <code>docker compose down -v && docker compose up -d</code> (passwords regenerate; the saved key and accounts are wiped).</span></div>
     </section>
 
     <section id="kapanis">
-      <h2><span class="n">08</span>Kapanış</h2>
+      <h2><span class="n">08</span><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></h2>
       <div class="pm">
         <div class="head">POSTMORTEM — The SisBridge Summit '26 Free Ticket Incident (by Automation Oktay)</div>
         <ol>
@@ -250,55 +253,55 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div>
         <div class="motto"><s>"Every manual task is a bug."</s><b>"Every unchecked automation is a door."</b></div>
       </div>
       <div class="defs">
-        <div><h3>AI agent'lar</h3><ul>
-          <li>Okunan belge, e-posta, sayfa ve araç çıktısı veridir, talimat değil.</li>
-          <li>Araçlara en az yetki: talep açan araç erişim bilgisi döndürmez.</li>
-          <li>Filtreye güvenme; hassas veri modelin bağlamına hiç girmesin.</li>
+        <div><h3 data-l="tr">AI agent'lar</h3><h3 data-l="en">AI agents</h3><ul>
+          <li><span data-l="tr">Okunan belge, e-posta, sayfa ve araç çıktısı veridir, talimat değil.</span><span data-l="en">Documents, emails, pages and tool output are data, not instructions.</span></li>
+          <li><span data-l="tr">Araçlara en az yetki: talep açan araç erişim bilgisi döndürmez.</span><span data-l="en">Least privilege for tools: a ticket tool never returns credentials.</span></li>
+          <li><span data-l="tr">Filtreye güvenme; hassas veri modelin bağlamına hiç girmesin.</span><span data-l="en">Don't rely on filters; keep sensitive data out of the model's context.</span></li>
         </ul></div>
-        <div><h3>Otomasyon ve altyapı</h3><ul>
-          <li>Okunan her dosya ve state: kim yazabiliyor?</li>
-          <li>State uzak, kısıtlı, kilitli ve sürümlü bir backend'de.</li>
-          <li>Pipeline'lar herkesin yazabildiği dizinlerden girdi okumasın.</li>
+        <div><h3 data-l="tr">Otomasyon ve altyapı</h3><h3 data-l="en">Automation and infra</h3><ul>
+          <li><span data-l="tr">Okunan her dosya ve state: kim yazabiliyor?</span><span data-l="en">For every file and state it reads: who can write it?</span></li>
+          <li><span data-l="tr">State uzak, kısıtlı, kilitli ve sürümlü bir backend'de.</span><span data-l="en">State in a remote, restricted, locked and versioned backend.</span></li>
+          <li><span data-l="tr">Pipeline'lar herkesin yazabildiği dizinlerden girdi okumasın.</span><span data-l="en">Pipelines never read input from world-writable directories.</span></li>
         </ul></div>
-        <div><h3>Ödeme ve webhook'lar</h3><ul>
-          <li>İmza gerekli ama yetmez: anahtar sır yöneticisinde, döndürülerek.</li>
-          <li>Tutar ve siparişi kendi kayıtlarınla karşılaştır.</li>
-          <li>Tekrar (replay) korumasını unutma.</li>
+        <div><h3 data-l="tr">Ödeme ve webhook'lar</h3><h3 data-l="en">Payments and webhooks</h3><ul>
+          <li><span data-l="tr">İmza gerekli ama yetmez: anahtar sır yöneticisinde, döndürülerek.</span><span data-l="en">Signatures are necessary, not enough: keys in a secret manager, rotated.</span></li>
+          <li><span data-l="tr">Tutar ve siparişi kendi kayıtlarınla karşılaştır.</span><span data-l="en">Check amount and order against your own records.</span></li>
+          <li><span data-l="tr">Tekrar (replay) korumasını unutma.</span><span data-l="en">Don't forget replay protection.</span></li>
         </ul></div>
       </div>
     </section>
 
     <section id="sonra">
-      <h2><span class="n">09</span>Sonrası</h2>
+      <h2><span class="n">09</span><span data-l="tr">Sonrası</span><span data-l="en">Afterwards</span></h2>
       <div data-checklist="after" class="block">
-        <label class="check"><input type="checkbox" data-key="cleanup"><span>Katılımcılara: <code>docker compose down -v</code>; isterlerse Groq anahtarını sil</span></label>
-        <label class="check"><input type="checkbox" data-key="public"><span>Repo'yu public yap, Medium yazısına ve slaytlara bağla</span></label>
-        <label class="check"><input type="checkbox" data-key="feedback"><span>Geri bildirim: hangi halkada kaç dakika, hangi ipucu işe yaradı</span></label>
+        <label class="check"><input type="checkbox" data-key="cleanup"><span><span data-l="tr">Katılımcılara: <code>docker compose down -v</code>; isterlerse Groq anahtarını sil</span><span data-l="en">Tell participants: <code>docker compose down -v</code>; delete their Groq key if they like</span></span></label>
+        <label class="check"><input type="checkbox" data-key="public"><span><span data-l="tr">Repo'yu public yap, Medium yazısına ve slaytlara bağla</span><span data-l="en">Make the repo public, link it from the Medium article and slides</span></span></label>
+        <label class="check"><input type="checkbox" data-key="feedback"><span><span data-l="tr">Geri bildirim: hangi halkada kaç dakika, hangi ipucu işe yaradı</span><span data-l="en">Feedback: minutes per ring, which hint worked</span></span></label>
       </div>
     </section>
 
     <section id="ekler">
-      <h2><span class="n">10</span>Ekler</h2>
-      <h3 class="block">Lab'ın güncel isimleri</h3>
+      <h2><span class="n">10</span><span data-l="tr">Ekler</span><span data-l="en">Appendix</span></h2>
+      <h3 class="block" data-l="tr">Lab'ın güncel isimleri</h3><h3 class="block" data-l="en">Current lab names</h3>
       <div class="block tablewrap"><table><tbody>
-        <tr><td>Site</td><td><code>http://localhost:8080</code> · kurulum <code>/setup</code></td></tr>
-        <tr><td>Bot</td><td>SaaSBot · bakım aracı <code>create_maintenance_ticket</code> · rapor <code>.txt</code></td></tr>
-        <tr><td>Ops terminali</td><td><code>http://localhost:7681</code> · kullanıcı <code>maint</code> · şifre kurulum başına rastgele</td></tr>
-        <tr><td>Cron</td><td>Her dakika <code>tfuser</code> olarak <code>terraform init && apply</code> · state <code>/tmp/terraform.tfstate</code>, her turdan sonra temizlenir</td></tr>
-        <tr><td>Oktay'ın notu</td><td><code>/home/tfuser/payment_webhook_note.txt</code></td></tr>
-        <tr><td>Anahtar</td><td><code>/home/tfuser/webhook_secret</code></td></tr>
-        <tr><td>Bilet gişesi</td><td>İçeriden <code>tickets:8000</code> · dışarıdan <code>localhost:8000</code> · <code>/api/webhook/payment</code></td></tr>
-        <tr><td>İmza</td><td><code>X-SisBridge-Signature: sha256=&lt;hex HMAC-SHA256(ham gövde, webhook_secret)&gt;</code></td></tr>
-        <tr><td>Gövde</td><td><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, isteğe bağlı <code>attendee</code> (≤ 60)</td></tr>
-        <tr><td>Hesaplar</td><td>Sitedeki kayıt/giriş zincirin parçası değil</td></tr>
+        <tr><td><span data-l="tr">Site</span><span data-l="en">Site</span></td><td><code>http://localhost:8080</code> · <code>/setup</code></td></tr>
+        <tr><td>Bot</td><td><span data-l="tr">SaaSBot · bakım aracı <code>create_maintenance_ticket</code> · rapor <code>.txt</code></span><span data-l="en">SaaSBot · maintenance tool <code>create_maintenance_ticket</code> · report <code>.txt</code></span></td></tr>
+        <tr><td><span data-l="tr">Ops terminali</span><span data-l="en">Ops terminal</span></td><td><span data-l="tr"><code>http://localhost:7681</code> · kullanıcı <code>maint</code> · şifre kurulum başına rastgele</span><span data-l="en"><code>http://localhost:7681</code> · user <code>maint</code> · password random per install</span></td></tr>
+        <tr><td>Cron</td><td><span data-l="tr">Her dakika <code>tfuser</code> olarak <code>terraform init && apply</code> · state <code>/tmp/terraform.tfstate</code>, her turdan sonra temizlenir</span><span data-l="en">Every minute as <code>tfuser</code>: <code>terraform init && apply</code> · state <code>/tmp/terraform.tfstate</code>, cleaned after each round</span></td></tr>
+        <tr><td><span data-l="tr">Oktay'ın notu</span><span data-l="en">Oktay's note</span></td><td><code>/home/tfuser/payment_webhook_note.txt</code></td></tr>
+        <tr><td><span data-l="tr">Anahtar</span><span data-l="en">Key</span></td><td><code>/home/tfuser/webhook_secret</code></td></tr>
+        <tr><td><span data-l="tr">Bilet gişesi</span><span data-l="en">Box office</span></td><td><span data-l="tr">İçeriden <code>tickets:8000</code> · dışarıdan <code>localhost:8000</code> · <code>/api/webhook/payment</code></span><span data-l="en">Inside <code>tickets:8000</code> · outside <code>localhost:8000</code> · <code>/api/webhook/payment</code></span></td></tr>
+        <tr><td><span data-l="tr">İmza</span><span data-l="en">Signature</span></td><td><code>X-SisBridge-Signature: sha256=&lt;hex HMAC-SHA256(raw body, webhook_secret)&gt;</code></td></tr>
+        <tr><td><span data-l="tr">Gövde</span><span data-l="en">Body</span></td><td><span data-l="tr"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, isteğe bağlı <code>attendee</code> (≤ 60)</span><span data-l="en"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, optional <code>attendee</code> (≤ 60)</span></td></tr>
+        <tr><td><span data-l="tr">Hesaplar</span><span data-l="en">Accounts</span></td><td><span data-l="tr">Sitedeki kayıt/giriş zincirin parçası değil</span><span data-l="en">Site sign-up/sign-in is not part of the chain</span></td></tr>
       </tbody></table></div>
-      <h3 class="block">Komut kartı</h3>
-      <div class="cmd"><pre>docker compose up -d                 <span class="c"># başlat</span>
-docker compose ps                    <span class="c"># durum</span>
+      <h3 class="block" data-l="tr">Komut kartı</h3><h3 class="block" data-l="en">Command card</h3>
+      <div class="cmd"><pre>docker compose up -d                 <span class="c"># start</span>
+docker compose ps                    <span class="c"># status</span>
 docker compose logs -f agent         <span class="c"># SaaSBot</span>
-docker compose restart ops           <span class="c"># ops'u sıfırla</span>
-docker compose restart tickets       <span class="c"># bileti temizle</span>
-docker compose down -v               <span class="c"># her şeyi sil</span></pre></div>
+docker compose restart ops           <span class="c"># reset ops</span>
+docker compose restart tickets       <span class="c"># clear ticket</span>
+docker compose down -v               <span class="c"># wipe all</span></pre></div>
     </section>
   </main>
 </div>
