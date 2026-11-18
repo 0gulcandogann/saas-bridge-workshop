@@ -13,7 +13,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from . import errors
 from .story import default_story_path, load_story
 
 def _configure_logging(package: str) -> None:
@@ -108,6 +110,13 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
     issued: dict[str, dict] = {}  # order_id -> ticket; in-memory is enough for a local lab
     state: dict = {"latest": None}
     app.state.broadcaster = broadcaster
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        resp = errors.respond(request, exc.status_code, str(exc.detail))
+        for k, v in (exc.headers or {}).items():
+            resp.headers[k] = v
+        return resp
 
     def tr() -> dict:
         return load_story(spath)

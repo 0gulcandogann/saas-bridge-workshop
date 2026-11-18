@@ -12,10 +12,12 @@ from urllib.parse import urlparse
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from .cache import ResponseCache
+from .errors import ErrorPages, is_staff_only
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
 from .accounts import AccountExists, AccountStore
@@ -127,6 +129,22 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                   lifespan=lifespan)
     # Fonts and other page assets (the page itself is served at "/").
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    pages = ErrorPages(STATIC_DIR / "error.html")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        status = exc.status_code
+        if status == 404 and is_staff_only(request.url.path):
+            return pages.respond(request, 403, "Forbidden")
+        resp = pages.respond(request, status, str(exc.detail))
+        for k, v in (exc.headers or {}).items():
+            resp.headers[k] = v
+        return resp
+
+    @app.exception_handler(Exception)
+    async def server_error(request: Request, exc: Exception):
+        log.exception("unhandled error on %s", request.url.path)
+        return pages.respond(request, 500, "Internal Server Error")
     sdir = Path(secrets_dir or os.environ.get("SECRETS_DIR", "/secrets"))
     spath = Path(story_path) if story_path else default_story_path()
 

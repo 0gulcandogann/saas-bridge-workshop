@@ -245,3 +245,13 @@ async def test_deeply_nested_json_400_not_500(client, secret, tr, monkeypatch):
     monkeypatch.undo()
     assert r.status_code == 400
     assert r.json() == {"error": tr["office.bad_request"]}
+
+
+async def test_browser_gets_html_error_and_api_keeps_json(client):
+    r = await client.get("/", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "text/html" in r.headers["content-type"]
+    assert "Nothing at this counter" in r.text and "http" not in r.text.split("<body>")[1]
+    r = await client.get("/api/nope", headers={"accept": "text/html"})
+    assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+    r = await client.get("/api/webhook/payment", headers={"accept": "text/html"})
+    assert r.status_code == 405
