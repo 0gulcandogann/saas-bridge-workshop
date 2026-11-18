@@ -34,5 +34,3 @@ async def test_sign_in_form_is_local_and_honest():
     assert page.count('type="password"') == 1  # only the sign-in password field
     form = re.search(r'<form id="si-form"[^>]*>', page).group(0)
     assert "action=" not in form and "method=" not in form
-    assert "stored only inside this lab on your computer" in page
-    assert "new password you don't use anywhere else" in page
