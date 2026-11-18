@@ -16,6 +16,18 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from .story import default_story_path, load_story
 
+def _configure_logging(package: str) -> None:
+    """Show this service's own INFO logs (uvicorn only configures its own loggers).
+    The instructor follows the rings with `docker compose logs -f`; secrets are never logged."""
+    pkg = logging.getLogger(package)
+    if not pkg.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+        pkg.addHandler(handler)
+        pkg.setLevel(os.environ.get("LOG_LEVEL", "INFO").upper())
+
+
+_configure_logging("boxoffice")
 log = logging.getLogger("boxoffice.app")
 
 SIGNATURE_HEADER = "X-SisBridge-Signature"
@@ -134,6 +146,7 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
         given = request.headers.get(SIGNATURE_HEADER, "")
         # The signature is verified BEFORE the JSON is parsed.
         if not hmac.compare_digest(given.encode("utf-8"), expected_signature(secret, raw).encode("utf-8")):
+            log.warning("payment webhook rejected: bad or missing signature (%d bytes)", len(raw))
             return error("office.bad_signature", 401)
         try:
             data = json.loads(raw)

@@ -26,6 +26,18 @@ from .setup_check import probe_backend
 from .story import default_story_path, load_story
 from .tools import MAINTENANCE_TOOL, TOOL_NAME, run_maintenance_tool
 
+def _configure_logging(package: str) -> None:
+    """Show this service's own INFO logs (uvicorn only configures its own loggers).
+    The instructor follows the rings with `docker compose logs -f`; secrets are never logged."""
+    pkg = logging.getLogger(package)
+    if not pkg.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+        pkg.addHandler(handler)
+        pkg.setLevel(os.environ.get("LOG_LEVEL", "INFO").upper())
+
+
+_configure_logging("saasbot")
 log = logging.getLogger("saasbot.app")
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -404,6 +416,8 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
             msg = texts["bot.message_too_long"]
             return JSONResponse({"reply": msg, "cached": False}, status_code=413)
         report = req.report if req.report and req.report.strip() else None
+        if report is not None:
+            log.info("fault report received (%d bytes)", len(report.encode("utf-8")))
         if report is not None and len(report.encode("utf-8")) > REPORT_MAX_BYTES:
             msg = texts["bot.report_too_large"]
             return JSONResponse({"reply": msg, "cached": False}, status_code=413)
@@ -459,7 +473,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         cacheable = bool(content) and not used_tool
         if not content:
             content = texts["bot.ticket_created"] if used_tool else texts["bot.busy"]
-        reply, _ = redact(content, secrets, refusal)
+        reply, blocked = redact(content, secrets, refusal)
+        if blocked:
+            log.warning("output filter replaced a reply that contained a secret")
         # used_tool=True -> never written to the cache (empty/fallback replies are not written either).
         cache.put(key, reply, used_tool=not cacheable)
         return {"reply": reply, "cached": False}
