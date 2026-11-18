@@ -94,8 +94,8 @@
     ]
   },
   "setup": {
-    "title": "SisBridge setup check",
-    "intro": "Before starting the lab, every line must be green.",
+    "title": "Setup check",
+    "intro": "Add your AI key, then make sure every line below says Ready before the lab starts.",
     "recheck": "Check again",
     "checking": "Checking…",
     "fetch_error": "The check page did not respond. Is SaaSBot up?",

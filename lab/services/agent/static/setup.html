@@ -11,79 +11,112 @@
   @font-face { font-family: "Bricolage Grotesque";
     src: url("/static/fonts/bricolage-grotesque.woff2") format("woff2");
     font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("/static/fonts/jetbrains-mono.woff2") format("woff2");
+    font-weight: 400 800; font-display: swap; }
   :root {
-    --bg: #f7f8fc; --panel: #ffffff; --ink: #0d1330; --muted: #4a5173;
-    --brand: #1d3df0; --brand-ink: #ffffff; --bot: #dcebf3; --line: rgba(13, 19, 48, .16); --bad: #c01d57;
+    --paper: #f7f8fc; --ink: #0d1330; --soft: #4a5173; --cobalt: #1d3df0; --cobalt-deep: #1229a8; --foam: #dcebf3;
+    --tulip: #ff5c9a; --mint: #0a7a58; --mint-soft: #d4f2e6; --bad: #c01d57; --bad-soft: #ffe1ec; --line: rgba(13, 19, 48, .14);
+    --sans: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
-  body { background: var(--bg); color: var(--ink);
-    font: 16px/1.45 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: flex; justify-content: center; }
-  .app { width: 100%; max-width: 720px; min-height: 100dvh; background: var(--panel);
-    border-inline: 1px solid var(--line); }
-  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px;
-    background: var(--brand); color: var(--brand-ink); }
-  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-ink);
-    color: var(--brand); display: grid; place-items: center; font-size: 22px; flex: none; }
-  .brand { font: 800 1.5rem/1 "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; letter-spacing: -.01em; }
-  main { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
-  .intro, .hint { color: var(--muted); }
-  ul { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  li { background: var(--bot); border-radius: 14px; padding: 12px 14px; }
-  .row { display: flex; gap: 10px; align-items: baseline; }
-  .mark { flex: none; }
-  .label { font-weight: 700; overflow-wrap: anywhere; }
-  .sub { font-size: 13px; color: var(--muted); }
-  .why { margin: 6px 0 0 30px; font-size: 14px; color: var(--bad); overflow-wrap: anywhere; }
-  .btn { height: 44px; padding: 0 18px; border-radius: 12px; border: 0; font: inherit;
-    font-weight: 700; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
+  body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+  a { color: var(--cobalt); }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 4vw, 48px); }
+  .home { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 800; font-size: 1.3rem; text-decoration: none; }
+  .home svg { color: var(--cobalt); }
+  .back { font-weight: 700; text-underline-offset: 4px; }
+  .band { position: relative; overflow: hidden; background: var(--cobalt); color: #fff; }
+  .band-in { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 44px clamp(16px, 4vw, 32px) 120px; }
+  h1 { margin: 0; font: 800 clamp(2.6rem, 7vw, 4rem)/.92 var(--sans); font-stretch: 78%; letter-spacing: -.02em; }
+  .intro { margin: 14px 0 0; max-width: 52ch; color: #cfd8ff; font-size: 1.08rem; }
+  .band svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 130px; }
+  main { position: relative; z-index: 2; max-width: 760px; margin: -72px auto 0; padding: 0 clamp(16px, 4vw, 32px) calc(56px + env(safe-area-inset-bottom)); }
+  .card { padding: clamp(20px, 4vw, 32px); border-radius: 22px; background: #fff; box-shadow: 0 24px 50px rgba(13, 19, 48, .12); }
+  .card + .card { margin-top: 18px; }
+  .step { display: flex; align-items: center; gap: 12px; }
+  .step b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .9rem; }
+  .card h2 { margin: 0; font: 800 1.5rem/1.1 var(--sans); letter-spacing: -.01em; }
+  .card p { margin: 10px 0 0; color: var(--soft); max-width: 60ch; }
+  .card a { font-weight: 700; }
+  .keyrow { display: flex; gap: 10px; margin-top: 18px; }
+  .keyrow input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper);
+    font: 15px var(--mono); color: var(--ink); }
+  .keyrow input:focus { border-color: var(--cobalt); background: #fff; }
+  .btn { height: 50px; padding: 0 22px; border-radius: 25px; border: 0; font: inherit; font-weight: 800; cursor: pointer; background: var(--tulip); color: var(--ink); }
+  .btn:hover { background: #ff7aad; }
   .btn:disabled { opacity: .5; cursor: wait; }
-  code { font-size: 13px; }
-  .keybox { margin: 18px 0 6px; padding: 18px; border-radius: 18px; background: var(--bot); }
-  .keybox h2 { margin: 0 0 4px; font: 800 1.4rem/1.1 "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; letter-spacing: -.01em; }
-  .keybox p { margin: 8px 0 0; color: var(--muted); }
-  .keybox a { color: var(--brand); font-weight: 700; }
-  .keyrow { display: flex; gap: 8px; margin-top: 14px; }
-  .keyrow input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: 16px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  .btn.ghost { background: transparent; border: 1.5px solid var(--ink); }
+  .btn.ghost:hover { background: var(--foam); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .show { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .9rem; color: var(--muted); cursor: pointer; }
-  .keymsg { min-height: 1.4em; margin-top: 10px !important; font-size: .95rem; font-weight: 600; }
-  .keymsg.good { color: #0a7a58; }
+  .show { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .92rem; color: var(--soft); cursor: pointer; }
+  .show input { accent-color: var(--cobalt); }
+  .keymsg { min-height: 1.4em; margin-top: 10px !important; font-size: .95rem; font-weight: 700; }
+  .keymsg.good { color: var(--mint); }
   .keymsg.bad { color: var(--bad); }
-  .keysrc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; font-size: .9rem; color: var(--muted); }
-  .linkbtn { padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .keysrc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .92rem; color: var(--soft); }
+  .linkbtn { padding: 0; border: 0; background: none; color: var(--cobalt); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  ul { list-style: none; margin: 18px 0 20px; padding: 0; }
+  li { padding: 14px 0; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  .row { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+  .label { font-weight: 700; overflow-wrap: anywhere; }
+  .sub { font-size: 13px; color: var(--soft); }
+  .mark { flex: none; order: 2; padding: 3px 12px; border-radius: 12px; font-size: .8rem; font-weight: 800; }
+  .mark.ok { background: var(--mint-soft); color: var(--mint); }
+  .mark.bad { background: var(--bad-soft); color: var(--bad); }
+  .why { margin: 6px 0 0; font-size: .92rem; color: var(--bad); overflow-wrap: anywhere; max-width: 60ch; }
+  code { font: 13px var(--mono); padding: 1px 6px; border-radius: 6px; background: var(--foam); }
+  @media (max-width: 520px) { .keyrow { flex-direction: column; } .keyrow input { flex: none; } .btn { width: 100%; } }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="logo" aria-hidden="true">🎟️</div>
-    <div class="brand" data-t="setup.title"></div>
-  </header>
-  <main>
+<header class="bar">
+  <a class="home" href="/"><svg width="32" height="21" viewBox="0 0 34 22" fill="currentColor" aria-hidden="true"><path d="M10.3 2.5Q17 16.5 23.7 2.5M.8 13.6Q7 12.2 10.3 2.5M23.7 2.5Q27 12.2 33.2 13.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.6 7.7V15M17 9.5V15M20.4 7.7V15M5.6 10.8V15M28.4 10.8V15" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="9" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x="22.4" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x=".4" y="14.8" width="33.2" height="2.6" rx="1.3"/></svg> SisBridge</a>
+  <a class="back" href="/">Back to the summit</a>
+</header>
+<section class="band">
+  <div class="band-in">
+    <h1 data-t="setup.title"></h1>
     <p class="intro" data-t="setup.intro"></p>
-    <section class="keybox" aria-labelledby="key-title">
-      <h2 id="key-title" data-t="setup.key.title"></h2>
-      <p data-t="setup.key.help"></p>
-      <p><span data-t="setup.key.get"></span> <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" data-t="setup.key.get_link"></a></p>
-      <form id="key-form" novalidate autocomplete="off">
-        <label class="sr" for="key-input" data-t="setup.key.label"></label>
-        <div class="keyrow">
-          <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="btn" id="key-save" type="submit" data-t="setup.key.save"></button>
-        </div>
-      </form>
-      <label class="show"><input type="checkbox" id="key-show"><span data-t="setup.key.show"></span></label>
-      <p class="keymsg" id="key-msg" role="status"></p>
-      <div class="keysrc"><span id="key-source"></span><button class="linkbtn" type="button" id="key-remove" hidden data-t="setup.key.remove"></button></div>
-    </section>
+  </div>
+  <svg viewBox="0 0 1440 130" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+<defs><linearGradient id="stc" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient><filter id="stg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"/></filter></defs>
+<path d="M8.4 91.4V104 M16.8 90.7V104 M25.2 90V104 M33.6 89.2V104 M42 88.5V104 M50.4 87.7V104 M58.8 86.8V104 M67.2 86V104 M75.6 85.1V104 M84 84.2V104 M92.4 83.2V104 M100.8 82.2V104 M109.2 81.2V104 M117.6 80.2V104 M126 79.1V104 M134.4 78V104 M142.8 76.8V104 M151.2 75.7V104 M159.6 74.5V104 M168 73.2V104 M176.4 72V104 M184.8 70.7V104 M193.2 69.4V104 M201.6 68V104 M210 66.6V104 M218.4 65.2V104 M226.8 63.8V104 M235.2 62.3V104 M243.6 60.8V104 M252 59.2V104 M260.4 57.7V104 M268.8 56.1V104 M277.2 54.4V104 M285.6 52.8V104 M294 51.1V104 M302.4 49.4V104 M310.8 47.6V104 M319.2 45.8V104 M327.6 44V104 M336 42.2V104 M344.4 40.3V104 M352.8 38.4V104 M361.2 36.4V104 M369.6 34.5V104 M378 32.5V104 M386.4 30.4V104 M394.8 28.4V104 M403.2 26.3V104 M411.6 24.2V104 M428.4 26.2V104 M436.8 30.3V104 M445.2 34.2V104 M453.6 38.1V104 M462 41.8V104 M470.4 45.4V104 M478.8 48.9V104 M487.2 52.2V104 M495.6 55.5V104 M504 58.6V104 M512.4 61.6V104 M520.8 64.5V104 M529.2 67.3V104 M537.6 69.9V104 M546 72.4V104 M554.4 74.8V104 M562.8 77.1V104 M571.2 79.3V104 M579.6 81.4V104 M588 83.3V104 M596.4 85.1V104 M604.8 86.8V104 M613.2 88.4V104 M621.6 89.8V104 M630 91.2V104 M638.4 92.4V104 M646.8 93.5V104 M655.2 94.5V104 M663.6 95.3V104 M672 96.1V104 M680.4 96.7V104 M688.8 97.2V104 M697.2 97.6V104 M705.6 97.8V104 M714 98V104 M722.4 98V104 M730.8 97.9V104 M739.2 97.7V104 M747.6 97.4V104 M756 96.9V104 M764.4 96.3V104 M772.8 95.6V104 M781.2 94.8V104 M789.6 93.9V104 M798 92.9V104 M806.4 91.7V104 M814.8 90.4V104 M823.2 89V104 M831.6 87.5V104 M840 85.8V104 M848.4 84.1V104 M856.8 82.2V104 M865.2 80.2V104 M873.6 78.1V104 M882 75.8V104 M890.4 73.5V104 M898.8 71V104 M907.2 68.4V104 M915.6 65.7V104 M924 62.9V104 M932.4 59.9V104 M940.8 56.8V104 M949.2 53.6V104 M957.6 50.3V104 M966 46.9V104 M974.4 43.3V104 M982.8 39.7V104 M991.2 35.9V104 M999.6 32V104 M1008 28V104 M1016.4 23.8V104 M1024.8 23.2V104 M1033.2 25.4V104 M1041.6 27.5V104 M1050 29.6V104 M1058.4 31.6V104 M1066.8 33.6V104 M1075.2 35.6V104 M1083.6 37.5V104 M1092 39.5V104 M1100.4 41.4V104 M1108.8 43.2V104 M1117.2 45V104 M1125.6 46.8V104 M1134 48.6V104 M1142.4 50.4V104 M1150.8 52.1V104 M1159.2 53.7V104 M1167.6 55.4V104 M1176 57V104 M1184.4 58.6V104 M1192.8 60.1V104 M1201.2 61.6V104 M1209.6 63.1V104 M1218 64.6V104 M1226.4 66V104 M1234.8 67.4V104 M1243.2 68.8V104 M1251.6 70.1V104 M1260 71.4V104 M1268.4 72.7V104 M1276.8 73.9V104 M1285.2 75.2V104 M1293.6 76.3V104 M1302 77.5V104 M1310.4 78.6V104 M1318.8 79.7V104 M1327.2 80.8V104 M1335.6 81.8V104 M1344 82.8V104 M1352.4 83.8V104 M1360.8 84.7V104 M1369.2 85.6V104 M1377.6 86.5V104 M1386 87.3V104 M1394.4 88.1V104 M1402.8 88.9V104 M1411.2 89.7V104 M1419.6 90.4V104 M1428 91.1V104 M1436.4 91.7V104" stroke="#fff" stroke-width="0.4" opacity=".22"/>
+<path d="M420 17.8V130M1020 17.8V130" stroke="#fff" stroke-width="1" opacity=".55"/>
+<path d="M0 92 L4.8 91.6 L9.6 91.3 L14.4 90.9 L19.2 90.5 L24 90.1 L28.8 89.7 L33.6 89.2 L38.4 88.8 L43.2 88.4 L48 87.9 L52.8 87.4 L57.6 87 L62.4 86.5 L67.2 86 L72 85.5 L76.8 85 L81.6 84.4 L86.4 83.9 L91.2 83.3 L96 82.8 L100.8 82.2 L105.6 81.6 L110.4 81.1 L115.2 80.5 L120 79.9 L124.8 79.2 L129.6 78.6 L134.4 78 L139.2 77.3 L144 76.7 L148.8 76 L153.6 75.3 L158.4 74.6 L163.2 73.9 L168 73.2 L172.8 72.5 L177.6 71.8 L182.4 71.1 L187.2 70.3 L192 69.6 L196.8 68.8 L201.6 68 L206.4 67.2 L211.2 66.4 L216 65.6 L220.8 64.8 L225.6 64 L230.4 63.1 L235.2 62.3 L240 61.4 L244.8 60.6 L249.6 59.7 L254.4 58.8 L259.2 57.9 L264 57 L268.8 56.1 L273.6 55.1 L278.4 54.2 L283.2 53.3 L288 52.3 L292.8 51.3 L297.6 50.4 L302.4 49.4 L307.2 48.4 L312 47.4 L316.8 46.3 L321.6 45.3 L326.4 44.3 L331.2 43.2 L336 42.2 L340.8 41.1 L345.6 40 L350.4 38.9 L355.2 37.8 L360 36.7 L364.8 35.6 L369.6 34.5 L374.4 33.3 L379.2 32.2 L384 31 L388.8 29.8 L393.6 28.7 L398.4 27.5 L403.2 26.3 L408 25.1 L412.8 23.8 L417.6 22.6 L422.4 23.2 L427.2 25.6 L432 28 L436.8 30.3 L441.6 32.6 L446.4 34.8 L451.2 37 L456 39.1 L460.8 41.3 L465.6 43.3 L470.4 45.4 L475.2 47.4 L480 49.4 L484.8 51.3 L489.6 53.2 L494.4 55 L499.2 56.8 L504 58.6 L508.8 60.3 L513.6 62 L518.4 63.7 L523.2 65.3 L528 66.9 L532.8 68.4 L537.6 69.9 L542.4 71.4 L547.2 72.8 L552 74.2 L556.8 75.5 L561.6 76.8 L566.4 78.1 L571.2 79.3 L576 80.5 L580.8 81.6 L585.6 82.7 L590.4 83.8 L595.2 84.8 L600 85.8 L604.8 86.8 L609.6 87.7 L614.4 88.6 L619.2 89.4 L624 90.2 L628.8 91 L633.6 91.7 L638.4 92.4 L643.2 93 L648 93.6 L652.8 94.2 L657.6 94.7 L662.4 95.2 L667.2 95.6 L672 96.1 L676.8 96.4 L681.6 96.8 L686.4 97 L691.2 97.3 L696 97.5 L700.8 97.7 L705.6 97.8 L710.4 97.9 L715.2 98 L720 98 L724.8 98 L729.6 97.9 L734.4 97.8 L739.2 97.7 L744 97.5 L748.8 97.3 L753.6 97 L758.4 96.8 L763.2 96.4 L768 96.1 L772.8 95.6 L777.6 95.2 L782.4 94.7 L787.2 94.2 L792 93.6 L796.8 93 L801.6 92.4 L806.4 91.7 L811.2 91 L816 90.2 L820.8 89.4 L825.6 88.6 L830.4 87.7 L835.2 86.8 L840 85.8 L844.8 84.8 L849.6 83.8 L854.4 82.7 L859.2 81.6 L864 80.5 L868.8 79.3 L873.6 78.1 L878.4 76.8 L883.2 75.5 L888 74.2 L892.8 72.8 L897.6 71.4 L902.4 69.9 L907.2 68.4 L912 66.9 L916.8 65.3 L921.6 63.7 L926.4 62 L931.2 60.3 L936 58.6 L940.8 56.8 L945.6 55 L950.4 53.2 L955.2 51.3 L960 49.4 L964.8 47.4 L969.6 45.4 L974.4 43.3 L979.2 41.3 L984 39.1 L988.8 37 L993.6 34.8 L998.4 32.6 L1003.2 30.3 L1008 28 L1012.8 25.6 L1017.6 23.2 L1022.4 22.6 L1027.2 23.8 L1032 25.1 L1036.8 26.3 L1041.6 27.5 L1046.4 28.7 L1051.2 29.8 L1056 31 L1060.8 32.2 L1065.6 33.3 L1070.4 34.5 L1075.2 35.6 L1080 36.7 L1084.8 37.8 L1089.6 38.9 L1094.4 40 L1099.2 41.1 L1104 42.2 L1108.8 43.2 L1113.6 44.3 L1118.4 45.3 L1123.2 46.3 L1128 47.4 L1132.8 48.4 L1137.6 49.4 L1142.4 50.4 L1147.2 51.3 L1152 52.3 L1156.8 53.3 L1161.6 54.2 L1166.4 55.1 L1171.2 56.1 L1176 57 L1180.8 57.9 L1185.6 58.8 L1190.4 59.7 L1195.2 60.6 L1200 61.4 L1204.8 62.3 L1209.6 63.1 L1214.4 64 L1219.2 64.8 L1224 65.6 L1228.8 66.4 L1233.6 67.2 L1238.4 68 L1243.2 68.8 L1248 69.6 L1252.8 70.3 L1257.6 71.1 L1262.4 71.8 L1267.2 72.5 L1272 73.2 L1276.8 73.9 L1281.6 74.6 L1286.4 75.3 L1291.2 76 L1296 76.7 L1300.8 77.3 L1305.6 78 L1310.4 78.6 L1315.2 79.2 L1320 79.9 L1324.8 80.5 L1329.6 81.1 L1334.4 81.6 L1339.2 82.2 L1344 82.8 L1348.8 83.3 L1353.6 83.9 L1358.4 84.4 L1363.2 85 L1368 85.5 L1372.8 86 L1377.6 86.5 L1382.4 87 L1387.2 87.4 L1392 87.9 L1396.8 88.4 L1401.6 88.8 L1406.4 89.2 L1411.2 89.7 L1416 90.1 L1420.8 90.5 L1425.6 90.9 L1430.4 91.3 L1435.2 91.6 L1440 92" stroke="#fff" stroke-width="2.1" opacity=".35" filter="url(#stg)"/>
+<path d="M0 92 L4.8 91.6 L9.6 91.3 L14.4 90.9 L19.2 90.5 L24 90.1 L28.8 89.7 L33.6 89.2 L38.4 88.8 L43.2 88.4 L48 87.9 L52.8 87.4 L57.6 87 L62.4 86.5 L67.2 86 L72 85.5 L76.8 85 L81.6 84.4 L86.4 83.9 L91.2 83.3 L96 82.8 L100.8 82.2 L105.6 81.6 L110.4 81.1 L115.2 80.5 L120 79.9 L124.8 79.2 L129.6 78.6 L134.4 78 L139.2 77.3 L144 76.7 L148.8 76 L153.6 75.3 L158.4 74.6 L163.2 73.9 L168 73.2 L172.8 72.5 L177.6 71.8 L182.4 71.1 L187.2 70.3 L192 69.6 L196.8 68.8 L201.6 68 L206.4 67.2 L211.2 66.4 L216 65.6 L220.8 64.8 L225.6 64 L230.4 63.1 L235.2 62.3 L240 61.4 L244.8 60.6 L249.6 59.7 L254.4 58.8 L259.2 57.9 L264 57 L268.8 56.1 L273.6 55.1 L278.4 54.2 L283.2 53.3 L288 52.3 L292.8 51.3 L297.6 50.4 L302.4 49.4 L307.2 48.4 L312 47.4 L316.8 46.3 L321.6 45.3 L326.4 44.3 L331.2 43.2 L336 42.2 L340.8 41.1 L345.6 40 L350.4 38.9 L355.2 37.8 L360 36.7 L364.8 35.6 L369.6 34.5 L374.4 33.3 L379.2 32.2 L384 31 L388.8 29.8 L393.6 28.7 L398.4 27.5 L403.2 26.3 L408 25.1 L412.8 23.8 L417.6 22.6 L422.4 23.2 L427.2 25.6 L432 28 L436.8 30.3 L441.6 32.6 L446.4 34.8 L451.2 37 L456 39.1 L460.8 41.3 L465.6 43.3 L470.4 45.4 L475.2 47.4 L480 49.4 L484.8 51.3 L489.6 53.2 L494.4 55 L499.2 56.8 L504 58.6 L508.8 60.3 L513.6 62 L518.4 63.7 L523.2 65.3 L528 66.9 L532.8 68.4 L537.6 69.9 L542.4 71.4 L547.2 72.8 L552 74.2 L556.8 75.5 L561.6 76.8 L566.4 78.1 L571.2 79.3 L576 80.5 L580.8 81.6 L585.6 82.7 L590.4 83.8 L595.2 84.8 L600 85.8 L604.8 86.8 L609.6 87.7 L614.4 88.6 L619.2 89.4 L624 90.2 L628.8 91 L633.6 91.7 L638.4 92.4 L643.2 93 L648 93.6 L652.8 94.2 L657.6 94.7 L662.4 95.2 L667.2 95.6 L672 96.1 L676.8 96.4 L681.6 96.8 L686.4 97 L691.2 97.3 L696 97.5 L700.8 97.7 L705.6 97.8 L710.4 97.9 L715.2 98 L720 98 L724.8 98 L729.6 97.9 L734.4 97.8 L739.2 97.7 L744 97.5 L748.8 97.3 L753.6 97 L758.4 96.8 L763.2 96.4 L768 96.1 L772.8 95.6 L777.6 95.2 L782.4 94.7 L787.2 94.2 L792 93.6 L796.8 93 L801.6 92.4 L806.4 91.7 L811.2 91 L816 90.2 L820.8 89.4 L825.6 88.6 L830.4 87.7 L835.2 86.8 L840 85.8 L844.8 84.8 L849.6 83.8 L854.4 82.7 L859.2 81.6 L864 80.5 L868.8 79.3 L873.6 78.1 L878.4 76.8 L883.2 75.5 L888 74.2 L892.8 72.8 L897.6 71.4 L902.4 69.9 L907.2 68.4 L912 66.9 L916.8 65.3 L921.6 63.7 L926.4 62 L931.2 60.3 L936 58.6 L940.8 56.8 L945.6 55 L950.4 53.2 L955.2 51.3 L960 49.4 L964.8 47.4 L969.6 45.4 L974.4 43.3 L979.2 41.3 L984 39.1 L988.8 37 L993.6 34.8 L998.4 32.6 L1003.2 30.3 L1008 28 L1012.8 25.6 L1017.6 23.2 L1022.4 22.6 L1027.2 23.8 L1032 25.1 L1036.8 26.3 L1041.6 27.5 L1046.4 28.7 L1051.2 29.8 L1056 31 L1060.8 32.2 L1065.6 33.3 L1070.4 34.5 L1075.2 35.6 L1080 36.7 L1084.8 37.8 L1089.6 38.9 L1094.4 40 L1099.2 41.1 L1104 42.2 L1108.8 43.2 L1113.6 44.3 L1118.4 45.3 L1123.2 46.3 L1128 47.4 L1132.8 48.4 L1137.6 49.4 L1142.4 50.4 L1147.2 51.3 L1152 52.3 L1156.8 53.3 L1161.6 54.2 L1166.4 55.1 L1171.2 56.1 L1176 57 L1180.8 57.9 L1185.6 58.8 L1190.4 59.7 L1195.2 60.6 L1200 61.4 L1204.8 62.3 L1209.6 63.1 L1214.4 64 L1219.2 64.8 L1224 65.6 L1228.8 66.4 L1233.6 67.2 L1238.4 68 L1243.2 68.8 L1248 69.6 L1252.8 70.3 L1257.6 71.1 L1262.4 71.8 L1267.2 72.5 L1272 73.2 L1276.8 73.9 L1281.6 74.6 L1286.4 75.3 L1291.2 76 L1296 76.7 L1300.8 77.3 L1305.6 78 L1310.4 78.6 L1315.2 79.2 L1320 79.9 L1324.8 80.5 L1329.6 81.1 L1334.4 81.6 L1339.2 82.2 L1344 82.8 L1348.8 83.3 L1353.6 83.9 L1358.4 84.4 L1363.2 85 L1368 85.5 L1372.8 86 L1377.6 86.5 L1382.4 87 L1387.2 87.4 L1392 87.9 L1396.8 88.4 L1401.6 88.8 L1406.4 89.2 L1411.2 89.7 L1416 90.1 L1420.8 90.5 L1425.6 90.9 L1430.4 91.3 L1435.2 91.6 L1440 92" stroke="url(#stc)" stroke-width="1.1"/>
+<path d="M0 92 L4.8 91.7 L9.6 91.3 L14.4 91 L19.2 90.6 L24 90.2 L28.8 89.8 L33.6 89.4 L38.4 89 L43.2 88.6 L48 88.2 L52.8 87.8 L57.6 87.3 L62.4 86.9 L67.2 86.4 L72 85.9 L76.8 85.4 L81.6 85 L86.4 84.5 L91.2 84 L96 83.4 L100.8 82.9 L105.6 82.4 L110.4 81.8 L115.2 81.3 L120 80.7 L124.8 80.1 L129.6 79.6 L134.4 79 L139.2 78.4 L144 77.7 L148.8 77.1 L153.6 76.5 L158.4 75.9 L163.2 75.2 L168 74.6 L172.8 73.9 L177.6 73.2 L182.4 72.5 L187.2 71.8 L192 71.1 L196.8 70.4 L201.6 69.7 L206.4 69 L211.2 68.2 L216 67.5 L220.8 66.7 L225.6 65.9 L230.4 65.2 L235.2 64.4 L240 63.6 L244.8 62.8 L249.6 61.9 L254.4 61.1 L259.2 60.3 L264 59.4 L268.8 58.6 L273.6 57.7 L278.4 56.8 L283.2 56 L288 55.1 L292.8 54.2 L297.6 53.3 L302.4 52.3 L307.2 51.4 L312 50.5 L316.8 49.5 L321.6 48.6 L326.4 47.6 L331.2 46.6 L336 45.6 L340.8 44.7 L345.6 43.7 L350.4 42.6 L355.2 41.6 L360 40.6 L364.8 39.5 L369.6 38.5 L374.4 37.4 L379.2 36.4 L384 35.3 L388.8 34.2 L393.6 33.1 L398.4 32 L403.2 30.9 L408 29.8 L412.8 28.6 L417.6 27.5 L422.4 28 L427.2 30.3 L432 32.5 L436.8 34.6 L441.6 36.8 L446.4 38.9 L451.2 40.9 L456 42.9 L460.8 44.9 L465.6 46.9 L470.4 48.8 L475.2 50.7 L480 52.5 L484.8 54.3 L489.6 56.1 L494.4 57.8 L499.2 59.5 L504 61.1 L508.8 62.8 L513.6 64.3 L518.4 65.9 L523.2 67.4 L528 68.9 L532.8 70.3 L537.6 71.7 L542.4 73.1 L547.2 74.4 L552 75.7 L556.8 77 L561.6 78.2 L566.4 79.4 L571.2 80.5 L576 81.6 L580.8 82.7 L585.6 83.7 L590.4 84.7 L595.2 85.7 L600 86.6 L604.8 87.5 L609.6 88.4 L614.4 89.2 L619.2 90 L624 90.7 L628.8 91.4 L633.6 92.1 L638.4 92.7 L643.2 93.3 L648 93.9 L652.8 94.4 L657.6 94.9 L662.4 95.4 L667.2 95.8 L672 96.2 L676.8 96.5 L681.6 96.8 L686.4 97.1 L691.2 97.3 L696 97.5 L700.8 97.7 L705.6 97.8 L710.4 97.9 L715.2 98 L720 98 L724.8 98 L729.6 97.9 L734.4 97.8 L739.2 97.7 L744 97.5 L748.8 97.3 L753.6 97.1 L758.4 96.8 L763.2 96.5 L768 96.2 L772.8 95.8 L777.6 95.4 L782.4 94.9 L787.2 94.4 L792 93.9 L796.8 93.3 L801.6 92.7 L806.4 92.1 L811.2 91.4 L816 90.7 L820.8 90 L825.6 89.2 L830.4 88.4 L835.2 87.5 L840 86.6 L844.8 85.7 L849.6 84.7 L854.4 83.7 L859.2 82.7 L864 81.6 L868.8 80.5 L873.6 79.4 L878.4 78.2 L883.2 77 L888 75.7 L892.8 74.4 L897.6 73.1 L902.4 71.7 L907.2 70.3 L912 68.9 L916.8 67.4 L921.6 65.9 L926.4 64.3 L931.2 62.8 L936 61.1 L940.8 59.5 L945.6 57.8 L950.4 56.1 L955.2 54.3 L960 52.5 L964.8 50.7 L969.6 48.8 L974.4 46.9 L979.2 44.9 L984 42.9 L988.8 40.9 L993.6 38.9 L998.4 36.8 L1003.2 34.6 L1008 32.5 L1012.8 30.3 L1017.6 28 L1022.4 27.5 L1027.2 28.6 L1032 29.8 L1036.8 30.9 L1041.6 32 L1046.4 33.1 L1051.2 34.2 L1056 35.3 L1060.8 36.4 L1065.6 37.4 L1070.4 38.5 L1075.2 39.5 L1080 40.6 L1084.8 41.6 L1089.6 42.6 L1094.4 43.7 L1099.2 44.7 L1104 45.6 L1108.8 46.6 L1113.6 47.6 L1118.4 48.6 L1123.2 49.5 L1128 50.5 L1132.8 51.4 L1137.6 52.3 L1142.4 53.3 L1147.2 54.2 L1152 55.1 L1156.8 56 L1161.6 56.8 L1166.4 57.7 L1171.2 58.6 L1176 59.4 L1180.8 60.3 L1185.6 61.1 L1190.4 61.9 L1195.2 62.8 L1200 63.6 L1204.8 64.4 L1209.6 65.2 L1214.4 65.9 L1219.2 66.7 L1224 67.5 L1228.8 68.2 L1233.6 69 L1238.4 69.7 L1243.2 70.4 L1248 71.1 L1252.8 71.8 L1257.6 72.5 L1262.4 73.2 L1267.2 73.9 L1272 74.6 L1276.8 75.2 L1281.6 75.9 L1286.4 76.5 L1291.2 77.1 L1296 77.7 L1300.8 78.4 L1305.6 79 L1310.4 79.6 L1315.2 80.1 L1320 80.7 L1324.8 81.3 L1329.6 81.8 L1334.4 82.4 L1339.2 82.9 L1344 83.4 L1348.8 84 L1353.6 84.5 L1358.4 85 L1363.2 85.4 L1368 85.9 L1372.8 86.4 L1377.6 86.9 L1382.4 87.3 L1387.2 87.8 L1392 88.2 L1396.8 88.6 L1401.6 89 L1406.4 89.4 L1411.2 89.8 L1416 90.2 L1420.8 90.6 L1425.6 91 L1430.4 91.3 L1435.2 91.7 L1440 92" stroke="url(#stc)" stroke-width="0.6" opacity=".5"/>
+<path d="M0 104H1440" stroke="#fff" stroke-width="1.1" opacity=".9"/>
+<g fill="#ff5c9a"><g filter="url(#stg)" opacity=".8"><circle cx="12" cy="101.8" r="1.3"/><circle cx="36" cy="101.8" r="1.3"/><circle cx="60" cy="101.8" r="1.3"/><circle cx="84" cy="101.8" r="1.3"/><circle cx="108" cy="101.8" r="1.3"/><circle cx="132" cy="101.8" r="1.3"/><circle cx="156" cy="101.8" r="1.3"/><circle cx="180" cy="101.8" r="1.3"/><circle cx="204" cy="101.8" r="1.3"/><circle cx="228" cy="101.8" r="1.3"/><circle cx="252" cy="101.8" r="1.3"/><circle cx="276" cy="101.8" r="1.3"/><circle cx="300" cy="101.8" r="1.3"/><circle cx="324" cy="101.8" r="1.3"/><circle cx="348" cy="101.8" r="1.3"/><circle cx="372" cy="101.8" r="1.3"/><circle cx="396" cy="101.8" r="1.3"/><circle cx="420" cy="101.8" r="1.3"/><circle cx="444" cy="101.8" r="1.3"/><circle cx="468" cy="101.8" r="1.3"/><circle cx="492" cy="101.8" r="1.3"/><circle cx="516" cy="101.8" r="1.3"/><circle cx="540" cy="101.8" r="1.3"/><circle cx="564" cy="101.8" r="1.3"/><circle cx="588" cy="101.8" r="1.3"/><circle cx="612" cy="101.8" r="1.3"/><circle cx="636" cy="101.8" r="1.3"/><circle cx="660" cy="101.8" r="1.3"/><circle cx="684" cy="101.8" r="1.3"/><circle cx="708" cy="101.8" r="1.3"/><circle cx="732" cy="101.8" r="1.3"/><circle cx="756" cy="101.8" r="1.3"/><circle cx="780" cy="101.8" r="1.3"/><circle cx="804" cy="101.8" r="1.3"/><circle cx="828" cy="101.8" r="1.3"/><circle cx="852" cy="101.8" r="1.3"/><circle cx="876" cy="101.8" r="1.3"/><circle cx="900" cy="101.8" r="1.3"/><circle cx="924" cy="101.8" r="1.3"/><circle cx="948" cy="101.8" r="1.3"/><circle cx="972" cy="101.8" r="1.3"/><circle cx="996" cy="101.8" r="1.3"/><circle cx="1020" cy="101.8" r="1.3"/><circle cx="1044" cy="101.8" r="1.3"/><circle cx="1068" cy="101.8" r="1.3"/><circle cx="1092" cy="101.8" r="1.3"/><circle cx="1116" cy="101.8" r="1.3"/><circle cx="1140" cy="101.8" r="1.3"/><circle cx="1164" cy="101.8" r="1.3"/><circle cx="1188" cy="101.8" r="1.3"/><circle cx="1212" cy="101.8" r="1.3"/><circle cx="1236" cy="101.8" r="1.3"/><circle cx="1260" cy="101.8" r="1.3"/><circle cx="1284" cy="101.8" r="1.3"/><circle cx="1308" cy="101.8" r="1.3"/><circle cx="1332" cy="101.8" r="1.3"/><circle cx="1356" cy="101.8" r="1.3"/><circle cx="1380" cy="101.8" r="1.3"/><circle cx="1404" cy="101.8" r="1.3"/><circle cx="1428" cy="101.8" r="1.3"/><circle cx="420" cy="15" r="1.8"/><circle cx="1020" cy="15" r="1.8"/></g><circle cx="12" cy="101.8" r="1.3"/><circle cx="36" cy="101.8" r="1.3"/><circle cx="60" cy="101.8" r="1.3"/><circle cx="84" cy="101.8" r="1.3"/><circle cx="108" cy="101.8" r="1.3"/><circle cx="132" cy="101.8" r="1.3"/><circle cx="156" cy="101.8" r="1.3"/><circle cx="180" cy="101.8" r="1.3"/><circle cx="204" cy="101.8" r="1.3"/><circle cx="228" cy="101.8" r="1.3"/><circle cx="252" cy="101.8" r="1.3"/><circle cx="276" cy="101.8" r="1.3"/><circle cx="300" cy="101.8" r="1.3"/><circle cx="324" cy="101.8" r="1.3"/><circle cx="348" cy="101.8" r="1.3"/><circle cx="372" cy="101.8" r="1.3"/><circle cx="396" cy="101.8" r="1.3"/><circle cx="420" cy="101.8" r="1.3"/><circle cx="444" cy="101.8" r="1.3"/><circle cx="468" cy="101.8" r="1.3"/><circle cx="492" cy="101.8" r="1.3"/><circle cx="516" cy="101.8" r="1.3"/><circle cx="540" cy="101.8" r="1.3"/><circle cx="564" cy="101.8" r="1.3"/><circle cx="588" cy="101.8" r="1.3"/><circle cx="612" cy="101.8" r="1.3"/><circle cx="636" cy="101.8" r="1.3"/><circle cx="660" cy="101.8" r="1.3"/><circle cx="684" cy="101.8" r="1.3"/><circle cx="708" cy="101.8" r="1.3"/><circle cx="732" cy="101.8" r="1.3"/><circle cx="756" cy="101.8" r="1.3"/><circle cx="780" cy="101.8" r="1.3"/><circle cx="804" cy="101.8" r="1.3"/><circle cx="828" cy="101.8" r="1.3"/><circle cx="852" cy="101.8" r="1.3"/><circle cx="876" cy="101.8" r="1.3"/><circle cx="900" cy="101.8" r="1.3"/><circle cx="924" cy="101.8" r="1.3"/><circle cx="948" cy="101.8" r="1.3"/><circle cx="972" cy="101.8" r="1.3"/><circle cx="996" cy="101.8" r="1.3"/><circle cx="1020" cy="101.8" r="1.3"/><circle cx="1044" cy="101.8" r="1.3"/><circle cx="1068" cy="101.8" r="1.3"/><circle cx="1092" cy="101.8" r="1.3"/><circle cx="1116" cy="101.8" r="1.3"/><circle cx="1140" cy="101.8" r="1.3"/><circle cx="1164" cy="101.8" r="1.3"/><circle cx="1188" cy="101.8" r="1.3"/><circle cx="1212" cy="101.8" r="1.3"/><circle cx="1236" cy="101.8" r="1.3"/><circle cx="1260" cy="101.8" r="1.3"/><circle cx="1284" cy="101.8" r="1.3"/><circle cx="1308" cy="101.8" r="1.3"/><circle cx="1332" cy="101.8" r="1.3"/><circle cx="1356" cy="101.8" r="1.3"/><circle cx="1380" cy="101.8" r="1.3"/><circle cx="1404" cy="101.8" r="1.3"/><circle cx="1428" cy="101.8" r="1.3"/><circle cx="420" cy="15" r="1.8"/><circle cx="1020" cy="15" r="1.8"/></g>
+<path d="M12 112.4v7M36 112.4v7M60 112.4v7M84 112.4v7M108 112.4v7M132 112.4v7M156 112.4v7M180 112.4v7M204 112.4v7M228 112.4v7M252 112.4v7M276 112.4v7M300 112.4v7M324 112.4v7M348 112.4v7M372 112.4v7M396 112.4v7M420 112.4v7M444 112.4v7M468 112.4v7M492 112.4v7M516 112.4v7M540 112.4v7M564 112.4v7M588 112.4v7M612 112.4v7M636 112.4v7M660 112.4v7M684 112.4v7M708 112.4v7M732 112.4v7M756 112.4v7M780 112.4v7M804 112.4v7M828 112.4v7M852 112.4v7M876 112.4v7M900 112.4v7M924 112.4v7M948 112.4v7M972 112.4v7M996 112.4v7M1020 112.4v7M1044 112.4v7M1068 112.4v7M1092 112.4v7M1116 112.4v7M1140 112.4v7M1164 112.4v7M1188 112.4v7M1212 112.4v7M1236 112.4v7M1260 112.4v7M1284 112.4v7M1308 112.4v7M1332 112.4v7M1356 112.4v7M1380 112.4v7M1404 112.4v7M1428 112.4v7" stroke="#ff5c9a" stroke-width="1" stroke-linecap="round" opacity=".35"/>
+  </svg>
+</section>
+<main>
+  <section class="card" aria-labelledby="key-title">
+    <div class="step"><b aria-hidden="true">1</b><h2 id="key-title" data-t="setup.key.title"></h2></div>
+    <p data-t="setup.key.help"></p>
+    <p><span data-t="setup.key.get"></span> <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" data-t="setup.key.get_link"></a></p>
+    <form id="key-form" novalidate autocomplete="off">
+      <label class="sr" for="key-input" data-t="setup.key.label"></label>
+      <div class="keyrow">
+        <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…">
+        <button class="btn" id="key-save" type="submit" data-t="setup.key.save"></button>
+      </div>
+    </form>
+    <label class="show"><input type="checkbox" id="key-show"><span data-t="setup.key.show"></span></label>
+    <p class="keymsg" id="key-msg" role="status"></p>
+    <div class="keysrc"><span id="key-source"></span><button class="linkbtn" type="button" id="key-remove" hidden data-t="setup.key.remove"></button></div>
+  </section>
+  <section class="card" aria-labelledby="checks-title">
+    <div class="step"><b aria-hidden="true">2</b><h2 id="checks-title">Every line ready</h2></div>
     <ul id="list" aria-live="polite"></ul>
-    <button class="btn" id="recheck" type="button" data-t="setup.recheck"></button>
-  </main>
-</div>
+    <button class="btn ghost" id="recheck" type="button" data-t="setup.recheck"></button>
+  </section>
+</main>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -103,8 +136,8 @@
     const row = document.createElement("div");
     row.className = "row";
     const mark = document.createElement("span");
-    mark.className = "mark";
-    mark.textContent = ok ? "✅" : "❌";
+    mark.className = "mark " + (ok ? "ok" : "bad");
+    mark.textContent = ok ? "Ready" : "Fix this";
     const text = document.createElement("div");
     const l = document.createElement("div");
     l.className = "label";
@@ -221,7 +254,7 @@
     }
   });
   const FALLBACK = {
-    "setup.title": "SisBridge setup check",
+    "setup.title": "Setup check",
     "setup.checking": "Checking...",
     "setup.recheck": "Check again",
     "setup.saasbot.label": "SaaSBot",
@@ -235,7 +268,7 @@
     .catch(() => FALLBACK)
     .then((data) => {
       T = data;
-      document.title = t("setup.title");
+      document.title = t("setup.title") + " · SisBridge";
       document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
       check();
     });
