@@ -75,12 +75,22 @@ COPY --chown=root:root --chmod=600 payment_webhook_note.txt /opt/sisbridge/tf/pa
 COPY --chmod=644 crontab /etc/cron.d/terraform
 COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
 COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup
+# The terminal page: ttyd's own page plus our window styling (generated here, no network at runtime).
+COPY ttyd.css make_ttyd_index.sh /tmp/
+RUN sh /tmp/make_ttyd_index.sh /tmp/ttyd.css /usr/local/share/ttyd-index.html \
+ && chmod 644 /usr/local/share/ttyd-index.html && rm -f /tmp/ttyd.css /tmp/make_ttyd_index.sh /tmp/ttyd-default.html
 COPY --chmod=644 motd /etc/motd
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 ENV SECRETS_DIR=/run/sisbridge/secrets
 EXPOSE 7681
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["ttyd", "--writable", "--port", "7681", "login"]
+CMD ["ttyd", "--writable", "--port", "7681", \
+     "--index", "/usr/local/share/ttyd-index.html", \
+     "-t", "titleFixed=SisBridge ops terminal", \
+     "-t", "fontSize=15", "-t", "cursorBlink=true", "-t", "cursorStyle=bar", \
+     "-t", "fontFamily=JetBrains Mono, SF Mono, Menlo, Consolas, DejaVu Sans Mono, monospace", \
+     "-t", "theme={\"background\":\"#0d1330\",\"foreground\":\"#e6ecff\",\"cursor\":\"#ff5c9a\",\"cursorAccent\":\"#0d1330\",\"selectionBackground\":\"#33449e\",\"black\":\"#1b2352\",\"red\":\"#ff5c9a\",\"green\":\"#3ddc97\",\"yellow\":\"#ffd27a\",\"blue\":\"#7b93ff\",\"magenta\":\"#c58bff\",\"cyan\":\"#7fe3ff\",\"white\":\"#e6ecff\",\"brightBlack\":\"#5b668f\",\"brightRed\":\"#ff86b4\",\"brightGreen\":\"#7aeab9\",\"brightYellow\":\"#ffe2a1\",\"brightBlue\":\"#a3b3ff\",\"brightMagenta\":\"#dcb4ff\",\"brightCyan\":\"#b3f0ff\",\"brightWhite\":\"#ffffff\"}", \
+     "login"]
 
 # ---------- development: tests included (dev compose: target: with-tests) ----------
 FROM runtime AS with-tests

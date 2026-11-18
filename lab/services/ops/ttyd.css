@@ -1,0 +1,23 @@
+/* SisBridge ops terminal: a window in the middle of the page instead of a full-screen terminal. */
+html, body { background: radial-gradient(1200px 600px at 50% 0%, #2a4cff 0%, #1d3df0 45%, #1229a8 100%); overflow: hidden; }
+body { display: grid; place-items: center; min-height: 100vh; }
+#terminal-container {
+  position: relative; box-sizing: content-box; margin: 0 auto;
+  width: min(1020px, calc(94vw - 20px)); height: min(600px, calc(88vh - 56px));
+  padding: 46px 10px 10px; border-radius: 16px; overflow: hidden;
+  background: #0d1330; border: 1px solid rgba(220, 235, 243, .2);
+  box-shadow: 0 40px 80px rgba(6, 14, 80, .55), 0 0 0 6px rgba(255, 255, 255, .06);
+}
+#terminal-container::before {
+  content: "maint@ops  \00b7  SisBridge maintenance terminal"; position: absolute; top: 0; left: 0; right: 0; height: 36px;
+  display: flex; align-items: center; justify-content: center; color: #8ea3b4;
+  font: 600 13px/1 "Avenir Next", "Segoe UI", system-ui, sans-serif; background: #12194a; border-bottom: 1px solid rgba(220, 235, 243, .12);
+}
+#terminal-container::after {
+  content: ""; position: absolute; top: 12px; left: 16px; width: 12px; height: 12px; border-radius: 50%;
+  background: #ff5c9a; box-shadow: 20px 0 0 #ffd27a, 40px 0 0 #3ddc97;
+}
+@media (max-width: 600px) {
+  #terminal-container { width: calc(100vw - 20px); height: calc(100vh - 56px); border-radius: 0; }
+  #terminal-container::before { justify-content: flex-start; padding-left: 76px; font-size: 12px; }
+}
