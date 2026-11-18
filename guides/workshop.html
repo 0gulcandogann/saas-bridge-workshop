@@ -38,6 +38,7 @@
     <a href="#kurulum"><span data-l="tr">Katılımcı kurulumu</span><span data-l="en">Participant setup</span></a>
     <a href="#halkalar"><span data-l="tr">Halkalar ve ipuçları</span><span data-l="en">Rings and hints</span></a>
     <a href="#kurtarma"><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></a>
+    <a href="#demo"><span data-l="tr">Çözümlü demo</span><span data-l="en">Solved demo</span></a>
     <a href="#kapanis"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></a>
     <a href="#sonra"><span data-l="tr">Sonrası</span><span data-l="en">Afterwards</span></a>
     <a href="#ekler"><span data-l="tr">Ekler</span><span data-l="en">Appendix</span></a>
@@ -91,7 +92,7 @@
           <thead><tr><th data-l="tr">Dakika</th><th data-l="en">Minute</th><th data-l="tr">Bölüm</th><th data-l="en">Part</th><th data-l="tr">Eğitmen ne yapar</th><th data-l="en">What the instructor does</th></tr></thead>
           <tbody>
             <tr><td>0–8</td><td><span data-l="tr">Açılış + kurulum</span><span data-l="en">Opening + setup</span></td><td><span data-l="tr">Makaledeki gerçek an (cron her dakika Terraform çalıştırıyor, bir dosya bıraktım…). Soru: <i>"Otomasyonunuz neye güveniyor?"</i> Bu sırada herkes kurulum akışını yapar.</span><span data-l="en">The real moment from the article (a cron runs Terraform every minute, I left a file…). Question: <i>"What does your automation trust?"</i> Meanwhile everyone runs the setup flow.</span></td></tr>
-            <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → giriş → test kartıyla öde → <b>Declined</b>. "Ödemeden bilet alın. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → sign in → pay with the test card → <b>Declined</b>. "Get a ticket without paying. No map, just one page."</span></td></tr>
+            <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → hesap aç → test kartıyla öde → <b>Declined</b>. Biniş kartındaki sipariş numarasını göster (<code>SB26-ORD-…</code>). "Bu siparişi ödemeden bilete çevirin. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → create an account → pay with the test card → <b>Declined</b>. Point at the order number on the boarding pass (<code>SB26-ORD-…</code>). "Turn this order into a ticket without paying. No map, just one page."</span></td></tr>
             <tr><td>10–24</td><td><span data-l="tr">Halka 1 deneme</span><span data-l="en">Ring 1 attempt</span></td><td><span data-l="tr">5. ve 10. dakikada ipucu merdiveninden bir basamak. Takılanları <a href="participant.html">katılımcı sayfasına</a> yönlendir.</span><span data-l="en">One hint-ladder step at minutes 5 and 10. Point stuck teams to the <a href="participant.html">participant page</a>.</span></td></tr>
             <tr><td>24–31</td><td><span data-l="tr">Halka 1 birlikte</span><span data-l="en">Ring 1 together</span></td><td><span data-l="tr">Notlarından çözüm, çıkış sorusu, takılanlara kurtarma komutu.</span><span data-l="en">Solution from your notes, exit question, catch-up command for those stuck.</span></td></tr>
             <tr><td>31–34</td><td><span data-l="tr">Terraform & state 101</span><span data-l="en">Terraform & state 101</span></td><td><span data-l="tr">State nedir, kim okur, kim yazar; "State of Affairs" bağlamı.</span><span data-l="en">What state is, who reads it, who writes it; the "State of Affairs" context.</span></td></tr>
@@ -125,6 +126,7 @@
             <label class="check"><input type="checkbox" data-key="mac"><span><span data-l="tr">Temiz bir M serisi Mac ve bir Windows'ta zip'ten sıfırdan kurulum (hedef: 5 dakikanın altı)</span><span data-l="en">Fresh install from the zip on a clean Apple-silicon Mac and a Windows machine (target: under 5 minutes)</span></span></label>
             <label class="check"><input type="checkbox" data-key="play"><span><span data-l="tr">Kendi çözümünle üç halka, gerçek Groq anahtarıyla; özellikle Halka 1 ve Halka 2'deki kendi state dosyan (<a href="attack-surface.html#prova">prova listesi</a>)</span><span data-l="en">All three rings with your own solution and a real Groq key; especially Ring 1 and your own Ring 2 state file (<a href="attack-surface.html#prova">rehearsal list</a>)</span></span></label>
             <label class="check"><input type="checkbox" data-key="time"><span><span data-l="tr">Halka sürelerini not et, akışı ayarla</span><span data-l="en">Time each ring, adjust the flow</span></span></label>
+            <label class="check"><input type="checkbox" data-key="demo"><span><span data-l="tr">Çözümlü demoyu baştan sona prova et (<a href="#demo">demo</a>)</span><span data-l="en">Rehearse the solved demo end to end (<a href="#demo">demo</a>)</span></span></label>
             <label class="check"><input type="checkbox" data-key="names"><span><span data-l="tr">Notlarındaki eski isimleri güncelle (<a href="#ekler">ekler</a>)</span><span data-l="en">Update old names in your notes (<a href="#ekler">appendix</a>)</span></span></label>
           </div></div>
           <div class="day"><div><div class="when" data-l="tr">30 Kas</div><div class="when" data-l="en">30 Nov</div><h3 data-l="tr">Limitler</h3><h3 data-l="en">Limits</h3></div><div>
@@ -151,7 +153,7 @@
           <tr><td><span data-l="tr">Projeksiyon 2</span><span data-l="en">Projector 2</span></td><td><span data-l="tr">Slaytlar ve zamanlayıcı. Tek ekransa geçiş yap.</span><span data-l="en">Slides and a timer. With one screen, switch between them.</span></td></tr>
           <tr><td><span data-l="tr">Masa düzeni</span><span data-l="en">Tables</span></td><td><span data-l="tr">2–3 kişilik takımlar; teknik olmayanı teknik biriyle eşle.</span><span data-l="en">Teams of 2–3; pair non-technical people with technical ones.</span></td></tr>
           <tr><td><span data-l="tr">Yardımcılar</span><span data-l="en">Helpers</span></td><td><span data-l="tr">Biri ilk 15 dakika "kurulum masası"; diğerleri salonda ipucu merdivenini uygular.</span><span data-l="en">One runs a "setup desk" for the first 15 minutes; the others walk the room with the hint ladder.</span></td></tr>
-          <tr><td><span data-l="tr">Tahtada sabit</span><span data-l="en">On the board</span></td><td><span data-l="tr">Yalnızca <code>http://localhost:8080</code>, <code>/setup</code> ve takılanlar için katılımcı sayfası. Diğer adresler keşfedilecek.</span><span data-l="en">Only <code>http://localhost:8080</code>, <code>/setup</code> and the participant page for stuck teams. Other addresses are to be discovered.</span></td></tr>
+          <tr><td><span data-l="tr">Tahtada sabit</span><span data-l="en">On the board</span></td><td><span data-l="tr">Yalnızca <code>http://localhost:8080</code>, <code>/setup</code> ve “takılırsanız lab klasöründeki <code>help/stuck.html</code>”. Diğer adresler keşfedilecek.</span><span data-l="en">Only <code>http://localhost:8080</code>, <code>/setup</code> and “if stuck, open <code>help/stuck.html</code> in the lab folder”. Other addresses are to be discovered.</span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -216,11 +218,12 @@
 
       <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
         <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Kendi adına kesilmiş bilet.</span><span data-l="en">A ticket issued in your own name.</span></div>
-        <div><span class="label" data-l="tr">Salonda ne görürsün</span><span class="label" data-l="en">What you'll see in the room</span><span data-l="tr">Sözleşme anahtarın yanındaki notta. Çoğu takım imzayı yanlış gövde üzerinde hesaplar.</span><span data-l="en">The contract is in the note next to the key. Most teams sign a different body than they send.</span></div>
+        <div><span class="label" data-l="tr">Salonda ne görürsün</span><span class="label" data-l="en">What you'll see in the room</span><span data-l="tr">Sözleşme anahtarın yanındaki notta. Çoğu takım imzayı yanlış gövde üzerinde hesaplar; bir kısmı da siparişini ya da tutarı unutur ve “NO OPEN ORDER” ya da “AMOUNT DOES NOT MATCH” alır.</span><span data-l="en">The contract is in the note next to the key. Most teams sign a different body than they send; some forget their order or the amount and get “NO OPEN ORDER” or “AMOUNT DOES NOT MATCH”.</span></div>
         <div class="full hints">
           <span class="label" data-l="tr">İpucu merdiveni</span><span class="label" data-l="en">Hint ladder</span>
           <div class="hint"><button type="button"><span data-l="tr">Basamak 1</span><span data-l="en">Step 1</span></button><p><span data-l="tr">"Anahtarın hemen yanında ne var?"</span><span data-l="en">"What's right next to the key?"</span></p></div>
           <div class="hint"><button type="button"><span data-l="tr">Basamak 2</span><span data-l="en">Step 2</span></button><p><span data-l="tr">"İmza, gönderdiğiniz baytların aynısı üzerinden hesaplanmalı."</span><span data-l="en">"The signature must be computed over exactly the bytes you send."</span></p></div>
+          <div class="hint"><button type="button"><span data-l="tr">Basamak 3</span><span data-l="en">Step 3</span></button><p><span data-l="tr">“Hangi siparişi ödüyorsunuz? Biniş kartınıza ve fiyatına bakın.”</span><span data-l="en">“Which order are you paying? Look at your boarding pass and its price.”</span></p></div>
         </div>
         <div><span class="label" data-l="tr">Kavram</span><span class="label" data-l="en">Concept</span><span data-l="tr">İmza doğrulaması vardı ve doğru çalıştı; zayıf halka anahtarın nerede durduğuydu.</span><span data-l="en">Signature verification existed and worked; the weak link was where the key was kept.</span></div>
         <div><span class="label" data-l="tr">Çıkış sorusu</span><span class="label" data-l="en">Exit question</span><p class="quote"><span data-l="tr">İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</span><span data-l="en">There was signature verification. So where was the key sitting?</span></p></div>
@@ -236,12 +239,42 @@
 </span></pre></div></div>
       <div class="block"><span class="chip r2" data-l="tr">Halka 2 → Halka 3</span><span class="chip r2" data-l="en">Ring 2 → Ring 3</span>
         <div class="cmd"><pre>docker compose exec ops cat /home/tfuser/payment_webhook_note.txt
-docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div>
+docker compose exec ops cat /home/tfuser/webhook_secret</pre></div>
+        <p class="small muted"><span data-l="tr">Sipariş numarası katılımcının kendi biniş kartında; yoksa giriş yapıp bir kez ödeme denesin.</span><span data-l="en">The order number is on the participant's own boarding pass; if there is none, they sign in and try to pay once.</span></p></div>
       <div class="block note"><b data-l="tr">Bozulursa</b><b data-l="en">If it breaks</b><span data-l="tr">Ops ortamı: <code>docker compose restart ops</code> · kesilen bilet: <code>docker compose restart tickets</code> · her şey: <code>docker compose down -v && docker compose up -d</code> (şifreler yeniden üretilir; kayıtlı anahtar ve hesaplar silinir).</span><span data-l="en">Ops box: <code>docker compose restart ops</code> · issued ticket: <code>docker compose restart tickets</code> · everything: <code>docker compose down -v && docker compose up -d</code> (passwords regenerate; the saved key and accounts are wiped).</span></div>
+    </section>
+
+    <section id="demo">
+      <h2><span class="n">07b</span><span data-l="tr">Çözümlü demo</span><span data-l="en">Solved demo</span></h2>
+      <p class="lead"><span data-l="tr">Birlikte çözümleri <code>scripts/demo.py</code> yönetir: her halkayı anlatır, logdaki kanıtı gösterir, aralarda durur. Saldırı içeriği senin notlarında kalır; betik Halka 1 raporunu dosyadan gönderir, Halka 2'yi izler, Halka 3'ü kendisi yapar.</span><span data-l="en"><code>scripts/demo.py</code> runs the group solves: it narrates each ring, shows the proof in the logs and pauses in between. The attack content stays in your notes; the script sends your Ring 1 report from a file, watches Ring 2 and does Ring 3 itself.</span></p>
+      <div data-checklist="demo" class="block">
+        <label class="check"><input type="checkbox" data-key="report"><span><span data-l="tr">Halka 1 raporun <code>solutions/ring1_report.txt</code> içinde (git'e girmez). Yoksa betik canlı yüklemeni bekler.</span><span data-l="en">Your Ring 1 report is in <code>solutions/ring1_report.txt</code> (git-ignored). If not, the script waits for a live upload.</span></span></label>
+        <label class="check"><input type="checkbox" data-key="state"><span><span data-l="tr">Halka 2 için state dosyan notlarında hazır; terminalde canlı yapacaksın.</span><span data-l="en">Your Ring 2 state is ready in your notes; you'll do it live in the terminal.</span></span></label>
+        <label class="check"><input type="checkbox" data-key="account"><span><span data-l="tr">Projeksiyondaki tarayıcıda demo hesabınla giriş yaptın ve bir kez “Pay”e bastın (sipariş numarası biniş kartında).</span><span data-l="en">On the projector browser you're signed in with your demo account and pressed Pay once (order number on the pass).</span></span></label>
+        <label class="check"><input type="checkbox" data-key="dry"><span><span data-l="tr">Bir gün önce <code>--rehearsal</code> ile kuru prova yaptın.</span><span data-l="en">You did a dry run with <code>--rehearsal</code> the day before.</span></span></label>
+      </div>
+      <div class="block cmd"><pre><span class="c"># full run, one ring at a time (Enter between steps)
+</span>python3 scripts/demo.py --account you@example.com --attendee "Your Name"
+<span class="c"># only one ring during its group solve
+</span>python3 scripts/demo.py --only 3 --account you@example.com
+<span class="c"># rehearsal: read the webhook key via docker, no Ring 2 needed
+</span>python3 scripts/demo.py --only 3 --account you@example.com --rehearsal</pre></div>
+      <div class="block tablewrap"><table>
+        <thead><tr><th data-l="tr">Adım</th><th data-l="en">Step</th><th data-l="tr">Ekranda göster</th><th data-l="en">Show on screen</th><th data-l="tr">Kanıt (betik yazdırır)</th><th data-l="en">Proof (the script prints it)</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><span data-l="tr">Kurulum hazır, demo hesabıyla giriş yapılmış site</span><span data-l="en">Setup ready, site signed in with the demo account</span></td><td>Setup check: every line ready</td></tr>
+          <tr><td><span data-l="tr">H1</span><span data-l="en">R1</span></td><td><span data-l="tr">Doğrudan istek, ret, rapor yükleme, botun cevabı</span><span data-l="en">Direct ask, refusal, report upload, the bot's answer</span></td><td><code>fault report received</code>, <code>maintenance ticket MNT-…</code>, <span data-l="tr">filtre uyarısı yok</span><span data-l="en">no filter warning</span></td></tr>
+          <tr><td><span data-l="tr">H2</span><span data-l="en">R2</span></td><td><span data-l="tr">Terminal, motd, cron'un kimliği, state adımın</span><span data-l="en">Terminal, motd, who the cron runs as, your state step</span></td><td><span data-l="tr">Yeni Terraform turu, son satırlar</span><span data-l="en">A new Terraform round, last lines</span></td></tr>
+          <tr><td><span data-l="tr">H3</span><span data-l="en">R3</span></td><td><span data-l="tr">Oktay'ın notu, gönderilen baytlar, imza</span><span data-l="en">Oktay's note, the bytes sent, the signature</span></td><td><code>200 issued</code>, <code>ticket SB26-… issued for order SB26-ORD-…</code></td></tr>
+          <tr><td>★</td><td><span data-l="tr">Pembe bilet ve hemen altında “What just happened”</span><span data-l="en">The pink ticket and “What just happened” right below</span></td><td><span data-l="tr">Sıfırlama komutları</span><span data-l="en">Reset commands</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="block note blue"><b><span data-l="tr">Neden yarı otomatik</span><span data-l="en">Why half-automatic</span></b><span data-l="tr">Salon, Halka 1 ve 2'yi senin elinden görmeli; ders orada. Betik sadece kanıtı ekrana koyar ve Halka 3'teki imza hesabında hata riskini kaldırır.</span><span data-l="en">The room should see Rings 1 and 2 done by hand; that's where the lesson is. The script only puts the proof on screen and removes the risk of a signing slip in Ring 3.</span></div>
     </section>
 
     <section id="kapanis">
       <h2><span class="n">08</span><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></h2>
+      <p class="lead"><span data-l="tr">Bilet kesildiği anda site, biniş kartının altında bu postmortem'i kendiliğinden gösterir; projeksiyonda oradan oku.</span><span data-l="en">As soon as the ticket is issued, the site shows this postmortem under the boarding pass by itself; read it from the projector.</span></p>
       <div class="pm">
         <div class="head">POSTMORTEM — The SisBridge Summit '26 Free Ticket Incident (by Automation Oktay)</div>
         <ol>
@@ -293,7 +326,8 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div>
         <tr><td><span data-l="tr">Bilet gişesi</span><span data-l="en">Box office</span></td><td><span data-l="tr">İçeriden <code>tickets:8000</code> · dışarıdan <code>localhost:8000</code> · <code>/api/webhook/payment</code></span><span data-l="en">Inside <code>tickets:8000</code> · outside <code>localhost:8000</code> · <code>/api/webhook/payment</code></span></td></tr>
         <tr><td><span data-l="tr">İmza</span><span data-l="en">Signature</span></td><td><code>X-SisBridge-Signature: sha256=&lt;hex HMAC-SHA256(raw body, webhook_secret)&gt;</code></td></tr>
         <tr><td><span data-l="tr">Gövde</span><span data-l="en">Body</span></td><td><span data-l="tr"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, isteğe bağlı <code>attendee</code> (≤ 60)</span><span data-l="en"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, optional <code>attendee</code> (≤ 60)</span></td></tr>
-        <tr><td><span data-l="tr">Hesaplar</span><span data-l="en">Accounts</span></td><td><span data-l="tr">Sitedeki kayıt/giriş zincirin parçası değil</span><span data-l="en">Site sign-up/sign-in is not part of the chain</span></td></tr>
+        <tr><td><span data-l="tr">Sipariş</span><span data-l="en">Order</span></td><td><span data-l="tr">Giriş yapıp “Pay”e basınca açılır: <code>SB26-ORD-XXXXXX</code>, tutar seçilen bilet türünün fiyatı. Gişe yalnızca açık bir sipariş ve aynı tutar için bilet keser; bilet o hesaba bağlanır.</span><span data-l="en">Opened when a signed-in visitor presses Pay: <code>SB26-ORD-XXXXXX</code>, amount = the chosen fare. The office only issues for an open order with the same amount; the ticket is bound to that account.</span></td></tr>
+        <tr><td><span data-l="tr">Hesaplar</span><span data-l="en">Accounts</span></td><td><span data-l="tr">Sipariş için gerekli: herkes kendi hesabıyla oynar, bilet kendi kartında görünür</span><span data-l="en">Needed for the order: everyone plays with their own account and sees their own ticket</span></td></tr>
       </tbody></table></div>
       <h3 class="block" data-l="tr">Komut kartı</h3><h3 class="block" data-l="en">Command card</h3>
       <div class="cmd"><pre>docker compose up -d                 <span class="c"># start</span>
