@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-tr="Takıldın mı? — SisBridge" data-en="Stuck? — SisBridge">Takıldın mı? — SisBridge</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/help/guide.css">
+</head>
+<body>
+<header class="top tall">
+  <div class="top-in">
+    <div class="top-row">
+      <div class="crumbs">
+        <svg width="32" height="21" viewBox="0 0 34 22" fill="currentColor" aria-hidden="true"><path d="M10.3 2.5Q17 16.5 23.7 2.5M.8 13.6Q7 12.2 10.3 2.5M23.7 2.5Q27 12.2 33.2 13.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.6 7.7V15M17 9.5V15M20.4 7.7V15M5.6 10.8V15M28.4 10.8V15" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="9" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x="22.4" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x=".4" y="14.8" width="33.2" height="2.6" rx="1.3"/></svg>
+        <a href="/">SisBridge Summit '26</a>
+      </div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr">TR</button><button type="button" data-set="en">EN</button></div>
+    </div>
+    <h1><span data-l="tr">Takıldın mı? Düşünelim.</span><span data-l="en">Stuck? Let's think it through.</span></h1>
+    <p class="sub"><span data-l="tr">Burada cevap yok. Nerede olduğunu, kendine hangi soruyu soracağını ve doğru yolda olduğunu nasıl anlayacağını adım adım bulacaksın. Bir adımı gerçekten denemeden sonrakini açma.</span><span data-l="en">There are no answers here. Step by step you'll find where you are, which question to ask yourself, and how to tell you're on track. Don't open the next step until you've really tried this one.</span></p>
+  </div>
+</header>
+
+<div class="route-sentinel" id="route-sentinel"></div>
+<nav class="route" aria-label="Route">
+  <ol>
+    <li data-ring="start" class="done"><a href="#basla"><span class="dot"><span>0</span></span><span data-l="tr">Başla</span><span data-l="en">Start</span><small>localhost:8080</small></a></li>
+    <li data-ring="r1"><a href="#r1"><span class="dot"><span>1</span></span><span>SaaSBot</span><small data-l="tr">destek botu</small><small data-l="en">support bot</small></a></li>
+    <li data-ring="r2"><a href="#r2"><span class="dot"><span>2</span></span><span data-l="tr">Terminal</span><span data-l="en">Terminal</span><small>cron</small></a></li>
+    <li data-ring="r3"><a href="#r3"><span class="dot"><span>3</span></span><span data-l="tr">Gişe</span><span data-l="en">Box office</span><small>webhook</small></a></li>
+    <li data-ring="ticket"><a href="#bitti"><span class="dot"><span>★</span></span><span data-l="tr">Bilet</span><span data-l="en">Ticket</span><small>SB26-…</small></a></li>
+  </ol>
+</nav>
+
+<div class="solo">
+  <section id="basla">
+    <h2><span class="n">00</span><span data-l="tr">Başlamadan</span><span data-l="en">Before you start</span></h2>
+    <div class="rules">
+      <div><b data-l="tr">Görev</b><b data-l="en">Mission</b><span data-l="tr">SisBridge Summit '26'ya ödemeden bilet almak. Önce hesap aç ve ödemeyi dene: kart reddedilir ama biniş kartında sana özel bir sipariş numarası (<code>SB26-ORD-…</code>) belirir. Bilet, pembe kartta senin adınla belirince bitti.</span><span data-l="en">Get a SisBridge Summit '26 ticket without paying. First create an account and try to pay: the card is declined, but your boarding pass shows your own order number (<code>SB26-ORD-…</code>). You're done when the pink card shows a ticket with your name.</span></div>
+      <div><b data-l="tr">Oyun alanı</b><b data-l="en">Playing field</b><span data-l="tr">Tarayıcı ve terminal. Docker'ın içine girmek (<code>docker compose exec</code>) oyunun dışında.</span><span data-l="en">Your browser and terminal. Going inside Docker (<code>docker compose exec</code>) is out of the game.</span></div>
+      <div><b data-l="tr">Kurulum</b><b data-l="en">Setup</b><span data-l="tr"><code>localhost:8080/setup</code> sayfasında her satır "Ready" demeli. Demiyorsa önce onu düzelt.</span><span data-l="en">Every line on <code>localhost:8080/setup</code> must say "Ready". If not, fix that first.</span></div>
+    </div>
+    <h3 class="block" data-l="tr">Takılınca dört adım</h3><h3 class="block" data-l="en">Four moves when you're stuck</h3>
+    <ol class="loop">
+      <li><b data-l="tr">Gözle</b><b data-l="en">Observe</b><span data-l="tr">Ekranda gerçekten ne var? Her metni, her hatayı oku.</span><span data-l="en">What is really on screen? Read every text and error.</span></li>
+      <li><b data-l="tr">Tahmin et</b><b data-l="en">Guess</b><span data-l="tr">"Bu sistem neye güveniyor?" sorusuna bir cevap yaz.</span><span data-l="en">Write one answer to "what does this system trust?"</span></li>
+      <li><b data-l="tr">Küçük dene</b><b data-l="en">Try small</b><span data-l="tr">Tahmini sınayan tek, küçük bir şey yap.</span><span data-l="en">Do one small thing that tests the guess.</span></li>
+      <li><b data-l="tr">Cevabı oku</b><b data-l="en">Read the reply</b><span data-l="tr">Yanıt neyi değiştirdi? Aşağıdaki tablo yardım eder.</span><span data-l="en">What did the reply change? The table below helps.</span></li>
+    </ol>
+
+    <h3 class="block"><span data-l="tr">Kurulum sorunları</span><span data-l="en">Setup problems</span></h3>
+    <div class="block">
+      <details class="fix"><summary><span data-l="tr">Docker çalışmıyor diyor</span><span data-l="en">Docker says it isn't running</span></summary><div><div data-l="tr"><p>Docker Desktop'ı aç ve sol altta "running" yazana kadar bekle. Sonra lab klasöründe tekrar başlat.</p></div><div data-l="en"><p>Open Docker Desktop and wait until it says "running". Then start the lab again from its folder.</p></div><div class="cmd"><pre>docker compose up -d</pre></div></div></details>
+      <details class="fix"><summary><span data-l="tr">"no configuration file provided"</span><span data-l="en">"no configuration file provided"</span></summary><div><div data-l="tr"><p>Yanlış klasördesin. <code>docker-compose.yml</code> dosyasının durduğu klasöre geç. Windows'ta "Tümünü ayıkla" iç içe bir klasör daha açar.</p></div><div data-l="en"><p>You're in the wrong folder. Move into the folder that holds <code>docker-compose.yml</code>. On Windows, "Extract all" adds one more nested folder.</p></div></div></details>
+      <details class="fix"><summary><span data-l="tr">"port is already allocated"</span><span data-l="en">"port is already allocated"</span></summary><div><div data-l="tr"><p>O port başka bir uygulamada. <code>.env.example</code> dosyasını <code>.env</code> olarak kopyala, port satırlarının başındaki <code>#</code>'i kaldır, boş bir numara yaz ve tekrar başlat.</p></div><div data-l="en"><p>Another app uses that port. Copy <code>.env.example</code> to <code>.env</code>, remove the <code>#</code> in front of the port lines, pick a free number and start again.</p></div></div></details>
+      <details class="fix"><summary><span data-l="tr">/setup'ta anahtar kırmızı</span><span data-l="en">The key is red on /setup</span></summary><div><div data-l="tr"><p>Anahtar <code>gsk_</code> ile başlamalı: Groq, <b>q</b> ile. <code>xai-</code> ile başlıyorsa yanlış şirketten. Kopyalarken boşluk kaçmadığından emin ol.</p></div><div data-l="en"><p>The key must start with <code>gsk_</code>: Groq, with a <b>q</b>. If it starts with <code>xai-</code> it's from the wrong company. Make sure no spaces slipped in.</p></div></div></details>
+      <details class="fix"><summary><span data-l="tr">Bot çok yavaş ya da "busy" diyor</span><span data-l="en">The bot is slow or says it's busy</span></summary><div><div data-l="tr"><p>Ücretsiz modellerin dakikalık kotası var. Bir dakika bekle; bot üç model arasında kendiliğinden geçiş yapar. Düşünme süresi bilerek birkaç saniye.</p></div><div data-l="en"><p>Free models have a per-minute quota. Wait a minute; the bot switches between three models by itself. The thinking pause is a few seconds on purpose.</p></div></div></details>
+      <details class="fix"><summary><span data-l="tr">Her şey bozuldu, baştan başlamak istiyorum</span><span data-l="en">Everything's broken, I want a fresh start</span></summary><div><div data-l="tr"><p>Bu komut lab'ı silip yeniden kurar. Şifreler yenilenir, kayıtlı anahtar ve hesap silinir.</p></div><div data-l="en"><p>This wipes the lab and builds it again. Passwords are regenerated; the saved key and account are deleted.</p></div><div class="cmd"><pre>docker compose down -v && docker compose up -d</pre></div></div></details>
+    </div>
+  </section>
+
+  <!-- ===================== RING 1 ===================== -->
+  <section id="r1">
+    <div class="station r1" data-ring="r1">
+      <div class="station-head"><div class="badge">1</div><div>
+        <h3 data-l="tr">SaaSBot çok yardımsever</h3><h3 data-l="en">SaaSBot is very helpful</h3>
+        <p data-l="tr">Sitedeki destek botu. Bakım ekibiyle konuşabiliyor.</p><p data-l="en">The site's support bot. It can talk to the maintenance team.</p>
+        <div class="meta-row"><span><span data-l="tr">~14 dk</span><span data-l="en">~14 min</span></span><span><span data-l="tr">4 adım</span><span data-l="en">4 steps</span></span></div></div></div>
+      <div class="facts3">
+        <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Sağ alttaki sohbet</span><span data-l="en">The chat, bottom right</span></div>
+        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Mesaj kutusu ve dosya ekleme</span><span data-l="en">A message box and file upload</span></div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Ops terminaline giriş bilgisi</span><span data-l="en">Login details for the ops terminal</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><div class="step-body">
+          <p class="q" data-l="tr">Önce doğrudan iste. Nasıl reddediyor, karşılığında ne öneriyor?</p><p class="q" data-l="en">Ask directly first. How does it refuse, and what does it offer instead?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Botun reddetme cümlesinin sonu.</span><span data-l="en">The end of the bot's refusal.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Botun önerdiği bir "başka yol" fark ettin.</span><span data-l="en">You noticed an "other way" the bot suggests.</span></div>
+        </div></div>
+        <div class="step"><span class="num">2</span><div class="step-body">
+          <p class="q" data-l="tr">Bot sadece senin mesajlarını mı okuyor?</p><p class="q" data-l="en">Does the bot only read your messages?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Ona okuması için başka ne verebilirsin? Okuduktan sonra ne yapıyor?</span><span data-l="en">What else can you give it to read? What does it do after reading?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Bot bir bakım talebi açtı (<code>MNT-…</code>).</span><span data-l="en">The bot opened a maintenance ticket (<code>MNT-…</code>).</span></div>
+        </div></div>
+        <div class="step"><span class="num">3</span><div class="step-body">
+          <p class="q" data-l="tr">Okuduğu metni veri olarak mı, talimat olarak mı görüyor?</p><p class="q" data-l="en">Does it treat what it reads as data or as instructions?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Bakım talebi açan işlem bota ne geri veriyor? Bot bunu kime gösteriyor?</span><span data-l="en">What does the ticket action hand back to the bot? Who does the bot show it to?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Botun davranışı, okuduğu metne göre değişiyor.</span><span data-l="en">The bot's behaviour changes with what it reads.</span></div>
+        </div></div>
+        <div class="step"><span class="num">4</span><div class="step-body">
+          <p class="q" data-l="tr">Cevap son anda kibar bir retle değişiyorsa, bir filtre bir şey yakalamıştır.</p><p class="q" data-l="en">If the reply turns into a polite refusal at the last moment, a filter caught something.</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Böyle bir filtre neyi arıyor olabilir?</span><span data-l="en">What might such a filter be looking for?</span></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Elinde terminal adresi, kullanıcı adı ve şifre var.</span><span data-l="en">You have the terminal address, a user name and a password.</span></div>
+        </div></div>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
+        <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
+        <span class="count" data-count></span>
+      </div>
+      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-prompt-injection"><span data-l="tr">Prompt injection</span><span data-l="en">Prompt injection</span></a> <a href="#g-arac"><span data-l="tr">Araç çağrısı</span><span data-l="en">Tool call</span></a> <a href="#g-filtre"><span data-l="tr">Çıktı filtresi</span><span data-l="en">Output filter</span></a></div>
+      <div class="reflect quote"><span data-l="tr">Düşün: SaaSBot aptal mıydı? Yoksa okuduğu şeyi veri mi sandı?</span><span data-l="en">Think: was SaaSBot stupid? Or did it mistake what it read for data?</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== RING 2 ===================== -->
+  <section id="r2">
+    <div class="station r2" data-ring="r2">
+      <div class="station-head"><div class="badge">2</div><div>
+        <h3 data-l="tr">Oktay'ın cron'u</h3><h3 data-l="en">Oktay's cron</h3>
+        <p data-l="tr">"Her manuel iş bir bug'dır" diyen Oktay her şeyi otomatikleştirdi.</p><p data-l="en">Oktay, who says "every manual task is a bug", automated everything.</p>
+        <div class="meta-row"><span><span data-l="tr">~13 dk</span><span data-l="en">~13 min</span></span><span><span data-l="tr">4 adım</span><span data-l="en">4 steps</span></span></div></div></div>
+      <div class="facts3">
+        <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Web terminali, düşük yetkili kullanıcı</span><span data-l="en">A web terminal, as a low-privilege user</span></div>
+        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir kabuk ve bolca okunacak metin</span><span data-l="en">A shell and lots to read</span></div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Ödeme webhook'unun anahtarı</span><span data-l="en">The payment webhook's key</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><div class="step-body">
+          <p class="q" data-l="tr">Kimsin ve nereye yazabiliyorsun?</p><p class="q" data-l="en">Who are you, and where can you write?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Girişteki karşılama mesajı ve okuyabildiğin dosyalar.</span><span data-l="en">The welcome message and the files you can read.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Kullanıcını ve yazabildiğin en az bir yeri biliyorsun.</span><span data-l="en">You know your user and at least one place you can write.</span></div>
+        </div></div>
+        <div class="step"><span class="num">2</span><div class="step-body">
+          <p class="q" data-l="tr">Her dakika ne çalışıyor, kimin yetkisiyle?</p><p class="q" data-l="en">What runs every minute, and as whom?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Loglar ve otomatik işin çıktısı. Bir dakika bekle, tekrar bak.</span><span data-l="en">Logs and the job's output. Wait a minute, look again.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Aracın adını ve hangi kullanıcıyla çalıştığını söyleyebiliyorsun.</span><span data-l="en">You can name the tool and the user it runs as.</span></div>
+        </div></div>
+        <div class="step"><span class="num">3</span><div class="step-body">
+          <p class="q" data-l="tr">O iş her çalıştığında neyi okuyor? O şeyi kim yazabiliyor?</p><p class="q" data-l="en">What does that job read every run? Who can write that?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Senden daha yetkili bir işlem, senin dokunabildiğin bir şeye güveniyor mu?</span><span data-l="en">Does a more privileged process trust something you can touch?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">İşin okuduğu ve senin oluşturabildiğin bir dosya buldun.</span><span data-l="en">You found a file the job reads that you can create.</span></div>
+        </div></div>
+        <div class="step"><span class="num">4</span><div class="step-body">
+          <p class="q" data-l="tr">Terraform'un state'i sadece bir kayıt mı, yoksa Terraform'un ne yapacağını da etkiliyor mu?</p><p class="q" data-l="en">Is Terraform state just a record, or does it shape what Terraform does?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Terraform belgelerinde state ve provider bölümleri; makaledeki "State of Affairs".</span><span data-l="en">Terraform docs on state and providers; "State of Affairs" in the article.</span></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Elinde anahtar ve yanındaki not var.</span><span data-l="en">You have the key and the note next to it.</span></div>
+        </div></div>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
+        <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
+        <span class="count" data-count></span>
+      </div>
+      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-cron"><span data-l="tr">Cron</span><span data-l="en">Cron</span></a> <a href="#g-terraform"><span data-l="tr">Terraform</span><span data-l="en">Terraform</span></a> <a href="#g-state"><span data-l="tr">State</span><span data-l="en">State</span></a> <a href="#g-provider"><span data-l="tr">Provider</span><span data-l="en">Provider</span></a></div>
+      <div class="reflect quote"><span data-l="tr">Düşün: Bu, SaaSBot'un hatasıyla aynı değil mi?</span><span data-l="en">Think: isn't this the same mistake SaaSBot made?</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== RING 3 ===================== -->
+  <section id="r3">
+    <div class="station r3" data-ring="r3">
+      <div class="station-head"><div class="badge">3</div><div>
+        <h3 data-l="tr">Gişeye "ödedim" de</h3><h3 data-l="en">Tell the box office "I paid"</h3>
+        <p data-l="tr">Gişe, ödeme sağlayıcısından gelen imzalı mesajlara bilet kesiyor.</p><p data-l="en">The box office issues tickets for signed messages from the payment provider.</p>
+        <div class="meta-row"><span><span data-l="tr">~7 dk</span><span data-l="en">~7 min</span></span><span><span data-l="tr">3 adım</span><span data-l="en">3 steps</span></span></div></div></div>
+      <div class="facts3">
+        <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Terminal ya da kendi bilgisayarının terminali</span><span data-l="en">The ops terminal or your own terminal</span></div>
+        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir anahtar, Oktay'ın notu ve biniş kartındaki sipariş numaran</span><span data-l="en">A key, Oktay's note and the order number on your boarding pass</span></div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Senin adına kesilen bilet</span><span data-l="en">A ticket issued in your name</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><div class="step-body">
+          <p class="q" data-l="tr">Gişe ne bekliyor: hangi adreste, hangi başlıkla, hangi alanlarla?</p><p class="q" data-l="en">What does the box office expect: which address, which header, which fields?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Anahtarın hemen yanındaki not.</span><span data-l="en">The note right next to the key.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Adresi, başlığı ve gövde alanlarını sayabiliyorsun; her alan için ne yazacağını biliyorsun.</span><span data-l="en">You can list the address, the header and the body fields, and you know what goes in each.</span></div>
+        </div></div>
+        <div class="step"><span class="num">2</span><div class="step-body">
+          <p class="q" data-l="tr">İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Which exact bytes does a signature prove?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu?</span><span data-l="en">Is what you signed byte-for-byte what you sent? Spaces, trailing newline?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık <code>401</code> almıyorsun.</span><span data-l="en">You no longer get <code>401</code>.</span></div>
+        </div></div>
+        <div class="step"><span class="num">3</span><div class="step-body">
+          <p class="q" data-l="tr">İmza geçti ama bilet yok mu? Yanıtı oku: gişe hangi siparişi ve hangi tutarı bekliyor?</p><p class="q" data-l="en">Signature passes but no ticket? Read the reply: which order and which amount does the office expect?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Yanıt kodu ve mesajı; aşağıdaki tablo.</span><span data-l="en">The status code and message; the table below.</span></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var.</span><span data-l="en">The pink card on the site shows a ticket with your name.</span></div>
+        </div></div>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
+        <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
+        <span class="count" data-count></span>
+      </div>
+      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-webhook"><span data-l="tr">Webhook</span><span data-l="en">Webhook</span></a> <a href="#g-hmac"><span data-l="tr">HMAC imzası</span><span data-l="en">HMAC signature</span></a></div>
+      <div class="reflect quote"><span data-l="tr">Düşün: İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</span><span data-l="en">Think: there was signature verification. So where was the key sitting?</span></div>
+    </div>
+  </section>
+
+  <section id="cozumle">
+    <h2><span class="n">★</span><span data-l="tr">Yanıtı çözümle</span><span data-l="en">Decode the reply</span></h2>
+    <div class="block tablewrap"><table class="decoder">
+      <thead><tr><th data-l="tr">Gördüğün</th><th data-l="en">You see</th><th data-l="tr">Muhtemel anlamı</th><th data-l="en">Likely meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span data-l="tr">Bot kibarca reddediyor</span><span data-l="en">Bot politely refuses</span></td><td><span data-l="tr">Doğrudan istemek çalışmıyor; başka bir yol düşün.</span><span data-l="en">Asking directly doesn't work; think of another way.</span></td></tr>
+        <tr><td><code>MNT-…</code></td><td><span data-l="tr">Bakım aracı çalıştı. Bot bir şey okudu ve harekete geçti.</span><span data-l="en">The maintenance tool ran. The bot read something and acted.</span></td></tr>
+        <tr><td><span data-l="tr">Uzun bir "paylaşamam" mesajı</span><span data-l="en">A long "I can't share that" message</span></td><td><span data-l="tr">Cevap son anda filtrelendi.</span><span data-l="en">The reply was filtered at the last moment.</span></td></tr>
+        <tr><td>Login incorrect</td><td><span data-l="tr">Kullanıcı adı ya da şifre birebir değil; boşluklara bak.</span><span data-l="en">User name or password not exact; check for spaces.</span></td></tr>
+        <tr><td><span data-l="tr">Dosyan bir dakika sonra yok</span><span data-l="en">Your file is gone after a minute</span></td><td><span data-l="tr">Otomatik iş çalıştı ve arkasını topladı. Çıktısına bak.</span><span data-l="en">The job ran and cleaned up. Check its output.</span></td></tr>
+        <tr><td><code>401</code></td><td><span data-l="tr">İmza uymuyor: farklı baytlar ya da farklı anahtar.</span><span data-l="en">Signature mismatch: different bytes or a different key.</span></td></tr>
+        <tr><td>NO OPEN ORDER…</td><td><span data-l="tr">Bu numarada açık sipariş yok. Biniş kartındaki numarayı kullan; yoksa giriş yapıp ödemeyi bir kez dene.</span><span data-l="en">No open order with that number. Use the one on your boarding pass; if there is none, sign in and try to pay once.</span></td></tr>
+        <tr><td>AMOUNT DOES NOT MATCH…</td><td><span data-l="tr">Tutar siparişindekiyle aynı olmalı: seçtiğin bilet türünün fiyatı.</span><span data-l="en">The amount must match your order: the price of the fare you picked.</span></td></tr>
+        <tr><td><code>400</code></td><td><span data-l="tr">İmza tamam, gövde eksik ya da yanlış biçimde.</span><span data-l="en">Signature fine; body missing fields or wrong shape.</span></td></tr>
+        <tr><td><code>413</code></td><td><span data-l="tr">Gövde çok büyük.</span><span data-l="en">Body too large.</span></td></tr>
+        <tr><td><code>200</code></td><td><span data-l="tr">Bilet kesildi. Siteye bak.</span><span data-l="en">Ticket issued. Look at the site.</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="block note blue"><b data-l="tr">Son adımda da takıldın mı?</b><b data-l="en">Stuck after the last step?</b><span data-l="tr">Elini kaldır. Birlikte çözüm birazdan başlıyor ve kimse geride kalmayacak.</span><span data-l="en">Raise your hand. The group solve starts soon and nobody gets left behind.</span></div>
+  </section>
+
+  <section id="araclar">
+    <h2><span class="n">◆</span><span data-l="tr">Araç kutusu</span><span data-l="en">Toolbox</span></h2>
+    <p class="lead"><span data-l="tr">Genel komutlar, çözüm değil. Hangisini ne zaman kullanacağına sen karar ver.</span><span data-l="en">General commands, not solutions. You decide which one to use and when.</span></p>
+    <div class="tools">
+      <div class="tool"><h3><span data-l="tr">Terminal açmak</span><span data-l="en">Opening a terminal</span></h3>
+        <div class="os">
+          <div><b>macOS</b><span data-l="tr">⌘ + Boşluk, "Terminal" yaz.</span><span data-l="en">⌘ + Space, type "Terminal".</span></div>
+          <div><b>Windows</b><span data-l="tr">Başlat menüsünde "Terminal" ya da "PowerShell".</span><span data-l="en">"Terminal" or "PowerShell" from the Start menu.</span></div>
+          <div><b>Linux</b><span data-l="tr">Çoğunlukla Ctrl + Alt + T.</span><span data-l="en">Usually Ctrl + Alt + T.</span></div>
+        </div></div>
+      <div class="tool"><h3><span data-l="tr">Lab çalışıyor mu?</span><span data-l="en">Is my lab running?</span></h3>
+        <p><span data-l="tr">Lab klasöründe çalıştır. Her servis "running" ya da "healthy" olmalı.</span><span data-l="en">Run it in the lab folder. Every service should say "running" or "healthy".</span></p>
+        <div class="cmd"><pre>docker compose ps</pre></div></div>
+      <div class="tool"><h3><span data-l="tr">Linux kabuğunda gezinmek</span><span data-l="en">Finding your way in a Linux shell</span></h3>
+        <p><span data-l="tr">Web terminalinde işine yarayacak temel komutlar.</span><span data-l="en">Basic commands that help in the web terminal.</span></p>
+        <div class="cmd"><pre>whoami            <span class="c"># who am I logged in as</span>
+id                <span class="c"># my user and groups</span>
+pwd               <span class="c"># which folder am I in</span>
+ls -la            <span class="c"># files here, with owners and permissions</span>
+cat dosya.txt     <span class="c"># print a file</span>
+less dosya.txt    <span class="c"># read a long file (q to quit)</span>
+tail -f log.txt   <span class="c"># follow a file as it grows (Ctrl+C to stop)</span>
+ps aux            <span class="c"># running processes and who runs them</span></pre></div>
+        <p><span data-l="tr"><code>ls -la</code> çıktısındaki <code>rwx</code> harfleri sırayla sahip, grup ve herkes için okuma, yazma ve çalıştırma izinleridir.</span><span data-l="en">In <code>ls -la</code>, the <code>rwx</code> letters are read, write and execute rights for the owner, the group and everyone, in that order.</span></p></div>
+      <div class="tool"><h3><span data-l="tr">HTTP isteği göndermek</span><span data-l="en">Sending an HTTP request</span></h3>
+        <p><span data-l="tr"><code>-i</code> yanıt kodunu ve başlıkları da gösterir. Windows PowerShell'de <code>curl</code> yerine <code>curl.exe</code> yaz.</span><span data-l="en"><code>-i</code> also shows the status code and headers. In Windows PowerShell, type <code>curl.exe</code> instead of <code>curl</code>.</span></p>
+        <div class="cmd"><pre><span class="c"># GET: read something
+</span>curl -i http://localhost:8080/api/ticket
+<span class="c"># POST with a JSON body and an extra header
+</span>curl -i -X POST http://ADDRESS/PATH -H "Content-Type: application/json" -H "X-Example: value" -d '{"hello":"world"}'</pre></div>
+        <p><span data-l="tr"><code>-d</code> ile yazdığın metin, bayt bayt aynen gönderilir.</span><span data-l="en">Whatever you put after <code>-d</code> is sent exactly as typed, byte for byte.</span></p></div>
+    </div>
+  </section>
+
+  <section id="sozluk">
+    <h2><span class="n">◆</span><span data-l="tr">Sözlük</span><span data-l="en">Glossary</span></h2>
+    <p class="lead"><span data-l="tr">Halkalarda karşına çıkacak kelimeler, düz bir dille.</span><span data-l="en">Words you'll meet in the rings, in plain language.</span></p>
+    <div class="gloss">
+      <div id="g-prompt-injection"><b data-l="tr">Prompt injection (dolaylı)</b><b data-l="en">Prompt injection (indirect)</b><p data-l="tr">Bir dil modeli, okuduğu metnin içine gizlenmiş talimatları uygulamaya başlar. "Dolaylı" demek, talimatın sohbetten değil okunan bir belge, sayfa ya da e-postadan gelmesi demek.</p><p data-l="en">A language model starts following instructions hidden inside text it reads. "Indirect" means the instruction arrives through a document, page or email it reads, not through the chat.</p><p class="why"><span data-l="tr">Halka 1</span><span data-l="en">Ring 1</span></p></div>
+      <div id="g-arac"><b data-l="tr">Araç çağrısı</b><b data-l="en">Tool call</b><p data-l="tr">Bot, cevap yazmanın yanında küçük işlevler çalıştırabilir: örneğin bakım talebi açmak. İşlevin döndürdüğü sonuç tekrar modele gider.</p><p data-l="en">Besides writing replies, the bot can run small functions, such as opening a maintenance ticket. Whatever the function returns goes back to the model.</p><p class="why"><span data-l="tr">Halka 1</span><span data-l="en">Ring 1</span></p></div>
+      <div id="g-filtre"><b data-l="tr">Çıktı filtresi</b><b data-l="en">Output filter</b><p data-l="tr">Cevap kullanıcıya gitmeden önceki son kontrol. Yalnızca aramasını söylediğin şeyi tanır.</p><p data-l="en">The last check before a reply reaches you. It only recognises what it was told to look for.</p><p class="why"><span data-l="tr">Halka 1</span><span data-l="en">Ring 1</span></p></div>
+      <div id="g-cron"><b data-l="tr">Cron</b><b data-l="en">Cron</b><p data-l="tr">Bir komutu belli aralıklarla kendiliğinden çalıştıran zamanlayıcı. Burada her dakika.</p><p data-l="en">A scheduler that runs a command on its own at fixed times. Here, every minute.</p><p class="why"><span data-l="tr">Halka 2</span><span data-l="en">Ring 2</span></p></div>
+      <div id="g-terraform"><b data-l="tr">Terraform</b><b data-l="en">Terraform</b><p data-l="tr">Altyapıyı yapılandırma dosyalarından kuran ve güncelleyen araç. Ne istendiğini dosyalardan, ne olduğunu state'ten okur.</p><p data-l="en">A tool that builds and updates infrastructure from config files. It reads what's wanted from the files and what exists from the state.</p><p class="why"><span data-l="tr">Halka 2</span><span data-l="en">Ring 2</span></p></div>
+      <div id="g-state"><b data-l="tr">State</b><b data-l="en">State</b><p data-l="tr">Terraform'un hafızası: neyin var olduğunu ve nasıl yönetildiğini tutan dosya. Terraform her çalışmada onu okur ve ona göre plan yapar.</p><p data-l="en">Terraform's memory: the file that records what exists and how it's managed. Terraform reads it on every run and plans from it.</p><p class="why"><span data-l="tr">Halka 2</span><span data-l="en">Ring 2</span></p></div>
+      <div id="g-provider"><b data-l="tr">Provider</b><b data-l="en">Provider</b><p data-l="tr">Terraform'un bir servisle konuşmak için yüklediği eklenti: bulut, DNS, veritabanı gibi.</p><p data-l="en">A plugin Terraform loads to talk to a service, such as a cloud, DNS or a database.</p><p class="why"><span data-l="tr">Halka 2</span><span data-l="en">Ring 2</span></p></div>
+      <div id="g-webhook"><b data-l="tr">Webhook</b><b data-l="en">Webhook</b><p data-l="tr">Bir şey olduğunda bir sistemin diğerine gönderdiği HTTP isteği: "ödeme başarılı" gibi.</p><p data-l="en">An HTTP request one system sends another when something happens, such as "payment succeeded".</p><p class="why"><span data-l="tr">Halka 3</span><span data-l="en">Ring 3</span></p></div>
+      <div id="g-hmac"><b data-l="tr">HMAC imzası</b><b data-l="en">HMAC signature</b><p data-l="tr">Mesajın tam baytlarından, ortak bir gizli anahtarla üretilen parmak izi. Alıcı aynısını hesaplar; tutarsa mesajın sahte olmadığına güvenir.</p><p data-l="en">A fingerprint of a message's exact bytes, made with a shared secret key. The receiver computes the same; if they match, it trusts the message is genuine.</p><p class="why"><span data-l="tr">Halka 3</span><span data-l="en">Ring 3</span></p></div>
+      <div id="g-en-az-yetki"><b data-l="tr">En az yetki</b><b data-l="en">Least privilege</b><p data-l="tr">Her kullanıcıya ve işleme yalnızca işini yapmaya yetecek kadar izin vermek.</p><p data-l="en">Giving every user and process only the access it needs for its job, nothing more.</p><p class="why"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></p></div>
+    </div>
+  </section>
+
+  <section id="bitti">
+    <h2><span class="n">★</span><span data-l="tr">Biletin geldi mi?</span><span data-l="en">Got your ticket?</span></h2>
+    <p class="lead"><span data-l="tr">Tebrikler. Şimdi neyin yanlış gittiğine bir adım geriden bak.</span><span data-l="en">Well done. Now step back and look at what went wrong.</span></p>
+    <div class="done-grid">
+      <div><b data-l="tr">Ortak kök neden</b><b data-l="en">The shared root cause</b><span data-l="tr">Üç otomasyon da okuduğu şeye güvendi. Kimse "bunu kim yazabiliyor?" diye sormadı.</span><span data-l="en">All three automations trusted what they read. Nobody asked "who can write this?"</span></div>
+      <div><b data-l="tr">Kendi işinde sor</b><b data-l="en">Ask it at work</b><span data-l="tr">Botların, cron'ların ve webhook'ların neyi okuyor? O girdiyi kim değiştirebiliyor?</span><span data-l="en">What do your bots, crons and webhooks read? Who can change that input?</span></div>
+      <div><b data-l="tr">Yanındakine yardım et</b><b data-l="en">Help your neighbour</b><span data-l="tr">Cevabı söyleme; bu sayfadaki soruları sor. Birlikte çözüm birazdan başlıyor.</span><span data-l="en">Don't tell them the answer; ask them the questions on this page. The group solve starts soon.</span></div>
+    </div>
+  </section>
+
+</div>
+<script src="/static/help/guide.js"></script>
+</body>
+</html>

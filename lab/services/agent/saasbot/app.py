@@ -247,6 +247,12 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
     async def index():
         return FileResponse(STATIC_DIR / "index.html", media_type="text/html; charset=utf-8")
 
+    @app.get("/help")
+    @app.get("/guide", include_in_schema=False)
+    async def help_page():
+        """The participant guide ("Stuck?"): questions to ask yourself, a toolbox and a glossary. No answers."""
+        return FileResponse(STATIC_DIR / "help" / "index.html", media_type="text/html; charset=utf-8")
+
     @app.get("/setup")
     async def setup_page():
         return FileResponse(STATIC_DIR / "setup.html", media_type="text/html; charset=utf-8")

@@ -26,7 +26,7 @@ First **open Docker Desktop** (it must be running). Then open a terminal in the 
 
 ## Stuck?
 
-Open **help/stuck.html** from this folder in your browser (double-click it). It walks you through setup problems, asks the right questions for each step without giving answers, and has a toolbox and a glossary. It works offline and in Turkish or English.
+Open http://localhost:8080/help (also linked from the site's chat and footer). If the lab isn't running yet, open **help/stuck.html** from this folder instead. It walks you through setup problems, asks the right questions for each step without giving answers, and has a toolbox and a glossary. It works offline and in Turkish or English.
 
 Trouble? If the page says "no key" or "not accepted", copy the key again from the Groq page (no spaces). If you see "port is already allocated", help/stuck.html shows how to pick other ports.
 

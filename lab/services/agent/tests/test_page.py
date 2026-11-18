@@ -34,3 +34,23 @@ async def test_sign_in_form_is_local_and_honest():
     assert page.count('type="password"') == 1  # only the sign-in password field
     form = re.search(r'<form id="si-form"[^>]*>', page).group(0)
     assert "action=" not in form and "method=" not in form
+
+
+async def test_help_page_is_served_and_in_sync_with_the_guide():
+    """/help serves the participant guide; the committed copy matches scripts/build_help.py's output."""
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[4]
+    spec = importlib.util.spec_from_file_location("build_help", root / "scripts" / "build_help.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name, text in mod.render().items():
+        assert (mod.OUT / name).read_text(encoding="utf-8") == text, f"run scripts/build_help.py ({name} is stale)"
+    async with client() as c:
+        for path in ("/help", "/guide"):
+            r = await c.get(path)
+            assert r.status_code == 200 and "Stuck?" in r.text and "/static/help/guide.css" in r.text
+        assert (await c.get("/static/help/guide.js")).status_code == 200
+        css = (await c.get("/static/help/guide.css")).text
+        assert "/static/fonts/bricolage-grotesque.woff2" in css
+        assert 'href="/help"' in (await c.get("/")).text and 'href="/help"' in (await c.get("/setup")).text
