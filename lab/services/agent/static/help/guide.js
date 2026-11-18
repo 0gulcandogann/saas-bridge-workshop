@@ -43,7 +43,7 @@
   });
 
   // ---------- copy buttons ----------
-  function initCopy(scope) { scope.querySelectorAll(".cmd").forEach((box) => {
+  document.querySelectorAll(".cmd").forEach((box) => {
     const pre = box.querySelector("pre");
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "copy";
@@ -58,8 +58,7 @@
       setTimeout(label, 1600);
     });
     box.appendChild(btn);
-  }); }
-  initCopy(document);
+  });
 
   // ---------- tabs ----------
   document.querySelectorAll("[role=tablist]").forEach((list) => {
@@ -138,27 +137,6 @@
   });
   document.addEventListener("langchange", () => stations.forEach((p) => p()));
   paintRoute();
-
-  // ---------- instructor's example reports (served by the lab at /help/examples.json; hidden when there are none) ----------
-  const exBox = document.getElementById("examples-box"), exList = document.getElementById("examples-list");
-  if (exBox && exList && location.protocol.startsWith("http")) {
-    fetch("/help/examples.json").then((r) => (r.ok ? r.json() : { examples: [] })).then(async (d) => {
-      for (const name of d.examples || []) {
-        const text = await fetch("/static/help/examples/" + encodeURIComponent(name)).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-        if (text === null) continue;
-        const wrap = document.createElement("div");
-        wrap.className = "cmd";
-        const label = document.createElement("p");
-        label.className = "small muted";
-        label.textContent = name.replace(/\.txt$/, "").replace(/[-_]+/g, " ");
-        const pre = document.createElement("pre");
-        pre.textContent = text;
-        wrap.appendChild(pre);
-        exList.append(label, wrap);
-      }
-      if (exList.children.length) { exBox.hidden = false; initCopy(exList); }
-    }).catch(() => { /* no examples */ });
-  }
 
   // ---------- compact route once it sticks ----------
   const sentinel = document.getElementById("route-sentinel"), routeNav = document.querySelector(".route");

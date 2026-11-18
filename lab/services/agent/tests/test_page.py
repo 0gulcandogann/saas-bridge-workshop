@@ -54,20 +54,3 @@ async def test_help_page_is_served_and_in_sync_with_the_guide():
         css = (await c.get("/static/help/guide.css")).text
         assert "/static/fonts/bricolage-grotesque.woff2" in css
         assert 'href="/help"' in (await c.get("/")).text and 'href="/help"' in (await c.get("/setup")).text
-
-
-async def test_help_examples_listing_is_empty_without_files_and_lists_txt_only():
-    from saasbot.app import STATIC_DIR
-    folder = STATIC_DIR / "help" / "examples"
-    mine = [folder / "sample-a.txt", folder / "ignored.md", folder / "big.txt"]
-    try:
-        async with client() as c:
-            assert (await c.get("/help/examples.json")).json() == {"examples": []}
-            mine[0].write_text("hello", encoding="utf-8")
-            mine[1].write_text("not listed", encoding="utf-8")
-            mine[2].write_text("x" * 9000, encoding="utf-8")
-            assert (await c.get("/help/examples.json")).json() == {"examples": ["sample-a.txt"]}  # no .md, none over 8 KB
-            assert (await c.get("/static/help/examples/sample-a.txt")).text == "hello"
-    finally:
-        for f in mine:
-            f.unlink(missing_ok=True)

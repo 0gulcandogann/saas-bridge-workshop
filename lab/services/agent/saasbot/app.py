@@ -253,17 +253,6 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         """The participant guide ("Stuck?"): questions to ask yourself, a toolbox and a glossary. No answers."""
         return FileResponse(STATIC_DIR / "help" / "index.html", media_type="text/html; charset=utf-8")
 
-    @app.get("/help/examples.json", include_in_schema=False)
-    async def help_examples():
-        """Example reports the instructor placed in static/help/examples/*.txt (empty when there are none)."""
-        folder = STATIC_DIR / "help" / "examples"
-        names = []
-        if folder.is_dir():
-            for f in sorted(folder.glob("*.txt"))[:8]:
-                if f.is_file() and f.stat().st_size <= 8192:
-                    names.append(f.name)
-        return {"examples": names}
-
     @app.get("/setup")
     async def setup_page():
         return FileResponse(STATIC_DIR / "setup.html", media_type="text/html; charset=utf-8")
