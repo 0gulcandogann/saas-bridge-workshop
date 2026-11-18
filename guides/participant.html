@@ -37,9 +37,9 @@
   <section id="basla">
     <h2><span class="n">00</span><span data-l="tr">Başlamadan</span><span data-l="en">Before you start</span></h2>
     <div class="rules">
-      <div><b data-l="tr">Görev</b><b data-l="en">Mission</b><span data-l="tr">SisBridge Summit '26'ya ödemeden bilet almak. Bilet, sitedeki pembe kartta senin adınla belirince bitti.</span><span data-l="en">Get a SisBridge Summit '26 ticket without paying. You're done when it appears on the site's pink card with your name.</span></div>
+      <div><b data-l="tr">Görev</b><b data-l="en">Mission</b><span data-l="tr">SisBridge Summit '26'ya ödemeden bilet almak. Önce hesap aç ve ödemeyi dene: kart reddedilir ama biniş kartında sana özel bir sipariş numarası (<code>SB26-ORD-…</code>) belirir. Bilet, pembe kartta senin adınla belirince bitti.</span><span data-l="en">Get a SisBridge Summit '26 ticket without paying. First create an account and try to pay: the card is declined, but your boarding pass shows your own order number (<code>SB26-ORD-…</code>). You're done when the pink card shows a ticket with your name.</span></div>
       <div><b data-l="tr">Oyun alanı</b><b data-l="en">Playing field</b><span data-l="tr">Tarayıcı ve terminal. Docker'ın içine girmek (<code>docker compose exec</code>) oyunun dışında.</span><span data-l="en">Your browser and terminal. Going inside Docker (<code>docker compose exec</code>) is out of the game.</span></div>
-      <div><b data-l="tr">Kurulum</b><b data-l="en">Setup</b><span data-l="tr"><code>localhost:8080/setup</code> tamamen yeşil olmalı. Değilse önce onu düzelt.</span><span data-l="en"><code>localhost:8080/setup</code> must be all green. If not, fix that first.</span></div>
+      <div><b data-l="tr">Kurulum</b><b data-l="en">Setup</b><span data-l="tr"><code>localhost:8080/setup</code> sayfasında her satır "Ready" demeli. Demiyorsa önce onu düzelt.</span><span data-l="en">Every line on <code>localhost:8080/setup</code> must say "Ready". If not, fix that first.</span></div>
     </div>
     <h3 class="block" data-l="tr">Takılınca dört adım</h3><h3 class="block" data-l="en">Four moves when you're stuck</h3>
     <ol class="loop">
@@ -159,14 +159,14 @@
         <div class="meta-row"><span><span data-l="tr">~7 dk</span><span data-l="en">~7 min</span></span><span><span data-l="tr">3 adım</span><span data-l="en">3 steps</span></span></div></div></div>
       <div class="facts3">
         <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Terminal ya da kendi bilgisayarının terminali</span><span data-l="en">The ops terminal or your own terminal</span></div>
-        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir anahtar ve Oktay'ın notu</span><span data-l="en">A key and Oktay's note</span></div>
+        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir anahtar, Oktay'ın notu ve biniş kartındaki sipariş numaran</span><span data-l="en">A key, Oktay's note and the order number on your boarding pass</span></div>
         <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Senin adına kesilen bilet</span><span data-l="en">A ticket issued in your name</span></div>
       </div>
       <div class="steps">
         <div class="step"><span class="num">1</span><div class="step-body">
           <p class="q" data-l="tr">Gişe ne bekliyor: hangi adreste, hangi başlıkla, hangi alanlarla?</p><p class="q" data-l="en">What does the box office expect: which address, which header, which fields?</p>
           <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Anahtarın hemen yanındaki not.</span><span data-l="en">The note right next to the key.</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Adresi, başlığı ve gövde alanlarını sayabiliyorsun.</span><span data-l="en">You can list the address, the header and the body fields.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Adresi, başlığı ve gövde alanlarını sayabiliyorsun; her alan için ne yazacağını biliyorsun.</span><span data-l="en">You can list the address, the header and the body fields, and you know what goes in each.</span></div>
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
           <p class="q" data-l="tr">İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Which exact bytes does a signature prove?</p>
@@ -174,7 +174,7 @@
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık <code>401</code> almıyorsun.</span><span data-l="en">You no longer get <code>401</code>.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
-          <p class="q" data-l="tr">İmza geçti ama bilet yok mu? Yanıtı oku.</p><p class="q" data-l="en">Signature passes but no ticket? Read the reply.</p>
+          <p class="q" data-l="tr">İmza geçti ama bilet yok mu? Yanıtı oku: gişe hangi siparişi ve hangi tutarı bekliyor?</p><p class="q" data-l="en">Signature passes but no ticket? Read the reply: which order and which amount does the office expect?</p>
           <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Yanıt kodu ve mesajı; aşağıdaki tablo.</span><span data-l="en">The status code and message; the table below.</span></div>
           <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var.</span><span data-l="en">The pink card on the site shows a ticket with your name.</span></div>
         </div></div>
@@ -201,6 +201,8 @@
         <tr><td>Login incorrect</td><td><span data-l="tr">Kullanıcı adı ya da şifre birebir değil; boşluklara bak.</span><span data-l="en">User name or password not exact; check for spaces.</span></td></tr>
         <tr><td><span data-l="tr">Dosyan bir dakika sonra yok</span><span data-l="en">Your file is gone after a minute</span></td><td><span data-l="tr">Otomatik iş çalıştı ve arkasını topladı. Çıktısına bak.</span><span data-l="en">The job ran and cleaned up. Check its output.</span></td></tr>
         <tr><td><code>401</code></td><td><span data-l="tr">İmza uymuyor: farklı baytlar ya da farklı anahtar.</span><span data-l="en">Signature mismatch: different bytes or a different key.</span></td></tr>
+        <tr><td>NO OPEN ORDER…</td><td><span data-l="tr">Bu numarada açık sipariş yok. Biniş kartındaki numarayı kullan; yoksa giriş yapıp ödemeyi bir kez dene.</span><span data-l="en">No open order with that number. Use the one on your boarding pass; if there is none, sign in and try to pay once.</span></td></tr>
+        <tr><td>AMOUNT DOES NOT MATCH…</td><td><span data-l="tr">Tutar siparişindekiyle aynı olmalı: seçtiğin bilet türünün fiyatı.</span><span data-l="en">The amount must match your order: the price of the fare you picked.</span></td></tr>
         <tr><td><code>400</code></td><td><span data-l="tr">İmza tamam, gövde eksik ya da yanlış biçimde.</span><span data-l="en">Signature fine; body missing fields or wrong shape.</span></td></tr>
         <tr><td><code>413</code></td><td><span data-l="tr">Gövde çok büyük.</span><span data-l="en">Body too large.</span></td></tr>
         <tr><td><code>200</code></td><td><span data-l="tr">Bilet kesildi. Siteye bak.</span><span data-l="en">Ticket issued. Look at the site.</span></td></tr>

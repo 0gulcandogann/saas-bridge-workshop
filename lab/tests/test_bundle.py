@@ -151,3 +151,20 @@ def test_bundle_compose_config_without_env():
         r = subprocess.run(["docker", "compose", "-f", f"{d}/docker-compose.yml", "config", "-q"],
                            cwd=d, capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
+
+
+def test_bundle_zip_ships_the_offline_help():
+    """make_bundle.sh puts the participant guide in help/ with its own fonts and no paths into the repo."""
+    import subprocess
+    import zipfile
+    root = Path(__file__).resolve().parents[2]
+    subprocess.run(["bash", str(root / "scripts" / "make_bundle.sh")], check=True, capture_output=True)
+    with zipfile.ZipFile(root / "dist" / "sisbridge-lab.zip") as z:
+        names = set(z.namelist())
+        assert {"sisbridge-lab/help/stuck.html", "sisbridge-lab/help/guide.css", "sisbridge-lab/help/guide.js",
+                "sisbridge-lab/help/fonts/bricolage-grotesque.woff2"} <= names
+        page = z.read("sisbridge-lab/help/stuck.html").decode("utf-8")
+        css = z.read("sisbridge-lab/help/guide.css").decode("utf-8")
+    assert "../lab/" not in page and "../lab/" not in css
+    assert not re.search(r'(src|href)="https?://', page)  # nothing is loaded from the network
+    assert "url(http" not in css
