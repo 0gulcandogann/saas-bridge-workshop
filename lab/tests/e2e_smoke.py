@@ -157,7 +157,9 @@ def test_signed_webhook_issues_ticket_visible_on_page():
 
     page = httpx.get(f"{AGENT}/api/ticket", timeout=10.0)
     assert page.status_code == 200
-    assert page.json() == {"ticket": ticket, "available": True}
+    data = page.json()
+    assert data["ticket"] == ticket and data["available"] is True
+    assert any(line.startswith("Root cause") for line in data["postmortem"])  # the reward comes with the ticket
 
     again = _post(raw, _sign(secret, raw))
     assert again.json() == {"status": "already_issued", "ticket": ticket}
