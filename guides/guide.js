@@ -1,12 +1,29 @@
-// Small helpers shared by the guide pages: checklists that remember, copy buttons, tabs, hints, TOC highlight.
+// Shared helpers for the guide pages: TR/EN switch, remembered checklists, copy buttons,
+// tabs, hints, step-by-step stations and the TOC highlight. Nothing leaves the browser.
 (() => {
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window: not remembered */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
   };
+  const root = document.documentElement;
+  const t = (tr, en) => (root.dataset.lang === "en" ? en : tr);
 
-  // Checklists: every <input type=checkbox data-key> remembers its state in this browser.
+  // ---------- language ----------
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  const setLang = (lang) => {
+    root.dataset.lang = lang;
+    root.lang = lang;
+    const title = document.querySelector("title");
+    if (title && title.dataset[lang]) title.textContent = title.dataset[lang];
+    document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
+    store.set("sisbridge-guide:lang", lang);
+    document.dispatchEvent(new Event("langchange"));
+  };
+  setLang(fromUrl === "en" || fromUrl === "tr" ? fromUrl : store.get("sisbridge-guide:lang") || root.dataset.lang || "tr");
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.set)));
+
+  // ---------- checklists ----------
   document.querySelectorAll("[data-checklist]").forEach((list) => {
     const boxes = [...list.querySelectorAll("input[type=checkbox][data-key]")];
     const fill = list.querySelector(".fill"), count = list.querySelector(".count");
@@ -25,40 +42,43 @@
     update();
   });
 
-  // Copy buttons next to every command block.
+  // ---------- copy buttons ----------
   document.querySelectorAll(".cmd").forEach((box) => {
     const pre = box.querySelector("pre");
     const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "copy"; btn.textContent = "Kopyala";
+    btn.type = "button"; btn.className = "copy";
+    const label = () => { btn.textContent = t("Kopyala", "Copy"); btn.classList.remove("done"); };
+    label();
+    document.addEventListener("langchange", label);
     btn.addEventListener("click", async () => {
       const text = [...pre.childNodes].filter((n) => !(n.classList && n.classList.contains("c")))
         .map((n) => n.textContent).join("").replace(/\n{2,}/g, "\n").trim();
-      try { await navigator.clipboard.writeText(text); btn.textContent = "Kopyalandı"; btn.classList.add("done"); }
-      catch (e) { btn.textContent = "Seçip kopyala"; }
-      setTimeout(() => { btn.textContent = "Kopyala"; btn.classList.remove("done"); }, 1600);
+      try { await navigator.clipboard.writeText(text); btn.textContent = t("Kopyalandı", "Copied"); btn.classList.add("done"); }
+      catch (e) { btn.textContent = t("Seçip kopyala", "Select & copy"); }
+      setTimeout(label, 1600);
     });
     box.appendChild(btn);
   });
 
-  // Tabs.
+  // ---------- tabs ----------
   document.querySelectorAll("[role=tablist]").forEach((list) => {
     const tabs = [...list.querySelectorAll("[role=tab]")];
-    const show = (tab) => tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    const show = (tab) => tabs.forEach((x) => {
+      const on = x === tab;
+      x.setAttribute("aria-selected", String(on));
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
     });
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => show(t));
-      t.addEventListener("keydown", (e) => {
+    tabs.forEach((x, i) => {
+      x.addEventListener("click", () => show(x));
+      x.addEventListener("keydown", (e) => {
         const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (d) { const next = tabs[(i + d + tabs.length) % tabs.length]; show(next); next.focus(); }
       });
     });
   });
 
-  // Hints: reveal one step at a time.
+  // ---------- hints ----------
   document.querySelectorAll(".hint button").forEach((b) => {
     const p = b.nextElementSibling;
     p.hidden = true;
@@ -66,7 +86,52 @@
     b.addEventListener("click", () => { p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); });
   });
 
-  // Highlight the section you are reading in the side TOC.
+  // ---------- stations: one step at a time, remembered ----------
+  const route = new Map([...document.querySelectorAll(".route li[data-ring]")].map((li) => [li.dataset.ring, li]));
+  const paintRoute = () => {
+    let nowSet = false;
+    route.forEach((li, ring) => {
+      const done = store.get("sisbridge-guide:done:" + ring) === "1";
+      li.classList.toggle("done", done);
+      li.classList.remove("now");
+      if (!done && !nowSet && ring !== "ticket") { li.classList.add("now"); nowSet = true; }
+    });
+    const ticket = route.get("ticket");
+    if (ticket) ticket.classList.toggle("done", ["r1", "r2", "r3"].every((r) => store.get("sisbridge-guide:done:" + r) === "1"));
+  };
+  document.querySelectorAll(".station[data-ring]").forEach((st) => {
+    const ring = st.dataset.ring;
+    const steps = [...st.querySelectorAll(".step")];
+    const next = st.querySelector("[data-next]"), restart = st.querySelector("[data-restart]"), done = st.querySelector("[data-done]");
+    const reflect = st.querySelector(".reflect");
+    const key = "sisbridge-guide:step:" + ring, doneKey = "sisbridge-guide:done:" + ring;
+    let shown = Math.min(Math.max(parseInt(store.get(key) || "1", 10) || 1, 1), steps.length);
+    const paint = () => {
+      steps.forEach((s, i) => { s.hidden = i >= shown; });
+      next.disabled = shown >= steps.length;
+      next.querySelectorAll("[data-l]").forEach((n) => { n.hidden = false; });
+      const isDone = store.get(doneKey) === "1";
+      done.classList.toggle("done", isDone);
+      done.setAttribute("aria-pressed", String(isDone));
+      if (reflect) reflect.hidden = !isDone;
+      paintRoute();
+    };
+    next.addEventListener("click", () => {
+      shown = Math.min(shown + 1, steps.length);
+      store.set(key, String(shown));
+      paint();
+      steps[shown - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    restart.addEventListener("click", () => { shown = 1; store.set(key, "1"); paint(); });
+    done.addEventListener("click", () => {
+      store.get(doneKey) === "1" ? store.del(doneKey) : store.set(doneKey, "1");
+      paint();
+    });
+    paint();
+  });
+  paintRoute();
+
+  // ---------- TOC highlight ----------
   const links = [...document.querySelectorAll(".toc a")];
   if (links.length && "IntersectionObserver" in window) {
     const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
