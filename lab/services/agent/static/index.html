@@ -202,13 +202,18 @@
      paper disappears and the lines read as white chalk on cobalt; on light sections it multiplies. */
   .venue-photo { margin: 0 0 22px; }
   .venue-photo img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-  .hero-photo { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center bottom;
+  .hero-photo { position: absolute; inset: 0; z-index: -2; background-size: 100% auto; background-repeat: no-repeat; background-position: center bottom;
     filter: invert(1) grayscale(1) contrast(1.15); mix-blend-mode: screen; opacity: 0; transition: opacity .6s; }
   .hero-scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
     background: linear-gradient(90deg, rgba(29, 61, 240, .9) 0%, rgba(29, 61, 240, .55) 38%, rgba(29, 61, 240, 0) 62%); }
-  .has-hero-photo .hero-photo { opacity: .85; }
+  .has-hero-photo .hero-photo { opacity: .72; }
   .has-hero-photo .hero-scrim { opacity: 1; }
   .has-hero-photo .sea { display: none; }
+  @media (max-width: 700px) {
+    .hero-photo { background-size: 210% auto; background-position: 74% bottom; }
+    .has-hero-photo .hero-photo { opacity: 1; }
+    .hero-scrim { display: none; }
+  }
   .route-map figcaption { margin-top: 10px; color: var(--soft); font-size: .88rem; }
   .specs div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); }
   .specs div:first-child { border-top: 2px solid var(--ink); }
