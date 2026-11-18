@@ -159,6 +159,11 @@
   .speakers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; }
   .spk svg { display: block; width: 100%; height: auto; border-radius: 14px; }
   .spk .mono-i { font: 800 118px/1 var(--sans); font-stretch: 75%; letter-spacing: -.04em; }
+  /* Optional pen portraits (static/img/speakers/<name>.webp): ink multiplied onto a tinted tile. */
+  .spk .ink { display: none; aspect-ratio: 1; border-radius: 14px; overflow: hidden; }
+  .spk .ink img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+  .spk.has-ink svg { display: none; }
+  .spk.has-ink .ink { display: block; }
   .spk h3 { margin-top: 14px; font: 800 1.35rem/1.1 var(--sans); letter-spacing: -.01em; }
   .spk p { margin-top: 3px; color: var(--soft); font-size: .95rem; line-height: 1.4; }
   .spk .kind { display: inline-block; margin-top: 10px; padding: 2px 12px; border-radius: 12px; background: #fff; color: var(--cobalt-deep); font-size: .8rem; font-weight: 700; }
@@ -1115,12 +1120,21 @@
     img.src = "/static/img/venue.webp";
   }
 
+  const INK_TINTS = ["#ffffff", "#e3e8ff", "#fff1cc", "#d4f2e6"];
   function renderSpeakers() {
     const grid = $("speakers-grid");
     grid.replaceChildren();
     for (const [name, role, kind, host] of SPEAKERS) {
       const card = el("article", "spk");
       card.appendChild(portrait(name, !!host));
+      const ink = el("div", "ink"), img = new Image();
+      img.alt = name;
+      img.decoding = "async";
+      ink.style.background = host ? "#ffd6e6" : INK_TINTS[hash(name) % INK_TINTS.length];
+      img.onload = () => card.classList.add("has-ink");
+      img.src = "/static/img/speakers/" + name.toLowerCase().replace(/[^a-z]+/g, "-") + ".webp";
+      ink.appendChild(img);
+      card.appendChild(ink);
       card.appendChild(el("h3", "", name));
       card.appendChild(el("p", "", role));
       card.appendChild(el("span", "kind", kind));

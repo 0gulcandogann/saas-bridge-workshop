@@ -34,6 +34,12 @@
   h1 { margin: 0; font: 800 clamp(2.6rem, 7vw, 4rem)/.92 var(--sans); font-stretch: 78%; letter-spacing: -.02em; }
   .intro { margin: 14px 0 0; max-width: 52ch; color: #cfd8ff; font-size: 1.08rem; }
   .band svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 130px; }
+  /* Optional pen drawing (static/img/setup.webp): black ink turned into white lines on cobalt. */
+  .band-art { position: absolute; z-index: 0; right: max(0px, calc(50% - 640px)); bottom: 70px; width: min(46vw, 560px); aspect-ratio: 4 / 3;
+    background: no-repeat right bottom / contain; filter: invert(1) grayscale(1) contrast(1.15); mix-blend-mode: screen; opacity: 0; transition: opacity .6s; }
+  .has-art .band-art { opacity: .8; }
+  .has-art .band svg { display: none; }
+  @media (max-width: 760px) { .band-art { display: none; } }
   main { position: relative; z-index: 2; max-width: 760px; margin: -72px auto 0; padding: 0 clamp(16px, 4vw, 32px) calc(56px + env(safe-area-inset-bottom)); }
   .card { padding: clamp(20px, 4vw, 32px); border-radius: 22px; background: #fff; box-shadow: 0 24px 50px rgba(13, 19, 48, .12); }
   .card + .card { margin-top: 18px; }
@@ -79,6 +85,7 @@
   <a class="back" href="/">Back to the summit</a>
 </header>
 <section class="band">
+  <div class="band-art" id="band-art" aria-hidden="true"></div>
   <div class="band-in">
     <h1 data-t="setup.title"></h1>
     <p class="intro" data-t="setup.intro"></p>
@@ -253,6 +260,9 @@
       keyRemove.disabled = false;
     }
   });
+  const art = new Image();
+  art.onload = () => { $("band-art").style.backgroundImage = "url('/static/img/setup.webp')"; document.body.classList.add("has-art"); };
+  art.src = "/static/img/setup.webp";
   const FALLBACK = {
     "setup.title": "Setup check",
     "setup.checking": "Checking...",

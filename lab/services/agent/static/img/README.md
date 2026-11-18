@@ -8,3 +8,5 @@ Black ink on white paper. The site looks complete without these: on the hero the
 | `hero.webp` | Behind the hero, replaces the line-art bridge | 2400×1030 (21:9), under 400 KB |
 
 Convert with: `cwebp -q 80 -resize 1600 0 input.png -o venue.webp`
+| `setup.webp` | Setup page, right side of the blue band | 1200×900 (4:3), under 200 KB |
+| `speakers/<name>.webp` | Speaker tiles, e.g. `mira-kovacs.webp`, `automation-oktay.webp` | 600×600, under 60 KB each |
