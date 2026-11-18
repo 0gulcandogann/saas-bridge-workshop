@@ -197,12 +197,17 @@
   /* venue */
   .venue { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 80px); align-items: center; }
   .route-map svg { display: block; width: 100%; height: auto; }
-  /* Optional photos: they appear only when the file exists in /static/img (see static/img/README.md). */
-  .venue-photo { margin: 0 0 22px; border-radius: 18px; overflow: hidden; background: var(--foam); aspect-ratio: 16 / 9; }
-  .venue-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .hero-photo { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center 70%; opacity: 0; transition: opacity .6s; }
-  .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(29, 61, 240, .92) 0%, rgba(29, 61, 240, .55) 55%, rgba(29, 61, 240, .25) 100%); }
-  .has-hero-photo .hero-photo { opacity: 1; }
+  /* Optional pen drawings: black ink on white paper, in /static/img (see static/img/README.md).
+     They only appear when the file exists. On the hero the ink is inverted and screened, so the
+     paper disappears and the lines read as white chalk on cobalt; on light sections it multiplies. */
+  .venue-photo { margin: 0 0 22px; }
+  .venue-photo img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .hero-photo { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center bottom;
+    filter: invert(1) grayscale(1) contrast(1.15); mix-blend-mode: screen; opacity: 0; transition: opacity .6s; }
+  .hero-scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(29, 61, 240, .9) 0%, rgba(29, 61, 240, .55) 38%, rgba(29, 61, 240, 0) 62%); }
+  .has-hero-photo .hero-photo { opacity: .85; }
+  .has-hero-photo .hero-scrim { opacity: 1; }
   .has-hero-photo .sea { display: none; }
   .route-map figcaption { margin-top: 10px; color: var(--soft); font-size: .88rem; }
   .specs div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); }
@@ -497,6 +502,7 @@
 <main id="top">
   <section class="hero">
     <div class="hero-photo" id="hero-photo" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
     <div class="hero-grid">
       <div class="hero-copy">
         <p class="live" data-t="page.on_sale"></p>
@@ -648,7 +654,7 @@
       <p class="lede">Fogbank Hall sits at the foot of the bridge on the European shore. Follow the lamps.</p>
       <div class="venue">
         <div>
-        <figure class="venue-photo" id="venue-photo" hidden><img alt="Fogbank Hall at the foot of the bridge, at dusk" decoding="async"></figure>
+        <figure class="venue-photo" id="venue-photo" hidden><img alt="Pen drawing of Fogbank Hall at the foot of the bridge" decoding="async"></figure>
         <figure class="route-map">
           <svg viewBox="0 78 560 126" role="img" aria-label="Route: Bridgeside metro, four minutes on foot to Fogbank Hall, then six minutes on foot to Pier 4 and the ferry">
             <path d="M70 112H490" stroke="#dcebf3" stroke-width="6" stroke-linecap="round"/>
@@ -1094,7 +1100,7 @@
     return s;
   }
 
-  // Photos are optional extras: nothing changes unless the file is present.
+  // Pen drawings are optional extras: nothing changes unless the file is present.
   function loadPhotos() {
     const hero = new Image();
     hero.onload = () => { $("hero-photo").style.backgroundImage = "url('/static/img/hero.webp')"; document.body.classList.add("has-hero-photo"); };

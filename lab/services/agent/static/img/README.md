@@ -1,6 +1,6 @@
-# Optional photos
+# Optional pen drawings
 
-The site looks complete without these. Drop a file here with the exact name and it appears on the next page load (rebuild the agent image for the bundle).
+Black ink on white paper. The site looks complete without these: on the hero the ink is inverted to white lines on cobalt, in the venue section it sits on the light background. Drop a file here with the exact name and it appears on the next page load (rebuild the agent image for the bundle).
 
 | File | Where it shows | Size |
 |---|---|---|
