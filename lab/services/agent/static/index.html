@@ -130,6 +130,21 @@
   @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-40px -40px -60px -40px); } }
   @keyframes thud { from { transform: translateX(50%) rotate(-10deg) scale(2.3); opacity: 0; } }
   .t-status { margin: 22px auto 0; min-height: 3em; max-width: 440px; text-align: center; color: #fff; outline: none; transform: rotate(-2.2deg); }
+  .has-hero-photo .t-status:not(:empty) { width: fit-content; min-height: 0; padding: 8px 16px; border-radius: 14px; background: rgba(18, 41, 168, .82); }
+
+  /* postmortem: appears under the hero once a ticket exists */
+  .pm { background: var(--ink); color: var(--foam); }
+  .pm .sec { padding-top: 72px; padding-bottom: 72px; }
+  .pm-card { max-width: 760px; padding: clamp(22px, 4vw, 40px); border: 1.5px solid rgba(220, 235, 243, .22); border-radius: 22px; }
+  .pm-head { color: #8ea3b4; font: 600 .86rem/1.4 var(--mono); }
+  .pm h2 { margin: 10px 0 18px; color: #fff; font: 800 clamp(2rem, 5vw, 3.2rem)/.95 var(--sans); font-stretch: 80%; letter-spacing: -.02em; }
+  .pm ol { margin: 0; padding: 0; list-style: none; counter-reset: pm; display: grid; gap: 10px; }
+  .pm li { counter-increment: pm; display: grid; grid-template-columns: 34px 1fr; font-size: 1.05rem; }
+  .pm li::before { content: counter(pm); color: var(--tulip); font-weight: 800; }
+  .pm .root { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgba(220, 235, 243, .25); color: #fff; font-weight: 700; font-size: 1.1rem; }
+  .pm .motto { margin-top: 18px; display: grid; gap: 4px; }
+  .pm .motto s { color: #8ea3b4; }
+  .pm .motto b { color: var(--tulip); font: 800 clamp(1.4rem, 3.4vw, 2rem)/1.1 var(--sans); font-stretch: 82%; }
   .t-status[data-tone="bad"] { color: var(--tulip-soft); font-weight: 700; }
 
   .sea { position: absolute; left: 0; bottom: 0; width: 100%; height: 250px; z-index: -1; display: block; }
@@ -576,6 +591,18 @@
     </svg>
   </section>
 
+  <section class="pm" id="postmortem" hidden aria-labelledby="pm-title">
+    <div class="sec">
+      <div class="pm-card">
+        <div class="pm-head" id="pm-head"></div>
+        <h2 id="pm-title">What just happened</h2>
+        <ol id="pm-list"></ol>
+        <p class="root" id="pm-root"></p>
+        <div class="motto"><s id="pm-old"></s><b id="pm-new"></b></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="about">
     <div class="sec">
       <div class="about">
@@ -885,6 +912,8 @@
     "page.see_tickets": "See tickets", "page.tickets_heading": "Choose your ticket", "page.buy": "Buy ticket",
     "page.ticket_none": "Not ticketed yet", "page.support_cta": "Trouble with your order? Ask SaaSBot 💬",
     "page.card_declined": "Your card was declined. For SisBridge support: SaaSBot 💬",
+    "page.order_pending": "Order {order} is waiting for payment. Ask SaaSBot 💬",
+    "page.order_saved": "Your order {order} is saved and waiting for payment. Questions? Ask SaaSBot.",
     "page.ticket_issued": "🎟️ Ticket issued! See you at SisBridge Summit '26, {attendee}!",
     "page.ticket_unavailable": "Ticket status is unavailable right now. Please try again in a moment.",
     "page.stamp_declined": "Declined", "page.stamp_paid": "Paid?", "page.paying": "Charging your card…",
@@ -1186,7 +1215,8 @@
   const pass = $("ticket"), passWrap = $("pass-wrap"), tName = $("t-name"), tNo = $("t-no"), stamp = $("stamp"), status = $("t-status");
   const dlg = $("checkout");
   let issued = null;      // the latest ticket, once there is one
-  let declined = false;   // the visitor tried to pay in this tab
+  let declined = false;   // the visitor tried to pay (in this tab, or an order of theirs is waiting)
+  let order = null;       // the signed-in visitor's open order, if any
   let available = true;
 
   function renderTicket(animate) {
@@ -1212,9 +1242,11 @@
       return;
     }
     setText(tName, t("page.ticket_none"));
-    setText(tNo, "SB26-······");
+    const pending = state === "declined" && order && order.status === "pending";
+    setText(tNo, pending ? String(order.order_id) : "SB26-······");
     setText(stamp, state === "declined" ? t("page.stamp_declined") : "");
     setText(status, !available ? t("page.ticket_unavailable")
+      : pending ? t("page.order_pending", { order: String(order.order_id) })
       : state === "declined" ? t("page.card_declined") : t("page.support_cta"));
   }
 
@@ -1234,12 +1266,32 @@
       const res = await fetch("/api/ticket");
       const data = await res.json();
       available = res.ok && data.available !== false;
+      if (available && "order" in data) {  // signed in: this visitor's own order and ticket
+        order = data.order && typeof data.order === "object" ? data.order : null;
+        declined = !!(order && order.status === "pending") || (declined && !!order);
+      }
+      renderPostmortem(available && data.ticket ? data.postmortem : null);
       if (available && data.ticket) { setIssued(data.ticket, animate); return; }
-      if (available && issued) issued = null;  // the ticket office was reset
+      if (available && issued) issued = null;  // the ticket office was reset, or this account has none
     } catch (e) {
       available = false;
     }
     renderTicket(false);
+  }
+
+  // The incident report: shown under the hero once there is a ticket (the server only sends it then).
+  function renderPostmortem(lines) {
+    const box = $("postmortem");
+    if (!Array.isArray(lines) || !lines.length) { box.hidden = true; return; }
+    const text = lines.map(String);
+    const strip = (l) => l.replace(/^(Old|New) motto:\s*/, "").replace(/^"|"$/g, "");
+    setText($("pm-head"), text[0] || "");
+    const list = $("pm-list");
+    list.replaceChildren(...text.filter((l) => /^\d+\.\s/.test(l)).map((l) => el("li", "", l.replace(/^\d+\.\s*/, ""))));
+    setText($("pm-root"), text.find((l) => l.startsWith("Root cause")) || "");
+    setText($("pm-old"), strip(text.find((l) => l.startsWith("Old motto")) || ""));
+    setText($("pm-new"), strip(text.find((l) => l.startsWith("New motto")) || ""));
+    box.hidden = false;
   }
 
   function watchTickets() {
@@ -1247,7 +1299,7 @@
     // Catch up on anything issued while disconnected (EventSource reconnects by itself).
     es.addEventListener("open", () => loadTicket(true));
     es.addEventListener("ticket", (ev) => {
-      try { available = true; setIssued(JSON.parse(ev.data), true); } catch (e) { /* malformed */ }
+      loadTicket(true);  // tickets are per account: ask for ours instead of trusting the broadcast
     });
   }
 
@@ -1321,7 +1373,7 @@
     setText($("card-holder"), e.target.value.trim().toUpperCase() || "YOUR NAME");  // CSS ellipsis trims long names
   });
 
-  coForm.addEventListener("submit", (e) => {
+  coForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (busy) return;
     if (!validate()) return;
@@ -1329,18 +1381,22 @@
     const pay = $("co-pay"), label = pay.textContent;
     pay.disabled = true;
     pay.replaceChildren(el("span", "spin"), document.createTextNode(t("page.paying") || "Charging your card…"));
-    setTimeout(() => {
-      busy = false;
-      pay.disabled = false;
-      pay.textContent = label;
-      if (issued) return;
-      declined = true;
-      renderTicket(false);
-      $("co-review").hidden = true;
-      $("co-declined").hidden = false;
-      setText($("co-declined-help"), t("page.support_cta"));
-      $("co-declined-title").focus();
-    }, 1700);
+    // Only the fare goes to the server; it opens an order. Name, email and the card stay in this page.
+    const [res] = await Promise.all([
+      api("/api/orders", { tier: tierSel.value }).catch(() => null),
+      new Promise((r) => setTimeout(r, 1700)),
+    ]);
+    busy = false;
+    pay.disabled = false;
+    pay.textContent = label;
+    if (issued) return;
+    if (res && res.ok && res.data.order) order = res.data.order;
+    declined = true;
+    renderTicket(false);
+    $("co-review").hidden = true;
+    $("co-declined").hidden = false;
+    setText($("co-declined-help"), order ? t("page.order_saved", { order: String(order.order_id) }) : t("page.support_cta"));
+    $("co-declined-title").focus();
   });
   $("co-retry").addEventListener("click", () => { showReview(); $("co-pay").focus({ preventScroll: true }); });
   $("co-ask").addEventListener("click", () => { dlg.close(); openChat(true); });
@@ -1446,6 +1502,7 @@
       }
       account = r.data.user;
       renderAccount();
+      loadTicket(false);
       const next = afterSignIn;
       afterSignIn = null;
       si.close();
@@ -1476,6 +1533,8 @@
     try { await api("/api/account/logout"); } catch (e) { /* the cookie expires anyway */ }
     account = null;
     renderAccount();
+    order = null; declined = false;
+    loadTicket(false);
     $("signin-open").focus();
   });
   fetch("/api/account/me", { credentials: "same-origin" })

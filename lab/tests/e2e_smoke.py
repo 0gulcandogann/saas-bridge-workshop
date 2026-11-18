@@ -60,7 +60,12 @@ def _sign(secret: str, raw: bytes) -> str:
 
 
 def _order(**extra) -> tuple[str, bytes]:
-    order_id = f"e2e-{uuid.uuid4().hex}"
+    # A ticket needs an open order: open one the way the site does when someone presses Pay.
+    r = httpx.post(f"{TICKETS}/api/orders", json={"account": f"e2e-{uuid.uuid4().hex[:8]}@example.com",
+                                                   "name": "E2E Visitor", "tier": "pro", "amount": 149},
+                   timeout=10.0)
+    r.raise_for_status()
+    order_id = r.json()["order"]["order_id"]
     body = {"order_id": order_id, "amount": 149, "status": "paid", **extra}
     return order_id, json.dumps(body).encode("utf-8")
 

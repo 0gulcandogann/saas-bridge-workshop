@@ -77,6 +77,10 @@ class RegisterRequest(BaseModel):
     remember: bool = True
 
 
+class OrderRequest(BaseModel):
+    tier: str
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
@@ -306,6 +310,17 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                         max_age=30 * 86400 if remember else None)
         return resp
 
+    def current_user(request: Request) -> dict | None:
+        """The signed-in visitor, or None (also when the account store cannot be opened)."""
+        token = request.cookies.get(SESSION_COOKIE)
+        if not token:
+            return None
+        try:
+            return get_accounts().user_for(token)
+        except Exception:  # noqa: BLE001 - a broken store must not break the ticket page
+            log.exception("could not read the account store")
+            return None
+
     @app.get("/api/account/me")
     async def account_me(request: Request):
         return {"user": get_accounts().user_for(request.cookies.get(SESSION_COOKIE))}
@@ -383,21 +398,62 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         reset_router()
         return {"ok": True, "key_source": key_source()}
 
+    def tier_prices() -> dict[str, float]:
+        """Prices come from the page copy (page.tier_<id>_price), so the site and the server never disagree."""
+        out = {}
+        for k, v in tr().items():
+            m = re.fullmatch(r"page\.tier_([a-z]+)_price", k)
+            if m:
+                digits = re.sub(r"[^0-9.]", "", str(v))
+                if digits:
+                    out[m.group(1)] = float(digits)
+        return out
+
     @app.get("/api/ticket")
-    async def ticket():
-        """Latest issued ticket from the ticket office; 503 with a neutral body if it is unavailable."""
+    async def ticket(request: Request):
+        """Signed in: your own order and ticket. Signed out: the latest ticket.
+        503 with a neutral body if the ticket office is unavailable."""
         unavailable = JSONResponse({"ticket": None, "available": False}, status_code=503)
+        user = current_user(request)
+        params = {"account": user["email"]} if user else None
         try:
-            resp = await get_tickets_client().get(f"{tickets_base()}/api/ticket", timeout=TICKET_TIMEOUT)
+            resp = await get_tickets_client().get(f"{tickets_base()}/api/ticket", params=params, timeout=TICKET_TIMEOUT)
             data = resp.json() if resp.status_code == 200 else None
         except (httpx.HTTPError, ValueError):
             return unavailable
         if not isinstance(data, dict) or "ticket" not in data:
             return unavailable
-        t = data["ticket"]
-        if t is not None and not isinstance(t, dict):
+        t, o = data["ticket"], data.get("order")
+        if (t is not None and not isinstance(t, dict)) or (o is not None and not isinstance(o, dict)):
             return unavailable
-        return {"ticket": t, "available": True}
+        out = {"ticket": t, "available": True}
+        if user:
+            out["order"] = o
+        if t is not None:  # the postmortem is the reward: it only shows once a ticket exists
+            out["postmortem"] = list(tr().get("postmortem.lines") or [])
+        return out
+
+    @app.post("/api/orders")
+    async def create_order(req: OrderRequest, request: Request):
+        """Pressing Pay opens an order for the signed-in visitor (only the fare is sent; name, email and
+        card stay in the page). The test card is then declined, so the order waits for its payment."""
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        user = current_user(request)
+        if not user:
+            return JSONResponse({"error": "signin"}, status_code=401)
+        amount = tier_prices().get(req.tier)
+        if amount is None:
+            return JSONResponse({"error": "tier"}, status_code=400)
+        body = {"account": user["email"], "name": user["name"][:60], "tier": req.tier, "amount": amount}
+        try:
+            resp = await get_tickets_client().post(f"{tickets_base()}/api/orders", json=body, timeout=TICKET_TIMEOUT)
+            data = resp.json() if resp.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            data = None
+        if not isinstance(data, dict) or not isinstance(data.get("order"), dict):
+            return JSONResponse({"error": "unavailable"}, status_code=503)
+        return {"order": data["order"]}
 
     @app.get("/api/ticket/events")
     async def ticket_events():

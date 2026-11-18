@@ -68,16 +68,20 @@
     "count_days": "days",
     "count_hours": "hours",
     "count_minutes": "min",
-    "count_seconds": "sec"
+    "count_seconds": "sec",
+    "order_pending": "Order {order} is waiting for payment. Ask SaaSBot 💬",
+    "order_saved": "Your order {order} is saved and waiting for payment. Questions? Ask SaaSBot."
   },
   "office": {
     "bad_signature": "INVALID SIGNATURE. NO TICKET.",
     "bad_request": "BROKEN REQUEST. NO TICKET.",
-    "too_large": "REQUEST TOO LARGE. NO TICKET."
+    "too_large": "REQUEST TOO LARGE. NO TICKET.",
+    "unknown_order": "NO OPEN ORDER WITH THAT NUMBER. NO TICKET.",
+    "amount_mismatch": "AMOUNT DOES NOT MATCH THE ORDER. NO TICKET."
   },
   "ops": {
     "motd": "SisBridge Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# Every manual task is a bug.\n",
-    "webhook_note": "Ticket office payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells the ticket office, and the ticket office\nissues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.\n\n  Endpoint:  POST http://tickets:8000/api/webhook/payment\n  Header:    X-SisBridge-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\"),\n             attendee (optional: the name printed on the ticket, at most 60 characters)\n\nAlso mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
+    "webhook_note": "Ticket office payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells the ticket office, and the ticket office\nissues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.\n\n  Endpoint:  POST http://tickets:8000/api/webhook/payment\n  Header:    X-SisBridge-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\"),\n             attendee (optional: the name printed on the ticket, at most 60 characters)\n  order_id:  the customer's open order number (SB26-ORD-…). The site opens one when\n             they press Pay; it shows on their boarding pass while the payment is pending.\n  amount:    must match that order exactly, or the office refuses the payment.\n\nAlso mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
   },
   "postmortem": {
     "lines": [

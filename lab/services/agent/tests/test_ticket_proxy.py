@@ -28,7 +28,9 @@ async def test_ticket_proxy_success_uses_tickets_url():
     c = make(handler, env={"TICKETS_URL": "http://box.test:9000/"})
     r = await c.get("/api/ticket")
     assert r.status_code == 200
-    assert r.json() == {"ticket": TICKET, "available": True}
+    data = r.json()
+    assert data["ticket"] == TICKET and data["available"] is True
+    assert set(data) == {"ticket", "available", "postmortem"}  # the postmortem rides along once a ticket exists
     assert seen == ["http://box.test:9000/api/ticket"]
 
 

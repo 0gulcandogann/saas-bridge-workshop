@@ -1,0 +1,90 @@
+"""Pressing Pay opens an order at the ticket office for the signed-in visitor; /api/ticket is per account."""
+import json
+
+import httpx
+
+from saasbot.accounts import AccountStore
+from saasbot.app import create_app
+
+from conftest import STORY_PATH
+
+ORDER = {"order_id": "SB26-ORD-ABC123", "tier": "pro", "amount": 149.0, "status": "pending",
+         "created_at": "2026-12-02T09:00:00+00:00"}
+
+
+def make(tmp_path, handler):
+    upstream = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    store = AccountStore(tmp_path / "accounts.sqlite")
+    app = create_app(story_path=STORY_PATH, env={}, tickets_client=upstream, accounts=store)
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
+
+
+async def sign_up(c):
+    r = await c.post("/api/account/register", json={"name": "Ada Lovelace", "email": "ada@example.com",
+                                                    "password": "correct horse 1"})
+    assert r.status_code == 200
+
+
+async def test_order_needs_sign_in(tmp_path):
+    c = make(tmp_path, lambda req: httpx.Response(500))
+    r = await c.post("/api/orders", json={"tier": "pro"})
+    assert r.status_code == 401 and r.json() == {"error": "signin"}
+
+
+async def test_order_sends_only_account_name_tier_and_server_price(tmp_path):
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, json={"order": ORDER})
+
+    c = make(tmp_path, handler)
+    await sign_up(c)
+    r = await c.post("/api/orders", json={"tier": "pro", "amount": 1})  # a client-sent amount is ignored
+    assert r.status_code == 200 and r.json() == {"order": ORDER}
+    assert seen == [{"account": "ada@example.com", "name": "Ada Lovelace", "tier": "pro", "amount": 149.0}]
+
+
+async def test_unknown_tier_and_cross_site(tmp_path):
+    c = make(tmp_path, lambda req: httpx.Response(200, json={"order": ORDER}))
+    await sign_up(c)
+    assert (await c.post("/api/orders", json={"tier": "vip"})).status_code == 400
+    r = await c.post("/api/orders", json={"tier": "pro"}, headers={"Origin": "http://evil.example"})
+    assert r.status_code == 403
+
+
+async def test_order_office_down_503(tmp_path):
+    def handler(req):
+        raise httpx.ConnectError("down")
+
+    c = make(tmp_path, handler)
+    await sign_up(c)
+    assert (await c.post("/api/orders", json={"tier": "pro"})).status_code == 503
+
+
+async def test_ticket_is_per_account_when_signed_in(tmp_path):
+    seen = []
+
+    def handler(req):
+        seen.append(str(req.url))
+        return httpx.Response(200, json={"ticket": None, "order": ORDER})
+
+    c = make(tmp_path, handler)
+    assert (await c.get("/api/ticket")).json() == {"ticket": None, "available": True}  # signed out: no order field
+    await sign_up(c)
+    assert (await c.get("/api/ticket")).json() == {"ticket": None, "order": ORDER, "available": True}
+    assert seen == ["http://tickets:8000/api/ticket", "http://tickets:8000/api/ticket?account=ada%40example.com"]
+
+
+async def test_postmortem_only_comes_with_a_ticket(tmp_path):
+    from conftest import STORY_PATH as _  # noqa: F401
+    ticket = {"ticket_id": "SB26-ABC123", "attendee": "Ada", "order_id": "SB26-ORD-ABC123", "amount": 149,
+              "issued_at": "2026-12-02T09:00:00+00:00"}
+    state = {"ticket": None}
+    c = make(tmp_path, lambda req: httpx.Response(200, json={"ticket": state["ticket"]}))
+    assert "postmortem" not in (await c.get("/api/ticket")).json()
+    story = (await c.get("/api/story")).json()
+    assert not any(k.startswith("postmortem") for k in story)
+    state["ticket"] = ticket
+    pm = (await c.get("/api/ticket")).json()["postmortem"]
+    assert any(line.startswith("Root cause") for line in pm)

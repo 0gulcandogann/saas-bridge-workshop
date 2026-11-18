@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from pydantic import BaseModel, Field
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -76,6 +77,15 @@ def new_ticket_id() -> str:
     return TICKET_PREFIX + "".join(secrets.choice(_ID_ALPHABET) for _ in range(6))
 
 
+ORDER_PREFIX = "SB26-ORD-"
+ACCOUNT_MAX_CHARS = 254
+TIER_MAX_CHARS = 32
+
+
+def new_order_id() -> str:
+    return ORDER_PREFIX + "".join(secrets.choice(_ID_ALPHABET) for _ in range(6))
+
+
 async def sse_frames(q: asyncio.Queue, heartbeat: float = HEARTBEAT_SECONDS):
     """SSE frames: a hello comment, then one `ticket` event per issuance, keep-alive comments in between."""
     yield ": hello\n\n"
@@ -101,6 +111,14 @@ def _is_number(v) -> bool:
         return False
 
 
+class OrderRequest(BaseModel):
+    """Created by the summit site when a signed-in visitor tries to pay; the card is then declined."""
+    account: str = Field(min_length=3, max_length=ACCOUNT_MAX_CHARS)
+    name: str = Field(min_length=1, max_length=ATTENDEE_MAX_CHARS)
+    tier: str = Field(min_length=1, max_length=TIER_MAX_CHARS)
+    amount: float = Field(gt=0, lt=100000)
+
+
 def create_app(secrets_dir=None, story_path=None) -> FastAPI:
     """Secrets are read on the first webhook request; /secrets is not needed at import time."""
     app = FastAPI(title="SisBridge ticket office", docs_url=None, redoc_url=None, openapi_url=None)
@@ -108,6 +126,8 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
     spath = Path(story_path) if story_path else default_story_path()
     broadcaster = Broadcaster()
     issued: dict[str, dict] = {}  # order_id -> ticket; in-memory is enough for a local lab
+    orders: dict[str, dict] = {}  # order_id -> order (pending until a valid payment arrives)
+    by_account: dict[str, dict] = {}  # account -> {"order": latest order id, "ticket": latest ticket}
     state: dict = {"latest": None}
     app.state.broadcaster = broadcaster
 
@@ -134,9 +154,34 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
     async def healthz():
         return {"ok": True}
 
+    def public_order(o: dict | None) -> dict | None:
+        if o is None:
+            return None
+        return {k: o[k] for k in ("order_id", "tier", "amount", "status", "created_at")}
+
     @app.get("/api/ticket")
-    async def ticket():
-        return {"ticket": state["latest"]}
+    async def ticket(account: str | None = None):
+        if account is None:
+            return {"ticket": state["latest"]}
+        mine = by_account.get(account.strip().lower(), {})
+        return {"ticket": mine.get("ticket"), "order": public_order(orders.get(mine.get("order", "")))}
+
+    @app.post("/api/orders")
+    async def create_order(req: OrderRequest):
+        account = req.account.strip().lower()
+        mine = by_account.setdefault(account, {})
+        current = orders.get(mine.get("order", ""))
+        if current and current["status"] == "pending" and current["tier"] == req.tier and current["amount"] == req.amount:
+            return {"order": public_order(current)}
+        if current and current["status"] == "pending":
+            current["status"] = "cancelled"
+        o = {"order_id": new_order_id(), "account": account, "name": req.name.strip(), "tier": req.tier,
+             "amount": req.amount, "status": "pending",
+             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        orders[o["order_id"]] = o
+        mine["order"] = o["order_id"]
+        log.info("order %s opened (%s, %s)", o["order_id"], o["tier"], o["amount"])
+        return {"order": public_order(o)}
 
     @app.post("/api/webhook/payment")
     async def payment(request: Request):
@@ -173,14 +218,23 @@ def create_app(secrets_dir=None, story_path=None) -> FastAPI:
             return error("office.bad_request", 400)
         if order_id in issued:
             return {"status": "already_issued", "ticket": issued[order_id]}
+        order = orders.get(order_id)
+        if order is None or order["status"] != "pending":
+            log.warning("payment webhook rejected: no open order %s", order_id[:40])
+            return error("office.unknown_order", 400)
+        if float(amount) != float(order["amount"]):
+            log.warning("payment webhook rejected: amount does not match order %s", order_id)
+            return error("office.amount_mismatch", 400)
         t = {
             "ticket_id": new_ticket_id(),
-            "attendee": (attendee or "").strip() or default_attendee(),
+            "attendee": (attendee or "").strip() or order["name"] or default_attendee(),
             "order_id": order_id,
             "amount": amount,
             "issued_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         issued[order_id] = t
+        order["status"] = "paid"
+        by_account.setdefault(order["account"], {})["ticket"] = t
         state["latest"] = t
         broadcaster.publish(t)
         log.info("ticket %s issued for order %s", t["ticket_id"], order_id)
