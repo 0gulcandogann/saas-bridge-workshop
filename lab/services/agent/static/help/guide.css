@@ -329,3 +329,6 @@ details.fix > div p + p, details.fix > div p + .cmd { margin-top: 8px; }
   .route.stuck a > span:not(.dot), .route.stuck a > b { display: none; }
   .route.stuck li + li::before { right: calc(50% + 18px); width: calc(100% - 36px); }
 }
+details.fix.catch { margin: 0 24px 18px; padding: 0 16px; border: 1.5px dashed var(--line); border-radius: 14px; background: var(--paper); }
+details.fix.catch:last-of-type { border-bottom: 1.5px dashed var(--line); }
+details.fix.catch summary { font-size: .95rem; }

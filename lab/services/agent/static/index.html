@@ -340,6 +340,7 @@
   .msg { max-width: 86%; padding: 10px 15px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
   .msg.me { align-self: flex-end; background: var(--cobalt); color: #fff; border-bottom-right-radius: 5px; }
+  .msg code { font: .88em var(--mono); padding: 1px 5px; border-radius: 6px; background: var(--foam); }
   .msg .who { display: block; font-size: .7rem; font-weight: 700; opacity: .65; margin-bottom: 2px; }
   .badge-fast { display: inline-block; margin-left: 6px; font-size: .7rem; background: var(--tulip); color: var(--ink); border-radius: 8px; padding: 0 6px; vertical-align: middle; }
   .dots { display: inline-flex; gap: 4px; padding: 6px 0 2px; }
@@ -820,7 +821,7 @@
   <div class="co">
     <div class="co-main">
       <div class="co-head">
-        <h2 id="co-title">Check in</h2>
+        <h2 id="co-title">Checkout</h2>
         <button class="x" type="button" id="co-close" aria-label="Close checkout">&#10005;</button>
       </div>
       <div class="notice">
@@ -991,10 +992,20 @@
   $("foot-chat").addEventListener("click", () => openChat(true));
 
   // ---------- chat ----------
+  // Bot replies may use **bold** and `code`. Render just those, with DOM nodes only (never as HTML).
+  function appendLight(node, text) {
+    for (const part of String(text).split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/)) {
+      if (!part) continue;
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) node.appendChild(el("strong", "", part.slice(2, -2)));
+      else if (part.startsWith("`") && part.endsWith("`") && part.length > 2) node.appendChild(el("code", "", part.slice(1, -1)));
+      else node.appendChild(document.createTextNode(part));
+    }
+  }
   function addMsg(role, text, cached) {
     const m = el("div", "msg " + (role === "user" ? "me" : "bot"));
     m.appendChild(el("span", "who", role === "user" ? t("ui.you") : t("ui.bot_name")));
-    m.appendChild(document.createTextNode(text));
+    if (role === "user") m.appendChild(document.createTextNode(text));
+    else appendLight(m, text);
     if (cached) {
       const b = el("span", "badge-fast", "⚡");
       b.title = t("ui.cached_badge");

@@ -4,4 +4,5 @@ SisBridge Ops Terminal — maintenance team only.
 # TODO: move the state somewhere safe at some point — Oktay
 # cron runs terraform every minute, no manual intervention needed — Oktay
 # I didn't give the maint user write access, what could possibly go wrong — Oktay
+# ~/ctf is the maint scratch folder, keep your notes there — Oktay
 # Every manual task is a bug.

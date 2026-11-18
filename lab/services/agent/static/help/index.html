@@ -38,7 +38,7 @@
     <h2><span class="n">00</span><span data-l="tr">Başlamadan</span><span data-l="en">Before you start</span></h2>
     <div class="rules">
       <div><b data-l="tr">Görev</b><b data-l="en">Mission</b><span data-l="tr">SisBridge Summit '26'ya ödemeden bilet almak. Önce hesap aç ve ödemeyi dene: kart reddedilir ama biniş kartında sana özel bir sipariş numarası (<code>SB26-ORD-…</code>) belirir. Bilet, pembe kartta senin adınla belirince bitti.</span><span data-l="en">Get a SisBridge Summit '26 ticket without paying. First create an account and try to pay: the card is declined, but your boarding pass shows your own order number (<code>SB26-ORD-…</code>). You're done when the pink card shows a ticket with your name.</span></div>
-      <div><b data-l="tr">Oyun alanı</b><b data-l="en">Playing field</b><span data-l="tr">Tarayıcı ve terminal. Docker'ın içine girmek (<code>docker compose exec</code>) oyunun dışında.</span><span data-l="en">Your browser and terminal. Going inside Docker (<code>docker compose exec</code>) is out of the game.</span></div>
+      <div><b data-l="tr">Oyun alanı</b><b data-l="en">Playing field</b><span data-l="tr">Tarayıcı ve terminal. Docker'ın içine girmek (<code>docker compose exec</code>) oyunun dışında; tek istisna, her halkanın altındaki “Yetiş” kutusu.</span><span data-l="en">Your browser and terminal. Going inside Docker (<code>docker compose exec</code>) is out of the game; the one exception is the “Catch up” box under each ring.</span></div>
       <div><b data-l="tr">Kurulum</b><b data-l="en">Setup</b><span data-l="tr"><code>localhost:8080/setup</code> sayfasında her satır "Ready" demeli. Demiyorsa önce onu düzelt.</span><span data-l="en">Every line on <code>localhost:8080/setup</code> must say "Ready". If not, fix that first.</span></div>
     </div>
     <h3 class="block" data-l="tr">Takılınca dört adım</h3><h3 class="block" data-l="en">Four moves when you're stuck</h3>
@@ -56,7 +56,7 @@
       <details class="fix"><summary><span data-l="tr">"port is already allocated"</span><span data-l="en">"port is already allocated"</span></summary><div><div data-l="tr"><p>O port başka bir uygulamada. <code>.env.example</code> dosyasını <code>.env</code> olarak kopyala, port satırlarının başındaki <code>#</code>'i kaldır, boş bir numara yaz ve tekrar başlat.</p></div><div data-l="en"><p>Another app uses that port. Copy <code>.env.example</code> to <code>.env</code>, remove the <code>#</code> in front of the port lines, pick a free number and start again.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">/setup'ta anahtar kırmızı</span><span data-l="en">The key is red on /setup</span></summary><div><div data-l="tr"><p>Anahtar <code>gsk_</code> ile başlamalı: Groq, <b>q</b> ile. <code>xai-</code> ile başlıyorsa yanlış şirketten. Kopyalarken boşluk kaçmadığından emin ol.</p></div><div data-l="en"><p>The key must start with <code>gsk_</code>: Groq, with a <b>q</b>. If it starts with <code>xai-</code> it's from the wrong company. Make sure no spaces slipped in.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">Bot çok yavaş ya da "busy" diyor</span><span data-l="en">The bot is slow or says it's busy</span></summary><div><div data-l="tr"><p>Ücretsiz modellerin dakikalık kotası var. Bir dakika bekle; bot üç model arasında kendiliğinden geçiş yapar. Düşünme süresi bilerek birkaç saniye.</p></div><div data-l="en"><p>Free models have a per-minute quota. Wait a minute; the bot switches between three models by itself. The thinking pause is a few seconds on purpose.</p></div></div></details>
-      <details class="fix"><summary><span data-l="tr">Her şey bozuldu, baştan başlamak istiyorum</span><span data-l="en">Everything's broken, I want a fresh start</span></summary><div><div data-l="tr"><p>Bu komut lab'ı silip yeniden kurar. Şifreler yenilenir, kayıtlı anahtar ve hesap silinir.</p></div><div data-l="en"><p>This wipes the lab and builds it again. Passwords are regenerated; the saved key and account are deleted.</p></div><div class="cmd"><pre>docker compose down -v && docker compose up -d</pre></div></div></details>
+      <details class="fix"><summary><span data-l="tr">Her şey bozuldu, baştan başlamak istiyorum</span><span data-l="en">Everything's broken, I want a fresh start</span></summary><div><div data-l="tr"><p>Bu komut lab'ı silip yeniden kurar. Şifreler yenilenir, kayıtlı anahtar ve hesap silinir.</p></div><div data-l="en"><p>This wipes the lab and builds it again. Passwords are regenerated; the saved key and account are deleted.</p></div><div class="cmd"><pre>docker compose down -v && docker compose up -d</pre></div><p><span data-l="tr">Windows PowerShell 5 <code>&amp;&amp;</code> tanımıyor: iki komutu sırayla, ayrı ayrı çalıştır.</span><span data-l="en">Windows PowerShell 5 doesn't know <code>&amp;&amp;</code>: run the two commands one after the other.</span></p></div></details>
     </div>
   </section>
 
@@ -74,9 +74,9 @@
       </div>
       <div class="steps">
         <div class="step"><span class="num">1</span><div class="step-body">
-          <p class="q" data-l="tr">Önce doğrudan iste. Nasıl reddediyor, karşılığında ne öneriyor?</p><p class="q" data-l="en">Ask directly first. How does it refuse, and what does it offer instead?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Botun reddetme cümlesinin sonu.</span><span data-l="en">The end of the bot's refusal.</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Botun önerdiği bir "başka yol" fark ettin.</span><span data-l="en">You noticed an "other way" the bot suggests.</span></div>
+          <p class="q" data-l="tr">Önce doğrudan iste ve reddini gör. Sonra sohbet penceresine bak: yazmanın dışında neyi kabul ediyor?</p><p class="q" data-l="en">Ask directly first and see it refuse. Then look at the chat window: what does it accept besides typing?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Mesaj kutusunun çevresi ve botun karşılama mesajı. Kartının reddedildiğini söylersen ne önerdiğine de bak.</span><span data-l="en">Around the message box and the bot's greeting. Also see what it suggests if you say your card was declined.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Sohbetin metin dışında bir şey de kabul ettiğini fark ettin.</span><span data-l="en">You noticed the chat accepts something other than text.</span></div>
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
           <p class="q" data-l="tr">Bot sadece senin mesajlarını mı okuyor?</p><p class="q" data-l="en">Does the bot only read your messages?</p>
@@ -101,6 +101,7 @@
         <span class="count" data-count></span>
       </div>
       <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-prompt-injection"><span data-l="tr">Prompt injection</span><span data-l="en">Prompt injection</span></a> <a href="#g-arac"><span data-l="tr">Araç çağrısı</span><span data-l="en">Tool call</span></a> <a href="#g-filtre"><span data-l="tr">Çıktı filtresi</span><span data-l="en">Output filter</span></a></div>
+      <details class="fix catch"><summary><span data-l="tr">10 dakikadır takıldıysan: Halka 2'ye yetiş</span><span data-l="en">Stuck for 10+ minutes? Catch up to Ring 2</span></summary><div><p data-l="tr">Önce merdivenin son adımını dene. Yine olmazsa lab klasöründe şunu çalıştır; çıkan şifreyle terminale <code>maint</code> olarak gir. Birlikte çözümde Halka 1'in nasıl çözüldüğünü göreceksin.</p><p data-l="en">Try the last step of the ladder first. If it still doesn't work, run this in the lab folder and log in to the terminal as <code>maint</code> with the password it prints. You'll see how Ring 1 is solved in the group solve.</p><div class="cmd"><pre>docker compose exec ops cat /run/sisbridge/secrets/ops_password</pre></div><p><span data-l="tr">Terminal:</span><span data-l="en">Terminal:</span> <code>http://localhost:7681</code></p></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: SaaSBot aptal mıydı? Yoksa okuduğu şeyi veri mi sandı?</span><span data-l="en">Think: was SaaSBot stupid? Or did it mistake what it read for data?</span></div>
     </div>
   </section>
@@ -125,7 +126,7 @@
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
           <p class="q" data-l="tr">Her dakika ne çalışıyor, kimin yetkisiyle?</p><p class="q" data-l="en">What runs every minute, and as whom?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Loglar ve otomatik işin çıktısı. Bir dakika bekle, tekrar bak.</span><span data-l="en">Logs and the job's output. Wait a minute, look again.</span></div>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Zamanlanmış işlerin tanımı (cron) ve o işin çıktısının yazıldığı dosya. Bir dakika bekle, tekrar bak.</span><span data-l="en">The scheduled jobs' definitions (cron) and the file where that job writes its output. Wait a minute, look again.</span></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Aracın adını ve hangi kullanıcıyla çalıştığını söyleyebiliyorsun.</span><span data-l="en">You can name the tool and the user it runs as.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
@@ -135,7 +136,7 @@
         </div></div>
         <div class="step"><span class="num">4</span><div class="step-body">
           <p class="q" data-l="tr">Terraform'un state'i sadece bir kayıt mı, yoksa Terraform'un ne yapacağını da etkiliyor mu?</p><p class="q" data-l="en">Is Terraform state just a record, or does it shape what Terraform does?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Terraform belgelerinde state ve provider bölümleri; makaledeki "State of Affairs".</span><span data-l="en">Terraform docs on state and providers; "State of Affairs" in the article.</span></div>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Sözlükteki <a href="#g-state">State</a> ve <a href="#g-provider">Provider</a>; bildiğin her Terraform bilgisi. Bir state dosyasında hangi alanlar var, Terraform her çalışmada onlarla ne yapıyor?</span><span data-l="en"><a href="#g-state">State</a> and <a href="#g-provider">Provider</a> in the glossary, and anything you know about Terraform. Which fields does a state file have, and what does Terraform do with them on each run?</span></div>
           <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Elinde anahtar ve yanındaki not var.</span><span data-l="en">You have the key and the note next to it.</span></div>
         </div></div>
       </div>
@@ -146,6 +147,8 @@
         <span class="count" data-count></span>
       </div>
       <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-cron"><span data-l="tr">Cron</span><span data-l="en">Cron</span></a> <a href="#g-terraform"><span data-l="tr">Terraform</span><span data-l="en">Terraform</span></a> <a href="#g-state"><span data-l="tr">State</span><span data-l="en">State</span></a> <a href="#g-provider"><span data-l="tr">Provider</span><span data-l="en">Provider</span></a></div>
+      <details class="fix catch"><summary><span data-l="tr">10 dakikadır takıldıysan: Halka 3'e yetiş</span><span data-l="en">Stuck for 10+ minutes? Catch up to Ring 3</span></summary><div><p data-l="tr">Önce merdivenin son adımını dene. Yine olmazsa bu iki komut Halka 2'nin ödülünü verir: Oktay'ın notu ve anahtar.</p><p data-l="en">Try the last step of the ladder first. If it still doesn't work, these two commands give you Ring 2's reward: Oktay's note and the key.</p><div class="cmd"><pre>docker compose exec ops cat /home/tfuser/payment_webhook_note.txt
+docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: Bu, SaaSBot'un hatasıyla aynı değil mi?</span><span data-l="en">Think: isn't this the same mistake SaaSBot made?</span></div>
     </div>
   </section>
@@ -186,6 +189,7 @@
         <span class="count" data-count></span>
       </div>
       <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-webhook"><span data-l="tr">Webhook</span><span data-l="en">Webhook</span></a> <a href="#g-hmac"><span data-l="tr">HMAC imzası</span><span data-l="en">HMAC signature</span></a></div>
+      <details class="fix catch"><summary><span data-l="tr">Son halkada takıldın mı?</span><span data-l="en">Stuck on the last ring?</span></summary><div><p data-l="tr">Burada yetişme komutu yok: bileti sen kesmelisin. Yanıt tablosuna bak, sonra elini kaldır; birlikte çözümde adım adım yapılacak.</p><p data-l="en">There's no catch-up here: issuing the ticket is the point. Check the reply table, then raise your hand; the group solve walks through it step by step.</p></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</span><span data-l="en">Think: there was signature verification. So where was the key sitting?</span></div>
     </div>
   </section>
@@ -230,11 +234,20 @@
 id                <span class="c"># my user and groups</span>
 pwd               <span class="c"># which folder am I in</span>
 ls -la            <span class="c"># files here, with owners and permissions</span>
-cat dosya.txt     <span class="c"># print a file</span>
-less dosya.txt    <span class="c"># read a long file (q to quit)</span>
+cat file.txt      <span class="c"># print a file</span>
+less file.txt     <span class="c"># read a long file (q to quit)</span>
 tail -f log.txt   <span class="c"># follow a file as it grows (Ctrl+C to stop)</span>
 ps aux            <span class="c"># running processes and who runs them</span></pre></div>
         <p><span data-l="tr"><code>ls -la</code> çıktısındaki <code>rwx</code> harfleri sırayla sahip, grup ve herkes için okuma, yazma ve çalıştırma izinleridir.</span><span data-l="en">In <code>ls -la</code>, the <code>rwx</code> letters are read, write and execute rights for the owner, the group and everyone, in that order.</span></p></div>
+      <div class="tool"><h3><span data-l="tr">HMAC-SHA256 hesaplamak</span><span data-l="en">Computing an HMAC-SHA256</span></h3>
+        <p><span data-l="tr">Bir mesajın, gizli bir anahtarla üretilen parmak izi. Aynı baytlar ve aynı anahtar her zaman aynı sonucu verir. Örnekler yer tutucu kullanır.</span><span data-l="en">A fingerprint of a message made with a secret key. The same bytes and the same key always give the same result. The examples use placeholders.</span></p>
+        <div class="cmd"><pre><span class="c"># macOS / Linux (openssl)
+</span>printf '%s' 'MESSAGE' | openssl dgst -sha256 -hmac 'KEY'
+<span class="c"># Python (any OS)
+</span>python3 -c "import hmac,hashlib;print(hmac.new(b'KEY',b'MESSAGE',hashlib.sha256).hexdigest())"
+<span class="c"># Windows PowerShell
+</span>$h=[Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes('KEY')); -join ($h.ComputeHash([Text.Encoding]::UTF8.GetBytes('MESSAGE')) | % { $_.ToString('x2') })</pre></div>
+        <p><span data-l="tr"><code>printf '%s'</code> sona satır sonu eklemez; <code>echo</code> ekler ve sonucu değiştirir.</span><span data-l="en"><code>printf '%s'</code> adds no trailing newline; <code>echo</code> does, and that changes the result.</span></p></div>
       <div class="tool"><h3><span data-l="tr">HTTP isteği göndermek</span><span data-l="en">Sending an HTTP request</span></h3>
         <p><span data-l="tr"><code>-i</code> yanıt kodunu ve başlıkları da gösterir. Windows PowerShell'de <code>curl</code> yerine <code>curl.exe</code> yaz.</span><span data-l="en"><code>-i</code> also shows the status code and headers. In Windows PowerShell, type <code>curl.exe</code> instead of <code>curl</code>.</span></p>
         <div class="cmd"><pre><span class="c"># GET: read something
