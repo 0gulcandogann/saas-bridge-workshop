@@ -192,6 +192,15 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
     async def setup_page():
         return FileResponse(STATIC_DIR / "setup.html", media_type="text/html; charset=utf-8")
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    @app.get("/favicon.svg", include_in_schema=False)
+    async def favicon():
+        return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+    @app.get("/apple-touch-icon.png", include_in_schema=False)
+    async def touch_icon():
+        return FileResponse(STATIC_DIR / "apple-touch-icon.png", media_type="image/png")
+
     @app.get("/api/setup-check")
     async def setup_check():
         e = get_env()

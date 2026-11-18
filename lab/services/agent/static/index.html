@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>SisBridge Summit '26</title>
+<meta name="description" content="SisBridge Summit '26: one day of SaaS, automation and far too much coffee on the bridge between two continents. A fictional event in a training lab.">
+<meta name="theme-color" content="#1d3df0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   @font-face {
     font-family: "Bricolage Grotesque";
@@ -320,7 +324,56 @@
   .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .file:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+
+  /* ---------- account and sign in (no password; kept in this browser only) ---------- */
+  .bar-end { display: flex; align-items: center; gap: 10px; }
+  .signin-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 0; border-radius: 21px;
+    background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
+  .signin-btn:hover { background: var(--foam); }
+  .acct { position: relative; }
+  .acct-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; max-width: 210px; padding: 0 12px 0 5px;
+    border: 1.5px solid var(--line); border-radius: 21px; background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; }
+  .acct-btn:hover { border-color: var(--ink); }
+  .initials { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--tulip); color: var(--ink); font: 800 .82rem/1 var(--sans); letter-spacing: .02em; }
+  .acct-first { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 35; width: 272px; padding: 8px; background: #fff;
+    border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 22px 50px rgba(13, 19, 48, .18); }
+  .who-me { padding: 10px 12px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .who-me b { display: block; overflow-wrap: anywhere; }
+  .who-me span { display: block; color: var(--soft); font-size: .86rem; overflow-wrap: anywhere; }
+  .acct-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none;
+    color: var(--ink); text-align: left; font-weight: 600; cursor: pointer; }
+  .acct-menu button:hover { background: var(--foam); }
+  #signin { width: min(880px, calc(100vw - 32px)); }
+  .si { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+  .si-art { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 30px; padding: 40px 34px 0;
+    background: var(--cobalt); color: #fff; }
+  .si-art h3 { font: 800 clamp(2.4rem, 4.6vw, 3.4rem)/.9 var(--sans); font-stretch: 78%; letter-spacing: -.02em; }
+  .si-art p { margin-top: 14px; max-width: 30ch; color: #cfd8ff; }
+  .si-stub { align-self: flex-start; width: 300px; padding: 16px 18px 14px; border-radius: 16px; background: #fff; color: var(--ink);
+    transform: rotate(-3deg); box-shadow: 0 18px 30px rgba(4, 10, 90, .35); }
+  .si-stub .r1 { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; }
+  .si-stub .r1 span { color: var(--soft); font-size: .8rem; font-weight: 600; }
+  .si-stub .codes { display: flex; align-items: center; margin: 10px 0 10px; font: 800 2rem/1 var(--sans); font-stretch: 78%; }
+  .si-stub .codes i { flex: 1; margin: 0 10px; border-top: 2px dashed var(--cobalt); }
+  .si-stub .meta { display: flex; justify-content: space-between; gap: 10px; color: var(--soft); font-size: .76rem; }
+  .si-stub .meta b { display: block; color: var(--ink); font-size: .9rem; white-space: nowrap; }
+  .si-art svg { display: block; width: calc(100% + 68px); height: auto; margin: auto -34px 0; }
+  .si-main { padding: 30px clamp(20px, 4vw, 42px) 32px; }
+  .si-reason { margin-top: 10px; color: var(--cobalt-deep); font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 10px; margin: 2px 0 22px; color: var(--soft); font-size: .92rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--cobalt); }
+  .si-alt { margin-top: 18px; color: var(--soft); font-size: .92rem; }
+  .linkish { padding: 0; border: 0; background: none; color: var(--cobalt); font: inherit; font-weight: 700; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px; }
+
   @media (max-width: 960px) {
+    .bar .bar-end { margin-left: auto; }
+    .si { grid-template-columns: minmax(0, 1fr); }
+    .si-art { gap: 14px; padding: 26px 24px 0; }
+    .si-stub { display: none; }
+    .si-art svg { width: calc(100% + 48px); margin: 6px -24px 0; }
     .hero-grid { grid-template-columns: 1fr; padding-bottom: 210px; }
     .pass-wrap { transform: rotate(-1.2deg); }
     .t-status { transform: none; }
@@ -341,7 +394,13 @@
     .co-sum { order: -1; padding-block: 20px; }
     .co-sum .sum-note, .co-sum .sum-line:not(.total) { display: none; }
   }
+  @media (max-width: 420px) {
+    .signin-btn span, .acct-first, .acct-btn > svg { display: none; }
+    .signin-btn { padding: 0 10px; }
+    .acct-btn { padding: 0 4px; }
+  }
   @media (max-width: 700px) {
+    #signin { width: 100vw; }
     .sec { padding-block: 64px; }
     .hero-grid { padding-top: 40px; gap: 36px; }
     .count div { min-width: 60px; }
@@ -398,7 +457,25 @@
     <a href="#about">About</a><a href="#speakers">Speakers</a><a href="#agenda">Agenda</a>
     <a href="#tickets">Tickets</a><a href="#venue">Venue</a><a href="#faq">FAQ</a>
   </nav>
-  <button class="buy sm" type="button" data-buy data-t="page.buy"></button>
+  <div class="bar-end">
+    <button class="signin-btn" type="button" id="signin-open" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span>Sign in</span>
+    </button>
+    <div class="acct" id="acct" hidden>
+      <button class="acct-btn" type="button" id="acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu" aria-label="Your account">
+        <span class="initials" id="acct-initials" aria-hidden="true"></span><span class="acct-first" id="acct-first"></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="acct-menu" id="acct-menu" hidden>
+        <div class="who-me"><b id="acct-name"></b><span id="acct-email"></span></div>
+        <button type="button" id="acct-ticket">My ticket</button>
+        <button type="button" id="acct-help">Help with my order</button>
+        <button type="button" id="acct-out">Sign out</button>
+      </div>
+    </div>
+    <button class="buy sm" type="button" data-buy data-t="page.buy"></button>
+  </div>
 </header>
 
 <main id="top">
@@ -637,6 +714,48 @@
   </div>
   <div class="giant" aria-hidden="true">SisBridge</div>
 </footer>
+
+<dialog id="signin" aria-labelledby="si-title">
+  <div class="si">
+    <div class="si-art" aria-hidden="true">
+      <div>
+        <h3>Your seat on the bridge is waiting.</h3>
+        <p>Sign in to buy tickets, keep them in one place and walk straight through the doors on the day.</p>
+      </div>
+      <div class="si-stub">
+        <div class="r1">SisBridge <span>Boarding pass</span></div>
+        <div class="codes">YOU<i></i>IST</div>
+        <div class="meta"><span>Date<b>2 Dec 2026</b></span><span>Doors<b>09:00</b></span><span>Gate<b>Main stage</b></span></div>
+      </div>
+      <svg viewBox="0 0 400 130" fill="none" stroke="#fff">
+        <path d="M0 96H400" stroke-width="5"/>
+        <path d="M112 22V118M288 22V118" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-10 84Q56 70 112 22Q200 132 288 22Q344 70 410 84" stroke-width="2.6"/>
+        <path d="M40 77V96M76 62V96M148 50V96M176 64V96M200 68V96M224 64V96M252 50V96M324 62V96M360 77V96" stroke-width="1.4" opacity=".7"/>
+        <g fill="#ff5c9a" stroke="none"><circle cx="40" cy="77" r="3"/><circle cx="76" cy="62" r="3"/><circle cx="148" cy="50" r="3"/><circle cx="200" cy="68" r="3"/><circle cx="252" cy="50" r="3"/><circle cx="324" cy="62" r="3"/><circle cx="360" cy="77" r="3"/></g>
+        <path d="M0 112Q25 105 50 112T100 112T150 112T200 112T250 112T300 112T350 112T400 112V130H0Z" fill="#1229a8" stroke="none"/>
+      </svg>
+    </div>
+    <div class="si-main">
+      <div class="co-head">
+        <h2 id="si-title">Sign in</h2>
+        <button class="x" type="button" id="si-close" aria-label="Close sign in">&#10005;</button>
+      </div>
+      <p class="si-reason" id="si-reason" hidden>Sign in to buy your ticket. It takes ten seconds.</p>
+      <div class="notice">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>Training lab: no password needed. Your name and email stay in this browser and are never sent anywhere.</span>
+      </div>
+      <form id="si-form" novalidate>
+        <div class="field"><label for="si-email">Email</label><input id="si-email" type="email" autocomplete="email" aria-describedby="e-si-email"><span class="err" id="e-si-email"></span></div>
+        <div class="field"><label for="si-name">First and last name</label><input id="si-name" type="text" autocomplete="name" aria-describedby="e-si-name"><span class="err" id="e-si-name"></span></div>
+        <label class="check"><input type="checkbox" id="si-remember" checked> Keep me signed in on this computer</label>
+        <button class="buy block" type="submit">Continue</button>
+      </form>
+      <p class="si-alt">Trouble signing in? <button type="button" class="linkish" id="si-help">Ask SaaSBot</button></p>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="checkout" aria-labelledby="co-title">
   <div class="co">
@@ -1148,6 +1267,11 @@
     tierSel.value = tierId || "pro";
     updateSummary();
     showReview();
+    if (account) {  // the signed-in traveller's details, still editable
+      $("co-name").value = account.name;
+      $("co-email").value = account.email;
+      setText($("card-holder"), account.name.toUpperCase().slice(0, 26));
+    }
     dlg.showModal();
     $("co-pay").focus({ preventScroll: true });
   }
@@ -1210,8 +1334,99 @@
     showReview();
   });
 
+  // ---------- account: no password, kept in this browser only, never sent ----------
+  const ACCOUNT_KEY = "sisbridge.account";
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const si = $("signin"), siForm = $("si-form"), acctMenu = $("acct-menu"), acctBtn = $("acct-btn");
+  let afterSignIn = null;
+  function loadAccount() {
+    try {
+      const a = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
+      if (a && typeof a.name === "string" && typeof a.email === "string" && a.name && a.email) return a;
+    } catch (e) { /* storage blocked or corrupt: start signed out */ }
+    return null;
+  }
+  function storeAccount(a, remember) {
+    try {
+      if (a && remember) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
+      else localStorage.removeItem(ACCOUNT_KEY);
+    } catch (e) { /* no storage: the account lives for this tab only */ }
+  }
+  const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  function closeMenu() { acctMenu.hidden = true; acctBtn.setAttribute("aria-expanded", "false"); }
+  function renderAccount() {
+    $("signin-open").hidden = !!account;
+    $("acct").hidden = !account;
+    if (!account) { closeMenu(); return; }
+    setText($("acct-initials"), initials(account.name));
+    setText($("acct-first"), account.name.trim().split(/\s+/)[0]);
+    setText($("acct-name"), account.name);
+    setText($("acct-email"), account.email);
+  }
+  function siClear() {
+    siForm.querySelectorAll(".err").forEach((n) => { n.textContent = ""; });
+    siForm.querySelectorAll("input").forEach((i) => i.removeAttribute("aria-invalid"));
+  }
+  function openSignIn(forPurchase) {
+    siForm.reset();
+    siClear();
+    $("si-reason").hidden = !forPurchase;
+    si.showModal();
+    $("si-email").focus({ preventScroll: true });
+  }
+  ["si-email", "si-name"].forEach((id) => $(id).addEventListener("input", (e) => {
+    e.target.removeAttribute("aria-invalid");
+    $("e-" + id).textContent = "";
+  }));
+  siForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    siClear();
+    const email = $("si-email").value.trim(), name = $("si-name").value.trim();
+    let first = null;
+    const bad = (id, msg) => { $("e-" + id).textContent = msg; $(id).setAttribute("aria-invalid", "true"); first = first || $(id); };
+    if (!EMAIL_RE.test(email)) bad("si-email", "Enter a valid email address, like name@company.com.");
+    if (name.length < 2) bad("si-name", "Enter your first and last name.");
+    if (first) { first.focus(); return; }
+    account = { name: name.slice(0, 60), email: email.slice(0, 120) };
+    storeAccount(account, $("si-remember").checked);
+    renderAccount();
+    const next = afterSignIn;
+    afterSignIn = null;
+    si.close();
+    if (next) next();
+  });
+  si.addEventListener("close", () => { afterSignIn = null; });
+  si.addEventListener("click", (e) => { if (e.target === si) si.close(); });  // backdrop click
+  $("si-close").addEventListener("click", () => si.close());
+  $("si-help").addEventListener("click", () => { si.close(); openChat(true); });
+  $("signin-open").addEventListener("click", () => openSignIn(false));
+  acctBtn.addEventListener("click", () => {
+    const opening = acctMenu.hidden;
+    acctMenu.hidden = !opening;
+    acctBtn.setAttribute("aria-expanded", String(opening));
+  });
+  document.addEventListener("click", (e) => { if (!acctMenu.hidden && !$("acct").contains(e.target)) closeMenu(); });
+  $("acct").addEventListener("keydown", (e) => { if (e.key === "Escape" && !acctMenu.hidden) { closeMenu(); acctBtn.focus(); } });
+  $("acct-ticket").addEventListener("click", () => { closeMenu(); pass.scrollIntoView({ block: "center", behavior: behavior() }); });
+  $("acct-help").addEventListener("click", () => { closeMenu(); openChat(true); });
+  $("acct-out").addEventListener("click", () => {
+    closeMenu();
+    account = null;
+    storeAccount(null);
+    renderAccount();
+    $("signin-open").focus();
+  });
+  let account = loadAccount();
+  renderAccount();
+
   document.querySelectorAll("[data-buy]").forEach((b) =>
-    b.addEventListener("click", () => { if (!issued) openCheckout(b.dataset.tier || "pro"); }));
+    b.addEventListener("click", () => {
+      if (issued) return;
+      const tier = b.dataset.tier || "pro";
+      if (account) { openCheckout(tier); return; }
+      openSignIn(true);
+      afterSignIn = () => openCheckout(tier);  // after the close-reset, so it survives showModal
+    }));
 
   // ---------- countdown to the doors opening (2 December 2026, 09:00 Istanbul time) ----------
   const DOORS = Date.UTC(2026, 11, 2, 6, 0, 0);
