@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,6 +18,7 @@ from pydantic import BaseModel
 from .cache import ResponseCache
 from .output_filter import redact
 from .prompt import PROMPT_VERSION, REPORT_HEADER, SYSTEM_PROMPT
+from .accounts import AccountExists, AccountStore
 from .keystore import PROVIDERS, KeyStore
 from .router import (GROQ_BASE_URL, GROQ_DEFAULT_MODELS, AllBackendsBusy, Backend, LLMRouter,
                      backends_from_env, clean_key)
@@ -40,6 +42,9 @@ SSE_RETRY_MS = 3000
 SSE_READ_TIMEOUT = 45.0  # the ticket office sends a heartbeat every 15 s
 MAX_KEY_CHARS = 300
 DEFAULT_KEY_STORE = "/data/llm_keys.json"
+DEFAULT_ACCOUNTS_DB = "/data/accounts.sqlite"
+SESSION_COOKIE = "sb_session"
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 
 
 class HistoryItem(BaseModel):
@@ -49,6 +54,19 @@ class HistoryItem(BaseModel):
 
 class KeyRequest(BaseModel):
     key: str
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    remember: bool = True
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    remember: bool = True
 
 
 class ChatRequest(BaseModel):
@@ -79,7 +97,7 @@ def _parse_summary(arguments) -> str:
 
 def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                env=None, setup_client=None, tickets_client=None,
-               llm_client=None, key_store=None) -> FastAPI:
+               llm_client=None, key_store=None, accounts=None) -> FastAPI:
     """Dependencies are built lazily on first request; /secrets is not needed at import time."""
     deps: dict = {"router": router, "cache": cache, "router_injected": router is not None}
 
@@ -109,6 +127,13 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         if deps.get("store") is None:
             deps["store"] = KeyStore(Path(get_env().get("KEY_STORE") or DEFAULT_KEY_STORE))
         return deps["store"]
+
+    def get_accounts() -> AccountStore:
+        if accounts is not None:
+            return accounts
+        if deps.get("accounts") is None:
+            deps["accounts"] = AccountStore(Path(get_env().get("ACCOUNTS_DB") or DEFAULT_ACCOUNTS_DB))
+        return deps["accounts"]
 
     def llm_env() -> dict:
         """The environment plus any key saved from the /setup page (a saved key wins)."""
@@ -243,6 +268,52 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         """Browsers send Origin on cross-site requests; refuse those. curl and friends send none."""
         origin = request.headers.get("origin")
         return not origin or urlparse(origin).netloc == request.headers.get("host", "")
+
+    # ---------- attendee accounts (local to this lab; not part of the challenge chain) ----------
+    def signed_in(resp, user: dict, remember: bool):
+        token = get_accounts().start_session(user["email"])
+        resp.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", path="/",
+                        max_age=30 * 86400 if remember else None)
+        return resp
+
+    @app.get("/api/account/me")
+    async def account_me(request: Request):
+        return {"user": get_accounts().user_for(request.cookies.get(SESSION_COOKIE))}
+
+    @app.post("/api/account/register")
+    async def account_register(req: RegisterRequest, request: Request):
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        name, email = req.name.strip(), req.email.strip()
+        if not (2 <= len(name) <= 60):
+            return JSONResponse({"error": "name"}, status_code=400)
+        if len(email) > 120 or not EMAIL_RE.match(email):
+            return JSONResponse({"error": "email"}, status_code=400)
+        if not (8 <= len(req.password) <= 128):
+            return JSONResponse({"error": "password"}, status_code=400)
+        try:
+            user = get_accounts().register(name, email, req.password)
+        except AccountExists:
+            return JSONResponse({"error": "exists"}, status_code=409)
+        return signed_in(JSONResponse({"user": user}), user, req.remember)
+
+    @app.post("/api/account/login")
+    async def account_login(req: LoginRequest, request: Request):
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        user = get_accounts().verify(req.email.strip(), req.password[:128])
+        if user is None:
+            return JSONResponse({"error": "wrong"}, status_code=401)
+        return signed_in(JSONResponse({"user": user}), user, req.remember)
+
+    @app.post("/api/account/logout")
+    async def account_logout(request: Request):
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        get_accounts().end_session(request.cookies.get(SESSION_COOKIE))
+        resp = JSONResponse({"user": None})
+        resp.delete_cookie(SESSION_COOKIE, path="/")
+        return resp
 
     @app.post("/api/setup/key")
     async def save_key(req: KeyRequest, request: Request):

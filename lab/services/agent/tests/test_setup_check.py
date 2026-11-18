@@ -179,5 +179,8 @@ async def test_checkout_never_posts_card_data():
     assert "4242 4242 4242 4242" not in page and "4242" not in page  # the full number is not in the page at all
     assert 'name="card"' not in page and 'id="co-card"' not in page  # nothing to type a card into
     fetched = set(re.findall(r'fetch\(\s*"([^"]+)"', page))
-    assert fetched <= {"/api/story", "/api/chat", "/api/ticket"}, fetched
+    assert fetched <= {"/api/story", "/api/chat", "/api/ticket", "/api/account/me"}, fetched
+    endpoints = set(re.findall(r'"(/api/[^"]+)"', page))  # every API path the page knows about
+    assert endpoints <= {"/api/story", "/api/chat", "/api/ticket", "/api/ticket/events", "/api/account/me",
+                         "/api/account/register", "/api/account/login", "/api/account/logout"}, endpoints
     assert "sendBeacon" not in page and "XMLHttpRequest" not in page

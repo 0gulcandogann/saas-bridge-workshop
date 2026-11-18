@@ -27,11 +27,12 @@ async def test_pages_link_the_icon():
             assert 'rel="icon" href="/favicon.svg"' in page, path
 
 
-async def test_sign_in_is_passwordless_and_local():
+async def test_sign_in_form_is_local_and_honest():
     async with client() as c:
         page = (await c.get("/")).text
     assert 'id="signin"' in page and 'id="si-form"' in page
-    assert 'type="password"' not in page  # nobody should type a real password into a training lab
+    assert page.count('type="password"') == 1  # only the sign-in password field
     form = re.search(r'<form id="si-form"[^>]*>', page).group(0)
     assert "action=" not in form and "method=" not in form
-    assert "stay in this browser and are never sent anywhere" in page
+    assert "stored only inside this lab on your computer" in page
+    assert "new password you don't use anywhere else" in page

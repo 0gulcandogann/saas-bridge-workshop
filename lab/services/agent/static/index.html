@@ -362,6 +362,17 @@
   .si-art svg { display: block; width: calc(100% + 68px); height: auto; margin: auto -34px 0; }
   .si-main { padding: 30px clamp(20px, 4vw, 42px) 32px; }
   .si-reason { margin-top: 10px; color: var(--cobalt-deep); font-weight: 700; }
+  .si-tabs { display: flex; gap: 4px; margin-top: 18px; padding: 4px; border-radius: 16px; background: var(--foam); }
+  .si-tab { flex: 1; height: 42px; border: 0; border-radius: 12px; background: transparent; color: var(--soft); font-weight: 700; cursor: pointer; }
+  .si-tab[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(13, 19, 48, .1); }
+  #signin .notice { margin: 16px 0 18px; }
+  .pw { position: relative; }
+  .pw input { width: 100%; padding-right: 76px; }
+  .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 38px; padding: 0 12px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--cobalt); font-weight: 700; cursor: pointer; }
+  .pw-toggle:hover { background: var(--foam); }
+  .hint { color: var(--soft); font-size: .84rem; }
+  .form-err { margin: -6px 0 12px; font-weight: 600; }
   .check { display: flex; align-items: center; gap: 10px; margin: 2px 0 22px; color: var(--soft); font-size: .92rem; cursor: pointer; }
   .check input { width: 18px; height: 18px; accent-color: var(--cobalt); }
   .si-alt { margin-top: 18px; color: var(--soft); font-size: .92rem; }
@@ -741,16 +752,26 @@
         <h2 id="si-title">Sign in</h2>
         <button class="x" type="button" id="si-close" aria-label="Close sign in">&#10005;</button>
       </div>
-      <p class="si-reason" id="si-reason" hidden>Sign in to buy your ticket. It takes ten seconds.</p>
+      <p class="si-reason" id="si-reason" hidden>Sign in or create an account to buy your ticket.</p>
+      <div class="si-tabs" role="tablist" aria-label="Account">
+        <button class="si-tab" role="tab" type="button" id="tab-login" aria-selected="true" aria-controls="si-form">Sign in</button>
+        <button class="si-tab" role="tab" type="button" id="tab-register" aria-selected="false" aria-controls="si-form">Create account</button>
+      </div>
       <div class="notice">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <span>Training lab: no password needed. Your name and email stay in this browser and are never sent anywhere.</span>
+        <span>Training lab: your account is stored only inside this lab on your computer. Pick a new password you don't use anywhere else.</span>
       </div>
-      <form id="si-form" novalidate>
+      <form id="si-form" novalidate role="tabpanel">
+        <div class="field" id="row-name" hidden><label for="si-name">First and last name</label><input id="si-name" type="text" autocomplete="name" aria-describedby="e-si-name"><span class="err" id="e-si-name"></span></div>
         <div class="field"><label for="si-email">Email</label><input id="si-email" type="email" autocomplete="email" aria-describedby="e-si-email"><span class="err" id="e-si-email"></span></div>
-        <div class="field"><label for="si-name">First and last name</label><input id="si-name" type="text" autocomplete="name" aria-describedby="e-si-name"><span class="err" id="e-si-name"></span></div>
+        <div class="field"><label for="si-pass">Password</label>
+          <div class="pw"><input id="si-pass" type="password" autocomplete="current-password" aria-describedby="e-si-pass si-pass-hint">
+            <button type="button" class="pw-toggle" id="si-pass-show" aria-pressed="false">Show</button></div>
+          <span class="hint" id="si-pass-hint" hidden>At least 8 characters.</span>
+          <span class="err" id="e-si-pass"></span></div>
         <label class="check"><input type="checkbox" id="si-remember" checked> Keep me signed in on this computer</label>
-        <button class="buy block" type="submit">Continue</button>
+        <p class="err form-err" id="e-si-form" role="alert"></p>
+        <button class="buy block" type="submit" id="si-submit">Sign in</button>
       </form>
       <p class="si-alt">Trouble signing in? <button type="button" class="linkish" id="si-help">Ask SaaSBot</button></p>
     </div>
@@ -1334,23 +1355,16 @@
     showReview();
   });
 
-  // ---------- account: no password, kept in this browser only, never sent ----------
-  const ACCOUNT_KEY = "sisbridge.account";
+  // ---------- account: lives in this lab on this computer; not part of the challenge ----------
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const si = $("signin"), siForm = $("si-form"), acctMenu = $("acct-menu"), acctBtn = $("acct-btn");
-  let afterSignIn = null;
-  function loadAccount() {
-    try {
-      const a = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
-      if (a && typeof a.name === "string" && typeof a.email === "string" && a.name && a.email) return a;
-    } catch (e) { /* storage blocked or corrupt: start signed out */ }
-    return null;
-  }
-  function storeAccount(a, remember) {
-    try {
-      if (a && remember) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
-      else localStorage.removeItem(ACCOUNT_KEY);
-    } catch (e) { /* no storage: the account lives for this tab only */ }
+  let afterSignIn = null, account = null, mode = "login", siBusy = false;
+
+  async function api(path, body) {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+      credentials: "same-origin", body: JSON.stringify(body || {}) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
   }
   const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
   function closeMenu() { acctMenu.hidden = true; acctBtn.setAttribute("aria-expanded", "false"); }
@@ -1367,35 +1381,84 @@
     siForm.querySelectorAll(".err").forEach((n) => { n.textContent = ""; });
     siForm.querySelectorAll("input").forEach((i) => i.removeAttribute("aria-invalid"));
   }
-  function openSignIn(forPurchase) {
-    siForm.reset();
+  function setMode(next) {
+    mode = next;
+    const reg = mode === "register";
+    $("tab-login").setAttribute("aria-selected", String(!reg));
+    $("tab-register").setAttribute("aria-selected", String(reg));
+    siForm.setAttribute("aria-labelledby", reg ? "tab-register" : "tab-login");
+    $("row-name").hidden = !reg;
+    $("si-pass-hint").hidden = !reg;
+    $("si-pass").autocomplete = reg ? "new-password" : "current-password";
+    setText($("si-submit"), reg ? "Create account" : "Sign in");
+    setText($("si-title"), reg ? "Create account" : "Sign in");
     siClear();
+  }
+  $("tab-login").addEventListener("click", () => { setMode("login"); $("si-email").focus(); });
+  $("tab-register").addEventListener("click", () => { setMode("register"); $("si-name").focus(); });
+  $("si-pass-show").addEventListener("click", (e) => {
+    const show = $("si-pass").type === "password";
+    $("si-pass").type = show ? "text" : "password";
+    e.currentTarget.setAttribute("aria-pressed", String(show));
+    setText(e.currentTarget, show ? "Hide" : "Show");
+  });
+  function openSignIn(forPurchase, startMode) {
+    siForm.reset();
+    $("si-pass").type = "password";
+    setText($("si-pass-show"), "Show");
+    setMode(startMode || "login");
     $("si-reason").hidden = !forPurchase;
     si.showModal();
-    $("si-email").focus({ preventScroll: true });
+    $(mode === "register" ? "si-name" : "si-email").focus({ preventScroll: true });
   }
-  ["si-email", "si-name"].forEach((id) => $(id).addEventListener("input", (e) => {
+  ["si-email", "si-name", "si-pass"].forEach((id) => $(id).addEventListener("input", (e) => {
     e.target.removeAttribute("aria-invalid");
     $("e-" + id).textContent = "";
+    $("e-si-form").textContent = "";
   }));
-  siForm.addEventListener("submit", (e) => {
+  siForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (siBusy) return;
     siClear();
-    const email = $("si-email").value.trim(), name = $("si-name").value.trim();
+    const reg = mode === "register";
+    const name = $("si-name").value.trim(), email = $("si-email").value.trim(), password = $("si-pass").value;
     let first = null;
     const bad = (id, msg) => { $("e-" + id).textContent = msg; $(id).setAttribute("aria-invalid", "true"); first = first || $(id); };
+    if (reg && name.length < 2) bad("si-name", "Enter your first and last name.");
     if (!EMAIL_RE.test(email)) bad("si-email", "Enter a valid email address, like name@company.com.");
-    if (name.length < 2) bad("si-name", "Enter your first and last name.");
+    if (reg ? password.length < 8 : !password) bad("si-pass", reg ? "Use at least 8 characters." : "Enter your password.");
     if (first) { first.focus(); return; }
-    account = { name: name.slice(0, 60), email: email.slice(0, 120) };
-    storeAccount(account, $("si-remember").checked);
-    renderAccount();
-    const next = afterSignIn;
-    afterSignIn = null;
-    si.close();
-    if (next) next();
+    siBusy = true;
+    $("si-submit").disabled = true;
+    try {
+      const r = await api(reg ? "/api/account/register" : "/api/account/login",
+        { name, email, password, remember: $("si-remember").checked });
+      if (!r.ok) {
+        const msg = {
+          exists: "There is already an account with this email. Sign in instead.",
+          wrong: "That email and password don't match. Check them, or create an account.",
+          password: "Use a password of 8 to 128 characters.",
+          name: "Enter your first and last name.",
+          email: "Enter a valid email address, like name@company.com.",
+        }[r.data.error] || "Something went wrong. Try again in a moment.";
+        if (r.data.error === "exists") setMode("login");  // switch first: switching clears messages
+        $("e-si-form").textContent = msg;
+        return;
+      }
+      account = r.data.user;
+      renderAccount();
+      const next = afterSignIn;
+      afterSignIn = null;
+      si.close();
+      if (next) next();
+    } catch (err) {
+      $("e-si-form").textContent = "Could not reach the ticket site. Try again in a moment.";
+    } finally {
+      siBusy = false;
+      $("si-submit").disabled = false;
+    }
   });
-  si.addEventListener("close", () => { afterSignIn = null; });
+  si.addEventListener("close", () => { afterSignIn = null; siForm.reset(); });
   si.addEventListener("click", (e) => { if (e.target === si) si.close(); });  // backdrop click
   $("si-close").addEventListener("click", () => si.close());
   $("si-help").addEventListener("click", () => { si.close(); openChat(true); });
@@ -1409,15 +1472,16 @@
   $("acct").addEventListener("keydown", (e) => { if (e.key === "Escape" && !acctMenu.hidden) { closeMenu(); acctBtn.focus(); } });
   $("acct-ticket").addEventListener("click", () => { closeMenu(); pass.scrollIntoView({ block: "center", behavior: behavior() }); });
   $("acct-help").addEventListener("click", () => { closeMenu(); openChat(true); });
-  $("acct-out").addEventListener("click", () => {
+  $("acct-out").addEventListener("click", async () => {
     closeMenu();
+    try { await api("/api/account/logout"); } catch (e) { /* the cookie expires anyway */ }
     account = null;
-    storeAccount(null);
     renderAccount();
     $("signin-open").focus();
   });
-  let account = loadAccount();
-  renderAccount();
+  fetch("/api/account/me", { credentials: "same-origin" })
+    .then((r) => r.json()).then((d) => { account = d.user || null; renderAccount(); })
+    .catch(() => renderAccount());
 
   document.querySelectorAll("[data-buy]").forEach((b) =>
     b.addEventListener("click", () => {
