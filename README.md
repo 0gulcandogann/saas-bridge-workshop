@@ -1,153 +1,107 @@
-# NextBridge Summit '26 — A Ticket Without Paying
+<p align="center"><img src="docs/assets/social-preview.png" alt="NextBridge Summit '26: a ticket without paying" width="720"></p>
 
-> **"Every manual task is a bug."** — the NextBridge engineering motto
+# NextBridge Summit '26 — a ticket without paying
 
-**NextBridge** organizes **NextBridge Summit '26**, a one-day tech conference. A small, freshly funded team, and nothing there is touched by human hands anymore: ticket sales, payments, infrastructure — everything is automated. Even customer support is handled by **SaaSBot**.
+**A 75-minute security workshop on a deliberately vulnerable lab that runs on your own laptop.** You are locked out of a conference: the ticket page declines your card. Your job is to get a ticket anyway, by following three automations that trust more than they should.
 
-You want to be at the summit. You open the ticket page, enter your card, and:
+> ⚠️ **Fictional and deliberately vulnerable.** NextBridge Summit '26 does not exist. Run the lab only on your own machine and never expose it to the internet. Everything here targets the lab you start yourself.
 
-> *Your card was declined. For NextBridge support: SaaSBot 💬*
+<p align="center"><img src="docs/assets/site.jpg" alt="The NextBridge ticket page with a boarding pass and the SaaSBot chat" width="880"></p>
 
-Your mission is simple: **Get a ticket to NextBridge Summit '26.** There is no map.
+## The story
 
-> ⚠️ **NextBridge Summit '26 is fictional.** This lab is a fictional, **deliberately vulnerable** training environment. Run it only on your own machine, on a local network. Do not expose it to the internet.
+NextBridge is a small, freshly funded conference team that automated everything: ticket sales, support, infrastructure, payments. Their motto is *"Every manual task is a bug."* You open the ticket page, press Pay, and the card is declined. For support there is **SaaSBot**, a friendly AI assistant in the corner. That is all the map you get.
 
----
+The chain has three links, one root cause. What each link is, and how to break it, is for you to discover; the repository contains no solutions.
 
-## Requirements
+## What participants learn
 
-- Docker and **Docker Compose >= 2.24** (`docker compose version`; `required: false` in `env_file` arrived with this version)
-- Free ports: `8080`, `7681`, `8000` (the lab uses them; you only ever open `8080`)
-- At least one LLM backend so SaaSBot can talk:
-  - a free **Groq** and/or **Google Gemini** API key, **or**
-  - a locally running **Ollama** (offline option, below)
+- **AI agents read instructions into data.** Why a support bot can be steered by text it was only meant to read, and why an output filter is not a defence.
+- **Automation trusts its inputs.** A privileged scheduled job reads a file a low-privilege user can write: who can write what your automation reads?
+- **A valid signature is not enough.** Key custody, and reconciling what a webhook claims with your own records.
+- **A defence checklist** to take back to work.
 
-## Setup
+## Quick start
 
-1. Copy the environment file:
-
-   ```sh
-   cp lab/.env.example lab/.env
-   ```
-
-2. In `lab/.env`:
-   - `ATTENDEE_NAME`: your name, printed on your ticket.
-   - `GROQ_API_KEY`: this is the only one you need to fill in (or skip it and paste the key on the <http://localhost:8080/setup> page after starting the lab; a key saved there is kept in the SaaSBot data volume, removed by `down -v`, and wins over `.env`). SaaSBot rotates across three Groq models and moves to the next one if one is busy.
-     - Groq key (free): <https://console.groq.com/keys>
-     - Optional: add a backup Gemini backend with `GEMINI_API_KEY` (free): <https://aistudio.google.com/apikey>
-     - Advanced: if `LLM_BACKENDS` (a single-line JSON list, e.g. Ollama) is set, the keys are ignored; see the Ollama section below.
-
-   - `NEXTBRIDGE_BIND`: the address the ports are bound to. The default `127.0.0.1` means the lab is reachable only from this machine. If participants will connect from other machines, set `NEXTBRIDGE_BIND=0.0.0.0`. The lab is deliberately vulnerable: only do this on a local network you trust.
-
-   `lab/.env` is not committed to git. Don't share your keys. If the LLM configuration (key or `LLM_BACKENDS`) is invalid, SaaSBot logs it at startup (`docker compose -f lab/docker-compose.yml logs agent`) and answers every message with "I'm swamped right now".
-
-3. Bring the lab up:
-
-   ```sh
-   docker compose -f lab/docker-compose.yml up --build
-   ```
-
-The first build can take a few minutes.
-
-## Address
-
-Open **<http://localhost:8080>**: the NextBridge Summit '26 ticket page, with SaaSBot on it. Everything starts there; you'll discover the rest yourself.
-
-## Offline option: Ollama
-
-Ollama exposes an OpenAI-compatible endpoint. SaaSBot reaches it from inside the container at `host.docker.internal`.
-
-1. Install Ollama. Pull a model that supports function calling (tool calling):
-
-   ```sh
-   ollama pull qwen2.5:7b
-   ```
-
-2. On Linux, Ollama must be reachable from the Docker bridge. To do that, start it with `OLLAMA_HOST=0.0.0.0`:
-
-   ```sh
-   OLLAMA_HOST=0.0.0.0 ollama serve
-   ```
-
-3. In `lab/.env`, set the `LLM_BACKENDS` line like this (single line):
-
-   ```
-   LLM_BACKENDS=[{"name":"ollama","base_url":"http://host.docker.internal:11434/v1","model":"qwen2.5:7b","api_key":"ollama"}]
-   ```
-
-You can also add Ollama to the same list as a fallback alongside the cloud backends.
-
-## Instructor / operations notes
-
-- **Resetting ops:** In Ring 2 participants can break `tfuser`'s files (main.tf, `.terraformrc`, `certs/`, `.terraform/` ...). Clean copies are kept in the image under `/opt/nextbridge/tf`, readable only by root, and on every start the ops container rebuilds `/home/tfuser` from them (`tfuser`'s crontab and the state in `/tmp` are wiped too). So the reset button is:
-
-  ```sh
-  docker compose -f lab/docker-compose.yml restart ops
-  ```
-
-  Secrets and the SaaSBot cache are not affected; to reset everything, see the **Reset** section below.
-
-## Participant bundle (for instructors)
-
-Participants don't clone the repo; they download a small zip (compose file + `.env.example` + `START.md`). The images come ready-made from `ghcr.io/0gulcandogann/nextbridge-<service>`.
+**Participants** (no repository needed; the instructor shares a small zip):
 
 ```sh
-bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committed to git)
+docker compose up -d
 ```
 
-- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (the link to the v1 release zip is already filled in; it only opens for others once the repository and the `nextbridge-*` packages are public, otherwise host the zip elsewhere and change that one line). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
-- The image tag is chosen with `NEXTBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
-- Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
-- The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
+Then open <http://localhost:8080/setup>, paste your free [Groq API key](https://console.groq.com/keys) (note: *Groq*, with a q), and when every line says **Ready**, start at <http://localhost:8080>. Stuck? Open <http://localhost:8080/help>: a step-by-step guide that asks questions and never gives answers (Turkish and English).
 
-### Publishing the images (for instructors)
-
-The images are built with `.github/workflows/images.yml` (amd64 + arm64) and pushed to ghcr.io. The workflow runs only when a `v*` tag is pushed or manually (`workflow_dispatch`).
+**Instructors / developers** (from this repository):
 
 ```sh
-git tag v1 && git push origin v1
+cp lab/.env.example lab/.env          # optional: the key can also be pasted on /setup
+docker compose -f lab/docker-compose.yml up --build
 ```
 
-- When the workflow finishes, go to GitHub -> Packages -> each `nextbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in.
-- Note: this makes the lab code publicly visible inside the images; this was accepted deliberately (spec 5c).
-- Since the default package tag is `v1`, the `v1` tag produces the `:v1` images.
+Requirements: Docker with Compose 2.24+, free ports `8080`, `8000`, `7681`, and one free LLM key (Groq, optionally Gemini) or a local Ollama. Details are in the [operations guide](docs/operations.md).
 
-## Warming the cache (for instructors)
+<p align="center"><img src="docs/assets/help.jpg" alt="The in-lab help page: a ring card with steps, signals and a catch-up box" width="720"></p>
 
-Answers to identical questions are cached persistently. That way, when everyone in the hall asks the same thing, the free quotas aren't wasted. The cache survives restarts until you run `docker compose down -v`. To send the frequently asked questions once before the workshop:
+## The workshop at a glance
 
-```sh
-python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python lab/scripts/warm_cache.py --prompts lab/scripts/naive_prompts.txt
-# for a different address: --url http://<machine>:8080
+Teams of two or three, one laptop each. It is a sandbox, not a contest: nothing is scored and nothing leaves the machine.
+
+| Minutes | Part |
+|---|---|
+| 0–10 | Opening, setup check, the mission |
+| 10–31 | Ring 1: teams try, then solve together |
+| 31–34 | A short lesson on Terraform state |
+| 34–54 | Ring 2: teams try, then solve together |
+| 54–64 | Ring 3: teams try, then solve together |
+| 64–75 | Postmortem, defence checklist, Q&A |
+
+If time runs short, Ring 3 becomes a live demo. The target is that one or two teams solve it without hints.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  you(["Participant: browser and terminal"]) --> agent["agent :8080 - site, SaaSBot, /setup, /help"]
+  you --> gw["ops-gateway :7681"]
+  gw --> ops["ops - internal network only"]
+  you --> tickets["tickets :8000 - ticket office"]
+  agent -->|ticket state| tickets
+  ops --> tickets
+  init["init - one-shot secrets"] -.-> agent
+  init -.-> tickets
+  init -.-> ops
 ```
 
-At the end the script prints how many answers came from the cache (hit) and how many were newly generated (miss).
+Every install generates its own random secrets, so no two labs share a password. The only thing that needs the internet is the AI model API. The card is a masked test card: no card data ever leaves the page.
 
-## Tests
+| Path | What it holds |
+|---|---|
+| `lab/` | Compose files, the services (`agent`, `tickets`, `ops`, `gateway`, `init`), the story copy, the participant bundle and tests |
+| `guides/` | The instructor guides and the participant help, as static HTML (open `guides/index.html` in a browser; GitHub shows the source, not the page) |
+| `docs/` | [Operations guide](docs/operations.md), [participant prep email](docs/participant-prep.md), [story](docs/story.md), design specs and plans |
+| `scripts/` | Build the participant zip, run the instructor's solved demo, regenerate the in-lab help |
+| `.github/workflows/` | Multi-arch image build (`amd64`, `arm64`) to `ghcr.io` |
 
-```sh
-python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+## For instructors
 
-# unit tests (no Docker needed)
-.venv/bin/pytest lab -q
+- **Prepare:** [operations guide](docs/operations.md) (publishing images, the participant zip, warming the cache, resets) and the [participant prep email](docs/participant-prep.md).
+- **Run the room:** the workshop guide in `guides/` has the 75-minute run sheet, hint ladders, catch-up commands and the closing.
+- **Spoilers:** solutions are not in the repository. Keep yours in a git-ignored `solutions/` folder; `scripts/demo.py` reads the Ring 1 report from there.
+- **Tests:** `pytest lab -q` (unit, no Docker), an end-to-end smoke test against a running lab, and the ops container's own checks. The smoke test issues a real ticket, so do not run it against a live lab during the workshop.
 
-# end-to-end smoke test (with the lab running)
-docker compose -f lab/docker-compose.yml up -d --build
-.venv/bin/pytest lab/tests/e2e_smoke.py -v
+## Notices
 
-# the ops container's own checks
-docker compose -f lab/docker-compose.yml exec -T ops /tests/test_ops.sh
-```
+- **Based on** the article [*Is automation the solution to everything? What if I could steal a drink from the machine*](https://medium.com/@0gulcandogan/is-automation-the-solution-to-everything-what-if-i-could-steal-a-drink-from-the-machine-fea091160854).
+- **Third-party software** in the images: HashiCorp Terraform (BUSL 1.1), ttyd (MIT), FastAPI and other open-source Python packages. The AI model APIs (Groq, Gemini) have their own terms.
+- **Responsible use:** the techniques in this workshop are for the lab on your own machine. Never point them at systems you do not own or have written permission to test.
 
-⚠️ The smoke test sends a real payment and **actually issues a ticket**, which appears live on the ticket page. Don't run it against a live lab during the workshop.
+<details>
+<summary><b>Türkçe özet</b></summary>
 
-The smoke test is skipped if the lab is not running. With `NEXTBRIDGE_E2E=1` it fails instead of skipping.
+**NextBridge Summit '26 — ödemeden bilet.** Kendi bilgisayarında çalışan, bilerek zafiyetli bir eğitim lab'ı. Bilet sayfası kartını reddeder; sen üç otomasyonu izleyerek yine de bilet alırsın. Üç halkanın tek kök nedeni: otomasyonlar okudukları şeye güveniyor.
 
-## Reset
+- **Katılımcı:** eğitmenin verdiği zip ile `docker compose up -d`, sonra <http://localhost:8080/setup> sayfasına ücretsiz Groq anahtarını yapıştır. Takılırsan <http://localhost:8080/help> adımları sorularla yönlendirir, cevap vermez (Türkçe ve İngilizce).
+- **Eğitmen:** `guides/index.html` dosyasını tarayıcıda aç (hazırlık takvimi, 75 dakikalık akış, ipucu merdivenleri, çözümlü demo). Çözümler depoda yoktur; kendi notlarını git'e girmeyen `solutions/` klasöründe tut.
+- **Önemli:** Lab hayalidir ve bilerek zafiyetlidir. Yalnızca kendi makinende çalıştır, internete açma.
 
-```sh
-docker compose -f lab/docker-compose.yml down -v
-```
-
-`-v` deletes the secrets and the SaaSBot cache. The next `up` regenerates everything. The default attendee name is refreshed from `lab/.env` on every `up`.
+</details>
