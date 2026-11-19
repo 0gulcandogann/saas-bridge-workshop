@@ -367,3 +367,18 @@ details.fix.catch summary { font-size: .95rem; }
   .anatomy td { border: 0; padding: 3px 0; }
   .anatomy code { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* ================= v6: fewer things open at once ================= */
+details.fold { margin-top: 22px; border-top: 1.5px solid var(--line); }
+details.fold > summary { display: flex; align-items: baseline; gap: 12px; padding: 18px 2px; cursor: pointer; list-style: none;
+  font: 800 clamp(1.3rem, 2.8vw, 1.7rem)/1.1 var(--sans); font-stretch: 82%; letter-spacing: -.01em; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "+"; margin-left: auto; color: var(--cobalt); font-weight: 800; }
+details.fold[open] > summary::after { content: "–"; }
+details.fold > summary .n { color: var(--tulip); font-size: .8em; }
+details.fold[open] > summary { padding-bottom: 6px; }
+details.fold.small > summary { font: 800 1.05rem/1.2 var(--sans); padding: 14px 2px; }
+details.fold > .lead { margin-top: 0; }
+details.fold > .block:first-of-type, details.fold > .tools, details.fold > .gloss, details.fold > .loop { margin-top: 12px; }
+@media print { details.fold > *:not(summary) { display: block !important; } }
+#cozumle, #araclar, #sozluk { padding-top: 0; }

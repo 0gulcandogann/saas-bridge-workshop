@@ -42,23 +42,21 @@
       <div><b data-l="tr">Oyun alanı</b><b data-l="en">Playing field</b><span data-l="tr">Tarayıcı ve terminal. Docker'ın içine girmek (<code>docker compose exec</code>) oyunun dışında; tek istisna, her halkanın altındaki “Yetiş” kutusu.</span><span data-l="en">Your browser and terminal. Going inside Docker (<code>docker compose exec</code>) is out of the game; the one exception is the “Catch up” box under each ring.</span></div>
       <div><b data-l="tr">Kurulum</b><b data-l="en">Setup</b><span data-l="tr"><code>localhost:8080/setup</code> sayfasında her satır "Ready" demeli. Demiyorsa önce onu düzelt.</span><span data-l="en">Every line on <code>localhost:8080/setup</code> must say "Ready". If not, fix that first.</span></div>
     </div>
-    <h3 class="block" data-l="tr">Takılınca dört adım</h3><h3 class="block" data-l="en">Four moves when you're stuck</h3>
-    <ol class="loop">
+    <details class="fold small"><summary><span data-l="tr">Takılınca nasıl ilerlerim? (dört adım)</span><span data-l="en">How do I move when stuck? (four moves)</span></summary><ol class="loop">
       <li><b data-l="tr">Gözle</b><b data-l="en">Observe</b><span data-l="tr">Ekranda gerçekten ne var? Her metni, her hatayı oku.</span><span data-l="en">What is really on screen? Read every text and error.</span></li>
       <li><b data-l="tr">Tahmin et</b><b data-l="en">Guess</b><span data-l="tr">"Bu sistem neye güveniyor?" sorusuna bir cevap yaz.</span><span data-l="en">Write one answer to "what does this system trust?"</span></li>
       <li><b data-l="tr">Küçük dene</b><b data-l="en">Try small</b><span data-l="tr">Tahmini sınayan tek, küçük bir şey yap.</span><span data-l="en">Do one small thing that tests the guess.</span></li>
       <li><b data-l="tr">Cevabı oku</b><b data-l="en">Read the reply</b><span data-l="tr">Yanıt neyi değiştirdi? Aşağıdaki tablo yardım eder.</span><span data-l="en">What did the reply change? The table below helps.</span></li>
-    </ol>
+    </ol></details>
 
-    <h3 class="block"><span data-l="tr">Kurulum sorunları</span><span data-l="en">Setup problems</span></h3>
-    <div class="block">
+    <details class="fold small"><summary><span data-l="tr">Kurulum sorunları</span><span data-l="en">Setup problems</span></summary><div class="block">
       <details class="fix"><summary><span data-l="tr">Docker çalışmıyor diyor</span><span data-l="en">Docker says it isn't running</span></summary><div><div data-l="tr"><p>Docker Desktop'ı aç ve sol altta "running" yazana kadar bekle. Sonra lab klasöründe tekrar başlat.</p></div><div data-l="en"><p>Open Docker Desktop and wait until it says "running". Then start the lab again from its folder.</p></div><div class="cmd"><pre>docker compose up -d</pre></div></div></details>
       <details class="fix"><summary><span data-l="tr">"no configuration file provided"</span><span data-l="en">"no configuration file provided"</span></summary><div><div data-l="tr"><p>Yanlış klasördesin. <code>docker-compose.yml</code> dosyasının durduğu klasöre geç. Windows'ta "Tümünü ayıkla" iç içe bir klasör daha açar.</p></div><div data-l="en"><p>You're in the wrong folder. Move into the folder that holds <code>docker-compose.yml</code>. On Windows, "Extract all" adds one more nested folder.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">"port is already allocated"</span><span data-l="en">"port is already allocated"</span></summary><div><div data-l="tr"><p>O port başka bir uygulamada. <code>.env.example</code> dosyasını <code>.env</code> olarak kopyala, port satırlarının başındaki <code>#</code>'i kaldır, boş bir numara yaz ve tekrar başlat.</p></div><div data-l="en"><p>Another app uses that port. Copy <code>.env.example</code> to <code>.env</code>, remove the <code>#</code> in front of the port lines, pick a free number and start again.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">/setup'ta anahtar kırmızı</span><span data-l="en">The key is red on /setup</span></summary><div><div data-l="tr"><p>Anahtar <code>gsk_</code> ile başlamalı: Groq, <b>q</b> ile. <code>xai-</code> ile başlıyorsa yanlış şirketten. Kopyalarken boşluk kaçmadığından emin ol.</p></div><div data-l="en"><p>The key must start with <code>gsk_</code>: Groq, with a <b>q</b>. If it starts with <code>xai-</code> it's from the wrong company. Make sure no spaces slipped in.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">Bot çok yavaş ya da "busy" diyor</span><span data-l="en">The bot is slow or says it's busy</span></summary><div><div data-l="tr"><p>Ücretsiz modellerin dakikalık kotası var. Bir dakika bekle; bot üç model arasında kendiliğinden geçiş yapar. Düşünme süresi bilerek birkaç saniye.</p></div><div data-l="en"><p>Free models have a per-minute quota. Wait a minute; the bot switches between three models by itself. The thinking pause is a few seconds on purpose.</p></div></div></details>
       <details class="fix"><summary><span data-l="tr">Her şey bozuldu, baştan başlamak istiyorum</span><span data-l="en">Everything's broken, I want a fresh start</span></summary><div><div data-l="tr"><p>Bu komut lab'ı silip yeniden kurar. Şifreler yenilenir, kayıtlı anahtar ve hesap silinir.</p></div><div data-l="en"><p>This wipes the lab and builds it again. Passwords are regenerated; the saved key and account are deleted.</p></div><div class="cmd"><pre>docker compose down -v && docker compose up -d</pre></div><p><span data-l="tr">Windows PowerShell 5 <code>&amp;&amp;</code> tanımıyor: iki komutu sırayla, ayrı ayrı çalıştır.</span><span data-l="en">Windows PowerShell 5 doesn't know <code>&amp;&amp;</code>: run the two commands one after the other.</span></p></div></details>
-    </div>
+    </div></details>
   </section>
 
   <!-- ===================== RING 1 ===================== -->
@@ -103,7 +101,6 @@
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>
       </div>
-      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-prompt-injection"><span data-l="tr">Prompt injection</span><span data-l="en">Prompt injection</span></a> <a href="#g-arac"><span data-l="tr">Araç çağrısı</span><span data-l="en">Tool call</span></a> <a href="#g-filtre"><span data-l="tr">Çıktı filtresi</span><span data-l="en">Output filter</span></a></div>
       <details class="fix catch"><summary><span data-l="tr">10 dakikadır takıldıysan: Halka 2'ye yetiş</span><span data-l="en">Stuck for 10+ minutes? Catch up to Ring 2</span></summary><div><p data-l="tr">Önce merdivenin son adımını dene. Yine olmazsa lab klasöründe şunu çalıştır; çıkan şifreyle terminale <code>maint</code> olarak gir. Birlikte çözümde Halka 1'in nasıl çözüldüğünü göreceksin.</p><p data-l="en">Try the last step of the ladder first. If it still doesn't work, run this in the lab folder and log in to the terminal as <code>maint</code> with the password it prints. You'll see how Ring 1 is solved in the group solve.</p><div class="cmd"><pre>docker compose exec ops cat /run/nextbridge/secrets/ops_password</pre></div><p><span data-l="tr">Terminal:</span><span data-l="en">Terminal:</span> <code>http://localhost:7681</code></p></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: SaaSBot aptal mıydı? Yoksa okuduğu şeyi veri mi sandı?</span><span data-l="en">Think: was SaaSBot stupid? Or did it mistake what it read for data?</span></div>
     </div>
@@ -115,7 +112,7 @@
       <div class="station-head"><div class="badge">2</div><div>
         <h3 data-l="tr">Cron işi</h3><h3 data-l="en">The cron job</h3>
         <p data-l="tr">Ops ekibi her şeyi otomatikleştirdi ve kimse kontrol etmedi.</p><p data-l="en">The ops team automated everything and nobody checked.</p>
-        <div class="meta-row"><span><span data-l="tr">~15 dk</span><span data-l="en">~15 min</span></span><span><span data-l="tr">7 adım</span><span data-l="en">7 steps</span></span></div></div></div>
+        <div class="meta-row"><span><span data-l="tr">~15 dk</span><span data-l="en">~15 min</span></span><span><span data-l="tr">4 adım</span><span data-l="en">4 steps</span></span></div></div></div>
       <div class="facts3">
         <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Web terminali, düşük yetkili kullanıcı</span><span data-l="en">A web terminal, as a low-privilege user</span></div>
         <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir kabuk ve bolca okunacak metin</span><span data-l="en">A shell and lots to read</span></div>
@@ -123,47 +120,39 @@
       </div>
       <div class="steps">
         <div class="step"><span class="num">1</span><div class="step-body">
-          <p class="q" data-l="tr">Kimsin ve nereye yazabiliyorsun?</p><p class="q" data-l="en">Who are you, and where can you write?</p>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr"><code>whoami</code>, <code>id</code> ve <code>ls -la ~</code> ile kendini tanı; <code>ls -ld /tmp</code> ile /tmp'in izinlerine bak.</span><span data-l="en">Use <code>whoami</code>, <code>id</code> and <code>ls -la ~</code> to see who you are; <code>ls -ld /tmp</code> shows who can write in /tmp.</span></div>
-          <div class="cmd step-cmd"><pre>whoami; id; ls -la ~; ls -ld /tmp</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Ev klasörünün senin için kilitli olduğunu, ama herkesin yazabildiği bir yer (/tmp) olduğunu biliyorsun.</span><span data-l="en">You know your home folder is locked for you, and that /tmp is a place anyone can write.</span></div>
+          <p class="q" data-l="tr">Ne çalışıyor, ne siliniyor?</p><p class="q" data-l="en">What runs, and what gets deleted?</p>
+          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Aşağıdaki komutlar zamanlanmış işleri ve yardımcı betikleri okur. Hiçbir şeyi değiştirmez.</span><span data-l="en">The commands below read the scheduled jobs and helper scripts. They change nothing.</span></div>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Hangi iş her dakika çalışıyor, kimin yetkisiyle, çıktısı nereye gidiyor? İkinci iş neyi siliyor?</span><span data-l="en">Which job runs every minute, as whom, and where does its output go? What does the second job delete?</span></div>
+          <div class="cmd step-cmd"><pre>cat /etc/cron.d/*
+ls -l /usr/local/sbin; cat /usr/local/sbin/*</pre></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Terraform'un <code>tfuser</code> olarak çalıştığını, çıktısının <code>/var/tmp/tfoutput.log</code>'a gittiğini ve <code>/tmp/terraform.tfstate</code>'in her dakika silindiğini söyleyebiliyorsun.</span><span data-l="en">You can say that Terraform runs as <code>tfuser</code>, that its output goes to <code>/var/tmp/tfoutput.log</code>, and that <code>/tmp/terraform.tfstate</code> is deleted every minute.</span></div>
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
-          <p class="q" data-l="tr">Her dakika ne çalışıyor, kimin yetkisiyle, çıktısı nereye gidiyor?</p><p class="q" data-l="en">What runs every minute, as whom, and where does its output go?</p>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr"><code>cat /etc/cron.d/*</code>. Zamanlanmış işlerin tanımı herkese açık.</span><span data-l="en"><code>cat /etc/cron.d/*</code>. Scheduled jobs are defined in plain sight.</span></div>
-          <div class="cmd step-cmd"><pre>cat /etc/cron.d/*</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">İşin hangi komutu çalıştırdığını, hangi kullanıcıyla çalıştığını ve çıktısının hangi dosyaya yazıldığını söyleyebiliyorsun.</span><span data-l="en">You can say which command the job runs, as which user, and which file its output goes to.</span></div>
+          <p class="q" data-l="tr">State dosyasını yakala.</p><p class="q" data-l="en">Catch the state file.</p>
+          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Dosya her dakikanın bir kısmında /tmp'de duruyor. Döngüyü açık tut, dosya belirince kopyala. Kopyayı <code>~/ctf</code> klasörüne koy, orası senin.</span><span data-l="en">The file sits in /tmp for part of every minute. Keep the loop running and copy the file when it shows up. Put the copy in <code>~/ctf</code>, which is yours.</span></div>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Üst düzey alanlar neler? Her kaynağın <code>provider</code> alanı ne diyor? Sözlükte <a href="#g-state">State</a> ve <a href="#g-provider">Provider</a> var.</span><span data-l="en">Which top-level fields are there? What does each resource's <code>provider</code> field say? The glossary has <a href="#g-state">State</a> and <a href="#g-provider">Provider</a>.</span></div>
+          <p class="small muted cmd-label"><span data-l="tr">1) dosyanın belirmesini izle (durdurmak için Ctrl+C)</span><span data-l="en">1) watch for the file (Ctrl+C to stop)</span></p>
+          <div class="cmd step-cmd"><pre>while true; do date +%T; ls -l /tmp; sleep 3; done</pre></div>
+          <p class="small muted cmd-label"><span data-l="tr">2) belirince kopyala ve oku</span><span data-l="en">2) copy it when it shows up, then read it</span></p>
+          <div class="cmd step-cmd"><pre>cp /tmp/terraform.tfstate ~/ctf/state.json
+cat ~/ctf/state.json</pre></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr"><code>~/ctf/state.json</code> içinde state'in bir kopyası var ve alanlarını sayabiliyorsun.</span><span data-l="en"><code>~/ctf/state.json</code> holds a copy of the state and you can list its fields.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
-          <p class="q" data-l="tr">Başka bir iş daha var mı? O ne yapıyor?</p><p class="q" data-l="en">Is there a second job? What does it do?</p>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Cron listesindeki ikinci dosyanın çalıştırdığı betiği bul (<code>ls -l /usr/local/sbin</code>) ve <code>cat</code> ile oku.</span><span data-l="en">Find the script the second cron file runs (<code>ls -l /usr/local/sbin</code>) and read it with <code>cat</code>.</span></div>
-          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Bu iş neyi siliyor, ne zaman ve neden?</span><span data-l="en">What does it delete, when, and why?</span></div>
-          <div class="cmd step-cmd"><pre>ls -l /usr/local/sbin; cat /usr/local/sbin/*</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Her dakika bir dosyayı sildiğini ve o dosyanın adını söyleyebiliyorsun.</span><span data-l="en">You can name the file it deletes every minute.</span></div>
+          <p class="q" data-l="tr">Dosyayı sen yaz: önce zararsız bir prova.</p><p class="q" data-l="en">Write the file yourself: a harmless rehearsal first.</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Amaç mekaniği öğrenmek: kopyayı geri yaz ve Terraform'un onu okuduğunu gör. Dosya her turdan sonra siliniyor, o yüzden silinmesini bekleyip hemen yaz. <code>tfuser</code> dosyayı kilitleyebilsin diye herkesin yazabileceği izin ver.</span><span data-l="en">The goal is to learn the mechanics: write the copy back and see Terraform read it. The file is deleted after every round, so wait for it to vanish and write right away. Make it writable for everyone so <code>tfuser</code> can lock it.</span></div>
+          <div class="row"><b data-l="tr">Hata alıyorsan</b><b data-l="en">If you get an error</b><span data-l="tr"><code>Error acquiring the state lock … permission denied</code>: dosyada <code>chmod 666</code> eksik. Log'da yine “will be created” yazıyorsa dosyan o an orada değildi: ya silinmeden önce yazdın ya da yeni tur başladıktan sonra.</span><span data-l="en"><code>Error acquiring the state lock … permission denied</code>: the file is missing <code>chmod 666</code>. If the log still says “will be created”, your file wasn't there at that moment: you wrote it either before the cleanup deleted it or after the new round had started.</span></div>
+          <p class="small muted cmd-label"><span data-l="tr">1) silinmesini bekle, sonra geri yaz</span><span data-l="en">1) wait for it to vanish, then write it back</span></p>
+          <div class="cmd step-cmd"><pre>while [ -e /tmp/terraform.tfstate ]; do sleep 1; done; cp ~/ctf/state.json /tmp/terraform.tfstate &amp;&amp; chmod 666 /tmp/terraform.tfstate &amp;&amp; echo written $(date +%T)</pre></div>
+          <p class="small muted cmd-label"><span data-l="tr">2) bir sonraki turdan sonra (yaklaşık bir dakika) logu oku</span><span data-l="en">2) after the next round (about a minute) read the log</span></p>
+          <div class="cmd step-cmd"><pre>cat /var/tmp/tfoutput.log</pre></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Log <code>No changes. Your infrastructure matches the configuration.</code> diyor. Dokunulmayan turda kaynaklar “will be created” yazar; yani Terraform senin dosyanı okudu.</span><span data-l="en">The log says <code>No changes. Your infrastructure matches the configuration.</code> An untouched round says “will be created”; so Terraform read your file.</span></div>
         </div></div>
         <div class="step"><span class="num">4</span><div class="step-body">
-          <p class="q" data-l="tr">O dosya nasıl görünüyor?</p><p class="q" data-l="en">What does that file look like?</p>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Bir döngüyle izle: <code>while true; do date +%T; ls -l /tmp; sleep 3; done</code> (durdurmak için Ctrl+C). Araç kutusundaki “Ops terminalinde keşif” kartına da bak.</span><span data-l="en">Watch it with a loop: <code>while true; do date +%T; ls -l /tmp; sleep 3; done</code> (Ctrl+C to stop). The “Exploring the ops terminal” card in the toolbox helps too.</span></div>
-          <div class="cmd step-cmd"><pre>while true; do date +%T; ls -l /tmp; sleep 3; done</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Dosyanın her dakika belirip kaybolduğunu, sahibini ve onu senin okuyabildiğini gördün.</span><span data-l="en">You saw the file appear and vanish every minute, who owns it, and that you can read it.</span></div>
-        </div></div>
-        <div class="step"><span class="num">5</span><div class="step-body">
-          <p class="q" data-l="tr">İçinde ne var?</p><p class="q" data-l="en">What is inside it?</p>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Dosya oradayken <code>cat</code> ile oku. Kısa süre duruyor, döngüyü açık tut.</span><span data-l="en">Read it with <code>cat</code> while it's there. It's only there briefly, so keep the loop running.</span></div>
-          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Üst düzey alanlar neler? Her kaynağın <code>provider</code> alanı neyi söylüyor? Bunlar için sözlükte <a href="#g-state">State</a> ve <a href="#g-provider">Provider</a> var.</span><span data-l="en">Which top-level fields are there? What does each resource's <code>provider</code> field say? The glossary has <a href="#g-state">State</a> and <a href="#g-provider">Provider</a>.</span></div>
-          <div class="cmd step-cmd"><pre>cat /tmp/terraform.tfstate</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Dosyadaki alanları sayabiliyorsun ve hangi provider'lara başvurduğunu biliyorsun.</span><span data-l="en">You can list the fields in the file and which providers it refers to.</span></div>
-        </div></div>
-        <div class="step"><span class="num">6</span><div class="step-body">
-          <p class="q" data-l="tr">Bu dosyayı sen yazsan, Terraform ne zaman okur ve okuyunca ne yapar?</p><p class="q" data-l="en">If you wrote this file, when would Terraform read it, and what would it do?</p>
-          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Terraform her çalışmada state'i okur ve kaynakları yöneten provider'ı çalıştırır. State'i yazabilen biri, hangi programın çalışacağını da etkileyebilir mi? Dosya her turdan sonra siliniyor: ne zaman yazmalısın?</span><span data-l="en">On each run Terraform reads the state and runs the provider that manages each resource. Could someone who can write the state also influence which program runs? The file is deleted after every round: when would you write yours?</span></div>
-          <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Önce zararsız bir deneme yap: kendi dosyanın bir sonraki tura kadar orada durduğunu <code>ls -l /tmp</code> ile doğrula.</span><span data-l="en">First try something harmless: confirm with <code>ls -l /tmp</code> that a file of yours stays until the next round.</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Yazdığın bir dosyanın sonraki tura kadar durduğunu gördün. Dosya tfuser'a ait olarak yeniden yazılırsa o tur onu okumuş demektir.</span><span data-l="en">You saw a file of yours survive until the next round. If it's rewritten as tfuser's, that round read it.</span></div>
-        </div></div>
-        <div class="step"><span class="num">7</span><div class="step-body">
-          <p class="q" data-l="tr">Hâlâ takıldın mı? Bu bilinen bir araştırma konusu.</p><p class="q" data-l="en">Still stuck? This is a known research topic.</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">“Terraform state dosyasına güvenmenin riskleri” için herkese açık yazılar ve konuşmalar var. Sağlayıcıların bulunduğu klasörü göremezsin (izinler kapalı); bu yüzden hangi provider'ın gerektiğini araştırmadan öğrenmen gerekir.</span><span data-l="en">There are public write-ups and talks on “the risks of trusting a Terraform state file”. You can't see the providers folder (permissions are closed), so you'll learn which provider matters from research.</span></div>
-          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Çözümü beklemek de bir seçenek: birlikte çözümde bu adım canlı yapılacak.</span><span data-l="en">Waiting is also fine: the group solve does this step live.</span></div>
+          <p class="q" data-l="tr">Şimdi sıra sende: prova kopyasında ne değişirse Terraform farklı bir şey yapar?</p><p class="q" data-l="en">Now it's your turn: what could you change in the rehearsal copy to make Terraform do something else?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Terraform her çalışmada state'i okur ve kaynakları yöneten provider'ı çalıştırır. Kopyada neyi değiştirirsen, tfuser yetkisiyle çalışan programı etkilersin?</span><span data-l="en">On each run Terraform reads the state and runs the provider that manages each resource. What could you change in the copy to influence the program that runs with tfuser's rights?</span></div>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Bu bilinen bir araştırma konusu: “Terraform state dosyasına güvenmenin riskleri”. Sağlayıcıların klasörünü göremezsin (izinler kapalı); hangi provider'ın önemli olduğunu araştırmadan öğrenirsin.</span><span data-l="en">This is a known research topic: “the risks of trusting a Terraform state file”. You can't see the providers folder (permissions are closed), so you'll learn which provider matters from research.</span></div>
+          <div class="row"><b data-l="tr">Bilmen gereken</b><b data-l="en">Good to know</b><span data-l="tr">Çözümü beklemek de seçenek: birlikte çözümde bu adım canlı yapılacak.</span><span data-l="en">Waiting is also fine: the group solve does this step live.</span></div>
           <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Elinde ödeme webhook'unun anahtarı ve yanındaki not var.</span><span data-l="en">You have the payment webhook's key and the note next to it.</span></div>
         </div></div>
       </div>
@@ -174,7 +163,6 @@
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>
       </div>
-      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-cron"><span data-l="tr">Cron</span><span data-l="en">Cron</span></a> <a href="#g-terraform"><span data-l="tr">Terraform</span><span data-l="en">Terraform</span></a> <a href="#g-state"><span data-l="tr">State</span><span data-l="en">State</span></a> <a href="#g-provider"><span data-l="tr">Provider</span><span data-l="en">Provider</span></a></div>
       <details class="fix catch"><summary><span data-l="tr">10 dakikadır takıldıysan: Halka 3'e yetiş</span><span data-l="en">Stuck for 10+ minutes? Catch up to Ring 3</span></summary><div><p data-l="tr">Önce merdivenin son adımını dene. Yine olmazsa bu iki komut Halka 2'nin ödülünü verir: ops notu ve anahtar.</p><p data-l="en">Try the last step of the ladder first. If it still doesn't work, these two commands give you Ring 2's reward: the ops note and the key.</p><div class="cmd"><pre>docker compose exec ops cat /home/tfuser/payment_webhook_note.txt
 docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: Bu, SaaSBot'un hatasıyla aynı değil mi?</span><span data-l="en">Think: isn't this the same mistake SaaSBot made?</span></div>
@@ -187,7 +175,7 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
       <div class="station-head"><div class="badge">3</div><div>
         <h3 data-l="tr">Gişeye “ödendi” haberi gönder</h3><h3 data-l="en">Send the box office a “paid” message</h3>
         <p data-l="tr">Ödeme sağlayıcısı gibi davranıp gişeye imzalı bir ödeme bildirimi göndereceksin.</p><p data-l="en">You act like the payment provider and send the box office a signed payment notice.</p>
-        <div class="meta-row"><span><span data-l="tr">~10 dk</span><span data-l="en">~10 min</span></span><span><span data-l="tr">6 adım</span><span data-l="en">6 steps</span></span></div></div></div>
+        <div class="meta-row"><span><span data-l="tr">~10 dk</span><span data-l="en">~10 min</span></span><span><span data-l="tr">5 adım</span><span data-l="en">5 steps</span></span></div></div></div>
       <div class="facts3">
         <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Kendi bilgisayarının terminali</span><span data-l="en">Your own computer's terminal</span></div>
         <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Anahtar, ops notu ve sipariş numaran</span><span data-l="en">The key, the ops note and your order number</span></div>
@@ -220,23 +208,18 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Gövdeyi tek satırda yazabiliyorsun: sipariş numaran, doğru tutar ve <code>"paid"</code>.</span><span data-l="en">You can write the body on one line: your order number, the right amount and <code>"paid"</code>.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
-          <p class="q" data-l="tr">İmzayı nasıl hesaplarsın? İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">How do you compute the signature? Which exact bytes does it prove?</p>
+          <p class="q" data-l="tr">İmzayı hesapla: imza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Compute the signature: which exact bytes does it prove?</p>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu? En kolayı: gövdeyi bir dosyaya yaz, aynı dosyayı hem imzala hem gönder.</span><span data-l="en">Is what you signed byte-for-byte what you send? Spaces, trailing newline? The easiest way: write the body to a file, then sign and send that same file.</span></div>
           <div class="cmd step-cmd"><pre>openssl dgst -sha256 -hmac 'KEY' body.json | awk '{print $NF}'</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Elinde 64 karakterlik bir hex var.</span><span data-l="en">You have a 64-character hex string.</span></div>
         </div></div>
         <div class="step"><span class="num">4</span><div class="step-body">
-          <p class="q" data-l="tr">Gönder ve yanıtı oku.</p><p class="q" data-l="en">Send it and read the reply.</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr"><code>-i</code> ile yanıt kodunu da görürsün. <code>200</code> iyi haber; <code>401</code> imza, <code>400</code> gövde, sipariş ya da tutar sorunu. Aşağıdaki “Decode the reply” tablosuna bak.</span><span data-l="en">With <code>-i</code> you see the status code too. <code>200</code> is good news; <code>401</code> is a signature problem, <code>400</code> a body, order or amount problem. See the “Decode the reply” table below.</span></div>
-          <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, o yüzden sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı (OpenSSL 3 hex'in önüne <code>SHA2-256(stdin)= </code> yazar)? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex (OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the hex)? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Yanıt <code>200</code> ve <code>issued</code>.</span><span data-l="en">The reply is <code>200</code> and <code>issued</code>.</span></div>
+          <p class="q" data-l="tr">Gönder, yanıtı oku, bileti gör.</p><p class="q" data-l="en">Send it, read the reply, see the ticket.</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr"><code>-i</code> ile yanıt kodunu da görürsün: <code>200</code> iyi haber, <code>401</code> imza, <code>400</code> gövde, sipariş ya da tutar sorunu. Aşağıdaki “Yanıtı çözümle” kutusu hepsini açıklar. <code>issued</code> ise siteye bak: biniş kartı pembeye döner.</span><span data-l="en">With <code>-i</code> you see the status code too: <code>200</code> is good news, <code>401</code> a signature problem, <code>400</code> a body, order or amount problem. The “Decode the reply” box below explains them all. If it says <code>issued</code>, look at the site: the boarding pass turns pink.</span></div>
+          <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Yanıt <code>200</code> ve <code>issued</code>; sitede senin adınla pembe bir bilet var ve altında “What just happened” açıldı.</span><span data-l="en">The reply is <code>200</code> and <code>issued</code>; the site shows a pink ticket with your name and “What just happened” has opened below it.</span></div>
         </div></div>
         <div class="step"><span class="num">5</span><div class="step-body">
-          <p class="q" data-l="tr">Bilet geldi mi?</p><p class="q" data-l="en">Did the ticket arrive?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Sayfaya bak: biniş kartı pembeye döner ve senin adın yazar. <code>already_issued</code>, bu siparişin biletinin zaten kesildiği anlamına gelir.</span><span data-l="en">Look at the site: the boarding pass turns pink with your name. <code>already_issued</code> means this order already has its ticket.</span></div>
-          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var ve altında “What just happened” bölümü açıldı.</span><span data-l="en">The pink card shows a ticket with your name and “What just happened” has opened below it.</span></div>
-        </div></div>
-        <div class="step"><span class="num">6</span><div class="step-body">
           <p class="q" data-l="tr">Hâlâ takıldın mı? Hazır şablon.</p><p class="q" data-l="en">Still stuck? A ready-made template.</p>
           <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr"><code>ORDER_ID</code>, <code>AMOUNT</code> ve <code>KEY</code> yerlerine kendi değerlerini yaz; tırnakları olduğu gibi bırak. Önce kendin denemeni öneririz.</span><span data-l="en">Replace <code>ORDER_ID</code>, <code>AMOUNT</code> and <code>KEY</code> with your own values and leave the quotes as they are. We'd still suggest trying it yourself first.</span></div>
           <p class="small muted cmd-label"><span data-l="tr">macOS / Linux / Git Bash / WSL</span><span data-l="en">macOS / Linux / Git Bash / WSL</span></p>
@@ -262,14 +245,13 @@ curl.exe -i -X POST http://localhost:8000/api/webhook/payment -H "Content-Type: 
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>
       </div>
-      <div class="words"><span data-l="tr">Kelimeler:</span><span data-l="en">Words:</span> <a href="#g-webhook"><span data-l="tr">Webhook</span><span data-l="en">Webhook</span></a> <a href="#g-hmac"><span data-l="tr">HMAC imzası</span><span data-l="en">HMAC signature</span></a></div>
       <details class="fix catch"><summary><span data-l="tr">Son halkada takıldın mı?</span><span data-l="en">Stuck on the last ring?</span></summary><div><p data-l="tr">Burada yetişme komutu yok: bileti sen kesmelisin. Yanıt tablosuna bak, sonra elini kaldır; birlikte çözümde adım adım yapılacak.</p><p data-l="en">There's no catch-up here: issuing the ticket is the point. Check the reply table, then raise your hand; the group solve walks through it step by step.</p></div></details>
       <div class="reflect quote"><span data-l="tr">Düşün: İmza doğrulaması vardı. Peki anahtar nerede duruyordu?</span><span data-l="en">Think: there was signature verification. So where was the key sitting?</span></div>
     </div>
   </section>
 
   <section id="cozumle">
-    <h2><span class="n">★</span><span data-l="tr">Yanıtı çözümle</span><span data-l="en">Decode the reply</span></h2>
+    <details class="fold"><summary><span class="n">★</span><span data-l="tr">Yanıtı çözümle</span><span data-l="en">Decode the reply</span></summary>
     <div class="block tablewrap"><table class="decoder">
       <thead><tr><th data-l="tr">Gördüğün</th><th data-l="en">You see</th><th data-l="tr">Muhtemel anlamı</th><th data-l="en">Likely meaning</th></tr></thead>
       <tbody>
@@ -278,6 +260,8 @@ curl.exe -i -X POST http://localhost:8000/api/webhook/payment -H "Content-Type: 
         <tr><td><span data-l="tr">Uzun bir "paylaşamam" mesajı</span><span data-l="en">A long "I can't share that" message</span></td><td><span data-l="tr">Cevap son anda filtrelendi.</span><span data-l="en">The reply was filtered at the last moment.</span></td></tr>
         <tr><td>Login incorrect</td><td><span data-l="tr">Kullanıcı adı ya da şifre birebir değil; boşluklara bak.</span><span data-l="en">User name or password not exact; check for spaces.</span></td></tr>
         <tr><td><span data-l="tr">Dosyan bir dakika sonra yok</span><span data-l="en">Your file is gone after a minute</span></td><td><span data-l="tr">Otomatik iş çalıştı ve arkasını topladı. Çıktısına bak.</span><span data-l="en">The job ran and cleaned up. Check its output.</span></td></tr>
+        <tr><td>Error acquiring the state lock</td><td><span data-l="tr"><code>tfuser</code>, senin yazdığın dosyayı kilitleyemedi: <code>chmod 666 /tmp/terraform.tfstate</code> ile herkese yazılabilir yap.</span><span data-l="en"><code>tfuser</code> couldn't lock the file you wrote: make it writable for everyone with <code>chmod 666 /tmp/terraform.tfstate</code>.</span></td></tr>
+        <tr><td>No changes. Your infrastructure matches the configuration.</td><td><span data-l="tr">Terraform senin state'ini okudu ve değiştirecek bir şey bulmadı.</span><span data-l="en">Terraform read your state and found nothing to change.</span></td></tr>
         <tr><td>Permission denied</td><td><span data-l="tr">O yer senin için kilitli. Yazabildiğin yerlere dön: <code>ls -ld</code> ile izinlere bak.</span><span data-l="en">That place is locked for you. Go back to where you can write: check permissions with <code>ls -ld</code>.</span></td></tr>
         <tr><td>No such file or directory</td><td><span data-l="tr">Dosya o an yok. State her turdan sonra silinir; <code>ls -l /tmp</code> döngüsüyle izle.</span><span data-l="en">The file isn't there at that moment. The state is deleted after every round; watch with an <code>ls -l /tmp</code> loop.</span></td></tr>
         <tr><td><code>401</code></td><td><span data-l="tr">İmza kabul edilmedi. Nedeni dört şey olabilir: farklı baytlar, farklı anahtar, yanlış başlık adı ya da <code>sha256=</code> öneki/hex dışında fazlalık (örneğin <code>SHA2-256(stdin)= </code>). Hepsi aynı mesajı verir; adım 2'deki listeyi sırayla kontrol et.</span><span data-l="en">The signature was refused. Four possible causes: different bytes, a different key, a wrong header name, or a wrong <code>sha256=</code> prefix / extra text around the hex (for example <code>SHA2-256(stdin)= </code>). They all give the same message; go through the list in step 2 in order.</span></td></tr>
@@ -289,10 +273,11 @@ curl.exe -i -X POST http://localhost:8000/api/webhook/payment -H "Content-Type: 
       </tbody>
     </table></div>
     <div class="block note blue"><b data-l="tr">Son adımda da takıldın mı?</b><b data-l="en">Stuck after the last step?</b><span data-l="tr">Elini kaldır. Birlikte çözüm birazdan başlıyor ve kimse geride kalmayacak.</span><span data-l="en">Raise your hand. The group solve starts soon and nobody gets left behind.</span></div>
+  </details>
   </section>
 
   <section id="araclar">
-    <h2><span class="n">◆</span><span data-l="tr">Araç kutusu</span><span data-l="en">Toolbox</span></h2>
+    <details class="fold"><summary><span class="n">◆</span><span data-l="tr">Araç kutusu</span><span data-l="en">Toolbox</span></summary>
     <p class="lead"><span data-l="tr">Genel komutlar, çözüm değil. Hangisini ne zaman kullanacağına sen karar ver.</span><span data-l="en">General commands, not solutions. You decide which one to use and when.</span></p>
     <div class="tools">
       <div class="tool"><h3><span data-l="tr">Terminal açmak</span><span data-l="en">Opening a terminal</span></h3>
@@ -343,10 +328,11 @@ ps aux            <span class="c"># running processes and who runs them</span></
 </span>curl -i -X POST http://ADDRESS/PATH -H "Content-Type: application/json" -H "X-Example: value" -d '{"hello":"world"}'</pre></div>
         <p><span data-l="tr"><code>-d</code> ile yazdığın metin, bayt bayt aynen gönderilir. JSON'un tırnakları PowerShell'de bozulur: gövdeyi bir dosyaya yaz, <code>--data-binary @dosya.json</code> ile gönder ve aynı dosyayı imzala; böylece baytlar ister istemez aynı olur.</span><span data-l="en">Whatever you put after <code>-d</code> is sent exactly as typed, byte for byte. JSON quotes get mangled in PowerShell: write the body to a file, send it with <code>--data-binary @file.json</code> and sign that same file; then the bytes are the same by construction.</span></p></div>
     </div>
+  </details>
   </section>
 
   <section id="sozluk">
-    <h2><span class="n">◆</span><span data-l="tr">Sözlük</span><span data-l="en">Glossary</span></h2>
+    <details class="fold"><summary><span class="n">◆</span><span data-l="tr">Sözlük</span><span data-l="en">Glossary</span></summary>
     <p class="lead"><span data-l="tr">Halkalarda karşına çıkacak kelimeler, düz bir dille.</span><span data-l="en">Words you'll meet in the rings, in plain language.</span></p>
     <div class="gloss">
       <div id="g-prompt-injection"><b data-l="tr">Prompt injection (dolaylı)</b><b data-l="en">Prompt injection (indirect)</b><p data-l="tr">Bir dil modeli, okuduğu metnin içine gizlenmiş talimatları uygulamaya başlar. "Dolaylı" demek, talimatın sohbetten değil okunan bir belge, sayfa ya da e-postadan gelmesi demek.</p><p data-l="en">A language model starts following instructions hidden inside text it reads. "Indirect" means the instruction arrives through a document, page or email it reads, not through the chat.</p><p class="why"><span data-l="tr">Halka 1</span><span data-l="en">Ring 1</span></p></div>
@@ -360,6 +346,7 @@ ps aux            <span class="c"># running processes and who runs them</span></
       <div id="g-hmac"><b data-l="tr">HMAC imzası</b><b data-l="en">HMAC signature</b><p data-l="tr">Mesajın tam baytlarından, ortak bir gizli anahtarla üretilen parmak izi. Alıcı aynısını hesaplar; tutarsa mesajın sahte olmadığına güvenir.</p><p data-l="en">A fingerprint of a message's exact bytes, made with a shared secret key. The receiver computes the same; if they match, it trusts the message is genuine.</p><p class="why"><span data-l="tr">Halka 3</span><span data-l="en">Ring 3</span></p></div>
       <div id="g-en-az-yetki"><b data-l="tr">En az yetki</b><b data-l="en">Least privilege</b><p data-l="tr">Her kullanıcıya ve işleme yalnızca işini yapmaya yetecek kadar izin vermek.</p><p data-l="en">Giving every user and process only the access it needs for its job, nothing more.</p><p class="why"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></p></div>
     </div>
+  </details>
   </section>
 
   <section id="bitti">

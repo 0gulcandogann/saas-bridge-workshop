@@ -186,6 +186,17 @@
     refresh();
   }
 
+  // ---------- links into a closed box open it first ----------
+  const openAround = (el) => { for (let n = el; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute("href").length < 2) return;
+    const target = document.getElementById(a.getAttribute("href").slice(1));
+    if (target) openAround(target);
+  });
+  window.addEventListener("hashchange", () => { const el = document.getElementById(location.hash.slice(1)); if (el) { openAround(el); el.scrollIntoView(); } });
+  if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) openAround(el); }
+
   // ---------- compact route once it sticks ----------
   const sentinel = document.getElementById("route-sentinel"), routeNav = document.querySelector(".route");
   if (sentinel && routeNav && "IntersectionObserver" in window) {
