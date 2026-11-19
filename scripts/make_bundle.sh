@@ -23,7 +23,7 @@ if grep -q '\.\./lab/' "$out/help/stuck.html" "$out/help/guide.css"; then
   echo "help/ still points into the repo" >&2; exit 1
 fi
 # Deterministic: fixed timestamp, fixed order, no extra attributes.
-find "$stage" -exec touch -d '2026-01-01 00:00:00' {} +
+find "$stage" -exec touch -t 202601010000 {} +   # works with GNU and BSD (macOS) touch
 rm -f "$root/dist/nextbridge-lab.zip"
 (cd "$stage" && zip -X -q -D "$root/dist/nextbridge-lab.zip" \
   nextbridge-lab/docker-compose.yml nextbridge-lab/.env.example nextbridge-lab/START.md \

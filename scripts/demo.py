@@ -29,7 +29,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE, OFFICE, TERMINAL = "http://localhost:8080", "http://localhost:8000", "http://localhost:7681"
 SIG_HEADER = "X-NextBridge-Signature"
+try:  # Windows consoles default to a legacy code page; the check marks and bars need UTF-8
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, ValueError):
+    pass
 COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
+if COLOR and sys.platform == "win32":
+    os.system("")  # switches the Windows console to ANSI escape processing
 
 
 def paint(code, text):

@@ -1,0 +1,25 @@
+# Keep LF everywhere that is read by Linux containers, so a Windows checkout (autocrlf) never breaks them.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.tf text eol=lf
+*.cron text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.svg text eol=lf
+Dockerfile text eol=lf
+crontab text eol=lf
+motd text eol=lf
+terraformrc text eol=lf
+tfstate-cleanup text eol=lf
+.env.example text eol=lf
+*.webp binary
+*.png binary
+*.woff2 binary
+*.zip binary
