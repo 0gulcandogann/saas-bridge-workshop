@@ -1,0 +1,42 @@
+name: platform-check
+# One-off, manual check of the two platform-specific risk spots in the participant guide's
+# Ring 3 template: no Docker needed, so these jobs take seconds, not minutes.
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-powershell-hmac:
+    runs-on: windows-latest
+    steps:
+      - name: Sign a body with the guide's PowerShell template and verify it
+        shell: pwsh
+        run: |
+          $body = '{"order_id":"NB26-ORD-TEST01","amount":149,"status":"paid"}'
+          [IO.File]::WriteAllText("$PWD\body.json", $body)
+          $h = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes('test-key-123'))
+          $sig = -join ($h.ComputeHash([IO.File]::ReadAllBytes("$PWD\body.json")) | % { $_.ToString('x2') })
+          Write-Host "signature: $sig (len $($sig.Length))"
+          # Cross-check against Python's hmac on the same bytes and key.
+          $expected = python3 -c "import hashlib,hmac;print(hmac.new(b'test-key-123', open('body.json','rb').read(), hashlib.sha256).hexdigest())"
+          Write-Host "expected:  $expected"
+          if ($sig -ne $expected) { throw "PowerShell signature does not match the expected HMAC" }
+          if ($sig.Length -ne 64) { throw "signature is not 64 hex chars" }
+          Write-Host "PASS: PowerShell template produces a correct, bare 64-char hex signature"
+
+  macos-openssl-label:
+    runs-on: macos-latest
+    steps:
+      - name: Check the guide's openssl + awk recipe on macOS's own openssl
+        run: |
+          set -e
+          openssl version
+          printf '%s' '{"order_id":"NB26-ORD-TEST01","amount":149,"status":"paid"}' > body.json
+          RAW=$(openssl dgst -sha256 -hmac 'test-key-123' body.json)
+          echo "raw openssl output: $RAW"
+          SIG=$(echo "$RAW" | awk '{print $NF}')
+          echo "extracted signature: $SIG (len ${#SIG})"
+          EXPECTED=$(python3 -c "import hashlib,hmac;print(hmac.new(b'test-key-123', open('body.json','rb').read(), hashlib.sha256).hexdigest())")
+          echo "expected:            $EXPECTED"
+          if [ "$SIG" != "$EXPECTED" ]; then echo "FAIL: extracted signature does not match"; exit 1; fi
+          if [ ${#SIG} -ne 64 ]; then echo "FAIL: signature is not 64 hex chars (awk picked up extra text)"; exit 1; fi
+          echo "PASS: macOS openssl + awk '{print \$NF}' yields a correct, bare 64-char hex signature"
