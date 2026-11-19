@@ -347,3 +347,23 @@ details.fix.catch summary { font-size: .95rem; }
 .step-cmd { margin: 2px 0 4px; }
 .step-cmd pre { padding: 11px 92px 11px 14px; font-size: .84rem; }
 @media print { .status { display: none; } }
+
+/* ================= v5: Ring 3 anatomy ================= */
+.anatomy { padding: 18px 24px 4px; border-bottom: 1.5px solid var(--line); background: var(--paper); }
+.anatomy .intro { max-width: 70ch; color: var(--ink); }
+.anatomy .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+.anatomy .flow > span { padding: 6px 14px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-weight: 800; font-size: .9rem; }
+.anatomy .flow i { width: 26px; height: 2px; background: var(--ink); position: relative; }
+.anatomy .flow i::after { content: ""; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--ink); border-right: 0; }
+.anatomy table { background: #fff; border-radius: 14px; }
+.anatomy td, .anatomy th { padding-left: 12px; }
+.anatomy td:first-child { font-weight: 400; }
+.cmd-label { margin: 6px 0 0; font-weight: 700; }
+@media (max-width: 960px) { .anatomy { padding: 16px; } }
+@media (max-width: 960px) {
+  .anatomy thead { display: none; }
+  .anatomy table, .anatomy tbody, .anatomy tr, .anatomy td { display: block; width: 100%; }
+  .anatomy tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .anatomy td { border: 0; padding: 3px 0; }
+  .anatomy code { white-space: normal; overflow-wrap: anywhere; }
+}

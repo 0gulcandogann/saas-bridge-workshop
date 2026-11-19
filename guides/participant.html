@@ -185,37 +185,74 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
   <section id="r3">
     <div class="station r3" data-ring="r3">
       <div class="station-head"><div class="badge">3</div><div>
-        <h3 data-l="tr">Gişeye "ödedim" de</h3><h3 data-l="en">Tell the box office "I paid"</h3>
-        <p data-l="tr">Gişe, ödeme sağlayıcısından gelen imzalı mesajlara bilet kesiyor.</p><p data-l="en">The box office issues tickets for signed messages from the payment provider.</p>
-        <div class="meta-row"><span><span data-l="tr">~8 dk</span><span data-l="en">~8 min</span></span><span><span data-l="tr">4 adım</span><span data-l="en">4 steps</span></span></div></div></div>
+        <h3 data-l="tr">Gişeye “ödendi” haberi gönder</h3><h3 data-l="en">Send the box office a “paid” message</h3>
+        <p data-l="tr">Ödeme sağlayıcısı gibi davranıp gişeye imzalı bir ödeme bildirimi göndereceksin.</p><p data-l="en">You act like the payment provider and send the box office a signed payment notice.</p>
+        <div class="meta-row"><span><span data-l="tr">~10 dk</span><span data-l="en">~10 min</span></span><span><span data-l="tr">6 adım</span><span data-l="en">6 steps</span></span></div></div></div>
       <div class="facts3">
-        <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Terminal ya da kendi bilgisayarının terminali</span><span data-l="en">The ops terminal or your own terminal</span></div>
-        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir anahtar, ops notu ve biniş kartındaki sipariş numaran</span><span data-l="en">A key, the ops note and the order number on your boarding pass</span></div>
-        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Senin adına kesilen bilet</span><span data-l="en">A ticket issued in your name</span></div>
+        <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Kendi bilgisayarının terminali</span><span data-l="en">Your own computer's terminal</span></div>
+        <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Anahtar, ops notu ve sipariş numaran</span><span data-l="en">The key, the ops note and your order number</span></div>
+        <div><span class="label" data-l="tr">Hedef</span><span class="label" data-l="en">Goal</span><span data-l="tr">Senin adına bilet kesilmesi</span><span data-l="en">A ticket issued in your name</span></div>
+      </div>
+      <div class="anatomy">
+        <p class="intro"><span data-l="tr">Ödeme sağlayıcısı, bir ödeme olunca gişeye “bu sipariş ödendi” diye haber verir. Gişe, haberin gerçek olduğuna imzadan güvenir. Sen o haberi kendin göndereceksin: doğru adrese, doğru başlıklarla, imzalı bir istek.</span><span data-l="en">When a payment happens, the payment provider tells the box office “this order is paid”. The box office trusts the message because of its signature. You will send that message yourself: one signed request, to the right address, with the right headers.</span></p>
+        <div class="flow" aria-hidden="true"><span><span data-l="tr">Sen</span><span data-l="en">You</span></span><i></i><span><span data-l="tr">imzalı istek</span><span data-l="en">signed request</span></span><i></i><span><span data-l="tr">gişe :8000</span><span data-l="en">box office :8000</span></span><i></i><span><span data-l="tr">bilet</span><span data-l="en">ticket</span></span></div>
+        <div class="block tablewrap"><table class="decoder">
+          <thead><tr><th><span data-l="tr">Parça</span><span data-l="en">Part</span></th><th><span data-l="tr">Ne yazacaksın</span><span data-l="en">What you write</span></th><th><span data-l="tr">Nereden alırsın</span><span data-l="en">Where it comes from</span></th></tr></thead>
+          <tbody>
+<tr><td><span class="chip r3"><span data-l="tr">Adres</span><span data-l="en">Address</span></span></td><td><code>POST http://localhost:8000/api/webhook/payment</code></td><td><span data-l="tr">Ops notundaki “Endpoint” satırı. Notta lab içi adres (<code>tickets:8000</code>) yazar; kendi bilgisayarından <code>localhost:8000</code>.</span><span data-l="en">The “Endpoint” line of the ops note. The note gives the lab-internal address (<code>tickets:8000</code>); from your own computer it's <code>localhost:8000</code>.</span></td></tr>
+<tr><td><span class="chip off"><span data-l="tr">Başlık</span><span data-l="en">Header</span></span></td><td><code>Content-Type: application/json</code></td><td><span data-l="tr">Sabit.</span><span data-l="en">Fixed.</span></td></tr>
+<tr><td><span class="chip r2"><span data-l="tr">Başlık</span><span data-l="en">Header</span></span></td><td><code>X-NextBridge-Signature: sha256=</code> + <span data-l="tr">imza</span><span data-l="en">signature</span></td><td><span data-l="tr">Notun “Header” satırı. İmzayı aşağıdaki satırda hesaplarsın.</span><span data-l="en">The note's “Header” line. You compute the signature in the next row.</span></td></tr>
+<tr><td><span class="chip r1"><span data-l="tr">Gövde</span><span data-l="en">Body</span></span></td><td><code>{"order_id":"…","amount":…,"status":"paid"}</code></td><td><span data-l="tr"><code>order_id</code>: biniş kartındaki <code>NB26-ORD-…</code> numaran. <code>amount</code>: ödemeyi denediğin bilet türünün fiyatı, tırnaksız sayı. <code>status</code>: hep <code>"paid"</code>.</span><span data-l="en"><code>order_id</code>: the <code>NB26-ORD-…</code> number on your boarding pass. <code>amount</code>: the price of the fare you pressed Pay on, a number without quotes. <code>status</code>: always <code>"paid"</code>.</span></td></tr>
+<tr><td><span class="chip ok"><span data-l="tr">İmza</span><span data-l="en">Signature</span></span></td><td><span data-l="tr">gövdenin HMAC-SHA256'sı, hex olarak</span><span data-l="en">the HMAC-SHA256 of the body, as hex</span></td><td><span data-l="tr">Anahtar: Halka 2'nin ödülü <code>webhook_secret</code> (metin olarak). Mesaj: gönderdiğin baytların aynısı.</span><span data-l="en">Key: Ring 2's reward, <code>webhook_secret</code> (as text). Message: exactly the bytes you send.</span></td></tr>
+          </tbody>
+        </table></div>
       </div>
       <div class="steps">
         <div class="step"><span class="num">1</span><div class="step-body">
-          <p class="q" data-l="tr">Gişe ne bekliyor: hangi adreste, hangi başlıkla, hangi alanlarla?</p><p class="q" data-l="en">What does the box office expect: which address, which header, which fields?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Anahtarın hemen yanındaki not.</span><span data-l="en">The note right next to the key.</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Adresi, başlığı ve gövde alanlarını sayabiliyorsun; her alan için ne yazacağını biliyorsun.</span><span data-l="en">You can list the address, the header and the body fields, and you know what goes in each.</span></div>
+          <p class="q" data-l="tr">Gişe ne bekliyor? Tabloyu notla karşılaştır.</p><p class="q" data-l="en">What does the box office expect? Compare the table with the note.</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Ops notu: Endpoint, Header, Signature ve Body satırları. Yukarıdaki tablonun her satırının notta bir karşılığı var.</span><span data-l="en">The ops note: its Endpoint, Header, Signature and Body lines. Every row of the table above has a counterpart in the note.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Her parçanın değerini nereden alacağını biliyorsun.</span><span data-l="en">You know where each part's value comes from.</span></div>
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
-          <p class="q" data-l="tr">İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Which exact bytes does a signature prove?</p>
-          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu?</span><span data-l="en">Is what you signed byte-for-byte what you sent? Spaces, trailing newline?</span></div>
-          <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, o yüzden sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı (OpenSSL 3 hex'in önüne <code>SHA2-256(stdin)= </code> yazar)? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex (OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the hex)? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
-          <div class="cmd step-cmd"><pre>printf '%s' 'BODY' | openssl dgst -sha256 -hmac 'KEY' | awk '{print $NF}'</pre></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık 401 almıyorsun; yanıt 400 ya da 200 oldu.</span><span data-l="en">You no longer get 401; the reply is 400 or 200.</span></div>
-        </div></div>
-        <div class="step"><span class="num">3</span><div class="step-body">
-          <p class="q" data-l="tr">Hangi sipariş ve hangi tutar?</p><p class="q" data-l="en">Which order, and which amount?</p>
+          <p class="q" data-l="tr">Gövdeye ne yazacaksın?</p><p class="q" data-l="en">What goes into the body?</p>
           <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Sipariş numaran biniş kartında (<code>NB26-ORD-…</code>). Tutar, ödemeyi denediğin bilet türünün fiyatı: “Choose your ticket” bölümünde ve ödeme penceresinin sağındaki toplamda yazıyor.</span><span data-l="en">Your order number is on the boarding pass (<code>NB26-ORD-…</code>). The amount is the price of the fare you pressed Pay on: it's in the “Choose your ticket” section and in the total on the right of the checkout.</span></div>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Tutar tırnaksız bir sayı ve euro cinsinden. <code>149</code> ile <code>149.0</code> aynıdır; <code>"149"</code> ve <code>14900</code> değildir.</span><span data-l="en">The amount is a number without quotes, in euros. <code>149</code> and <code>149.0</code> are the same; <code>"149"</code> and <code>14900</code> are not.</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">“NO OPEN ORDER” ve “AMOUNT DOES NOT MATCH” mesajlarından kurtuldun.</span><span data-l="en">You're past “NO OPEN ORDER” and “AMOUNT DOES NOT MATCH”.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Gövdeyi tek satırda yazabiliyorsun: sipariş numaran, doğru tutar ve <code>"paid"</code>.</span><span data-l="en">You can write the body on one line: your order number, the right amount and <code>"paid"</code>.</span></div>
+        </div></div>
+        <div class="step"><span class="num">3</span><div class="step-body">
+          <p class="q" data-l="tr">İmzayı nasıl hesaplarsın? İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">How do you compute the signature? Which exact bytes does it prove?</p>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu? En kolayı: gövdeyi bir dosyaya yaz, aynı dosyayı hem imzala hem gönder.</span><span data-l="en">Is what you signed byte-for-byte what you send? Spaces, trailing newline? The easiest way: write the body to a file, then sign and send that same file.</span></div>
+          <div class="cmd step-cmd"><pre>openssl dgst -sha256 -hmac 'KEY' body.json | awk '{print $NF}'</pre></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Elinde 64 karakterlik bir hex var.</span><span data-l="en">You have a 64-character hex string.</span></div>
         </div></div>
         <div class="step"><span class="num">4</span><div class="step-body">
+          <p class="q" data-l="tr">Gönder ve yanıtı oku.</p><p class="q" data-l="en">Send it and read the reply.</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr"><code>-i</code> ile yanıt kodunu da görürsün. <code>200</code> iyi haber; <code>401</code> imza, <code>400</code> gövde, sipariş ya da tutar sorunu. Aşağıdaki “Decode the reply” tablosuna bak.</span><span data-l="en">With <code>-i</code> you see the status code too. <code>200</code> is good news; <code>401</code> is a signature problem, <code>400</code> a body, order or amount problem. See the “Decode the reply” table below.</span></div>
+          <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, o yüzden sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı (OpenSSL 3 hex'in önüne <code>SHA2-256(stdin)= </code> yazar)? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex (OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the hex)? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Yanıt <code>200</code> ve <code>issued</code>.</span><span data-l="en">The reply is <code>200</code> and <code>issued</code>.</span></div>
+        </div></div>
+        <div class="step"><span class="num">5</span><div class="step-body">
           <p class="q" data-l="tr">Bilet geldi mi?</p><p class="q" data-l="en">Did the ticket arrive?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Yanıtta <code>issued</code> yazıyorsa sayfaya bak: biniş kartı pembeye döner ve senin adın yazar. <code>already_issued</code>, bu siparişin biletinin zaten kesildiği anlamına gelir.</span><span data-l="en">If the reply says <code>issued</code>, look at the site: the boarding pass turns pink with your name. <code>already_issued</code> means this order already has its ticket.</span></div>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Sayfaya bak: biniş kartı pembeye döner ve senin adın yazar. <code>already_issued</code>, bu siparişin biletinin zaten kesildiği anlamına gelir.</span><span data-l="en">Look at the site: the boarding pass turns pink with your name. <code>already_issued</code> means this order already has its ticket.</span></div>
           <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var ve altında “What just happened” bölümü açıldı.</span><span data-l="en">The pink card shows a ticket with your name and “What just happened” has opened below it.</span></div>
+        </div></div>
+        <div class="step"><span class="num">6</span><div class="step-body">
+          <p class="q" data-l="tr">Hâlâ takıldın mı? Hazır şablon.</p><p class="q" data-l="en">Still stuck? A ready-made template.</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr"><code>ORDER_ID</code>, <code>AMOUNT</code> ve <code>KEY</code> yerlerine kendi değerlerini yaz; tırnakları olduğu gibi bırak. Önce kendin denemeni öneririz.</span><span data-l="en">Replace <code>ORDER_ID</code>, <code>AMOUNT</code> and <code>KEY</code> with your own values and leave the quotes as they are. We'd still suggest trying it yourself first.</span></div>
+          <p class="small muted cmd-label"><span data-l="tr">macOS / Linux / Git Bash / WSL</span><span data-l="en">macOS / Linux / Git Bash / WSL</span></p>
+          <div class="cmd step-cmd"><pre># 1) body.json holds exactly the bytes you will send
+printf '%s' '{"order_id":"ORDER_ID","amount":AMOUNT,"status":"paid"}' &gt; body.json
+# 2) the signature of that same file (only the hex)
+SIG=$(openssl dgst -sha256 -hmac 'KEY' body.json | awk '{print $NF}')
+# 3) send it
+curl -i -X POST http://localhost:8000/api/webhook/payment -H "Content-Type: application/json" -H "X-NextBridge-Signature: sha256=$SIG" --data-binary @body.json</pre></div>
+          <p class="small muted cmd-label"><span data-l="tr">Windows PowerShell</span><span data-l="en">Windows PowerShell</span></p>
+          <div class="cmd step-cmd"><pre>$body = '{"order_id":"ORDER_ID","amount":AMOUNT,"status":"paid"}'
+[IO.File]::WriteAllText("$PWD\body.json", $body)
+$h = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes('KEY'))
+$sig = -join ($h.ComputeHash([IO.File]::ReadAllBytes("$PWD\body.json")) | % { $_.ToString('x2') })
+curl.exe -i -X POST http://localhost:8000/api/webhook/payment -H "Content-Type: application/json" -H "X-NextBridge-Signature: sha256=$sig" --data-binary "@body.json"</pre></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Yanıt <code>200</code> ve <code>issued</code>.</span><span data-l="en">The reply is <code>200</code> and <code>issued</code>.</span></div>
         </div></div>
       </div>
       <div class="step-actions">
