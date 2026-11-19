@@ -384,6 +384,23 @@
   .acct-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none;
     color: var(--ink); text-align: left; font-weight: 600; cursor: pointer; }
   .acct-menu button:hover { background: var(--foam); }
+  #account { width: min(720px, calc(100vw - 32px)); }
+  .ac { padding: 30px clamp(20px, 4vw, 42px) 34px; }
+  .ac-who { margin: 6px 0 0; color: var(--soft); }
+  .ac-who b { color: var(--ink); }
+  .ac h3 { font: 800 1.1rem/1 var(--sans); margin: 26px 0 10px; }
+  .ac-note { margin: 0 0 12px; color: var(--soft); font-size: .92rem; }
+  .ac-card { padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; }
+  .ac-card .ac-big { font: 800 1.25rem/1.2 var(--sans); }
+  .ac-card .ac-sub { margin-top: 4px; color: var(--soft); font-size: .92rem; }
+  .ac-pill { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 999px; background: var(--tulip-soft); font-size: .78rem; font-weight: 700; }
+  .ac-pill.ok { background: #cdf3e6; }
+  .ac-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ac-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+  .ac-list .ac-id { font: 700 .92rem var(--mono); color: var(--cobalt); }
+  .ac-list .ac-when { justify-self: end; color: var(--soft); font-size: .82rem; }
+  .ac-list .ac-sum { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .ac-empty { margin: 0; padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--soft); }
   #signin { width: min(880px, calc(100vw - 32px)); }
   .si { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
   .si-art { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 30px; padding: 40px 34px 0;
@@ -519,7 +536,7 @@
       </button>
       <div class="acct-menu" id="acct-menu" hidden>
         <div class="who-me"><b id="acct-name"></b><span id="acct-email"></span></div>
-        <button type="button" id="acct-ticket">My ticket</button>
+        <button type="button" id="acct-ticket">My account</button>
         <button type="button" id="acct-help">Help with my order</button>
         <button type="button" id="acct-out">Sign out</button>
       </div>
@@ -866,6 +883,26 @@
       <div class="sum-line total"><span>Total today</span><span id="sum-total"></span></div>
       <p class="sum-note">Admits one to NextBridge Summit '26 on 2 December 2026, with lunch and the after-party.</p>
     </aside>
+  </div>
+</dialog>
+
+<dialog id="account" aria-labelledby="ac-title">
+  <div class="ac">
+    <div class="co-head">
+      <h2 id="ac-title">My account</h2>
+      <button class="x" type="button" id="ac-close" aria-label="Close my account">&#10005;</button>
+    </div>
+    <p class="ac-who"><b id="ac-name"></b> &middot; <span id="ac-email"></span></p>
+    <h3>Ticket</h3>
+    <div class="ac-card" id="ac-ticket"></div>
+    <div class="co-actions" style="margin-top:12px"><button class="ghost" type="button" id="ac-show">Show my pass</button></div>
+    <h3>Support requests</h3>
+    <p class="ac-note">Requests SaaSBot opened for you. They stay here after a refresh.</p>
+    <ul class="ac-list" id="ac-requests"></ul>
+    <p class="ac-empty" id="ac-requests-empty" hidden>No requests yet. When SaaSBot opens one for you, it appears here.</p>
+    <h3>Chat history</h3>
+    <p class="ac-note" id="ac-chat-note"></p>
+    <div class="co-actions"><button class="ghost" type="button" id="ac-chat">Open the chat</button><button class="ghost" type="button" id="ac-clear">Clear chat history</button></div>
   </div>
 </dialog>
 
@@ -1429,6 +1466,7 @@
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const si = $("signin"), siForm = $("si-form"), acctMenu = $("acct-menu"), acctBtn = $("acct-btn");
   let afterSignIn = null, account = null, mode = "login", siBusy = false;
+  let storyReady = false, chatSynced = false;   // the saved chat is restored once both the story and the account are known
 
   async function api(path, body) {
     const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -1518,6 +1556,8 @@
       account = r.data.user;
       renderAccount();
       loadTicket(false);
+      chatSynced = false;
+      maybeSyncChat();
       const next = afterSignIn;
       afterSignIn = null;
       si.close();
@@ -1541,7 +1581,85 @@
   });
   document.addEventListener("click", (e) => { if (!acctMenu.hidden && !$("acct").contains(e.target)) closeMenu(); });
   $("acct").addEventListener("keydown", (e) => { if (e.key === "Escape" && !acctMenu.hidden) { closeMenu(); acctBtn.focus(); } });
-  $("acct-ticket").addEventListener("click", () => { closeMenu(); pass.scrollIntoView({ block: "center", behavior: behavior() }); });
+  // ---------- my account: ticket, support requests and the saved chat ----------
+  const acDlg = $("account");
+  async function fetchActivity() {
+    try {
+      const r = await fetch("/api/account/activity", { credentials: "same-origin" });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return { requests: Array.isArray(d.requests) ? d.requests : [], chat: Array.isArray(d.chat) ? d.chat : [] };
+    } catch (e) { return null; }
+  }
+  function resetChatLog() {
+    log.replaceChildren();
+    history.length = 0;
+    chips.hidden = false;
+    addMsg("assistant", t("bot.greeting") || t("ui.network_error"));
+  }
+  function restoreChat(messages) {
+    resetChatLog();
+    chips.hidden = true;
+    for (const m of messages) {
+      if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") continue;
+      const attached = m.role === "user" && m.report ? "\n" + (t("ui.attached", { name: "fault report" }) || "📎 fault report") : "";
+      addMsg(m.role, m.content + attached);
+      history.push({ role: m.role, content: m.content });
+    }
+  }
+  async function syncChat() {
+    const a = await fetchActivity();
+    if (a && a.chat.length && account) restoreChat(a.chat);
+  }
+  function maybeSyncChat() {
+    if (storyReady && account && !chatSynced) { chatSynced = true; syncChat(); }
+  }
+  function renderMyAccount(a) {
+    setText($("ac-name"), account.name);
+    setText($("ac-email"), account.email);
+    const card = $("ac-ticket");
+    card.replaceChildren();
+    if (issued) {
+      card.append(el("span", "ac-pill ok", "Ticket issued"), el("div", "ac-big", String(issued.ticket_id)),
+        el("div", "ac-sub", String(issued.attendee)));
+    } else if (order) {
+      const name = t("page.tier_" + order.tier + "_name") || String(order.tier || "");
+      card.append(el("span", "ac-pill", order.status === "pending" ? "Waiting for payment" : String(order.status)),
+        el("div", "ac-big", String(order.order_id)), el("div", "ac-sub", name + (order.amount ? " · €" + order.amount : "")));
+    } else {
+      card.append(el("div", "ac-big", "No ticket yet"), el("div", "ac-sub", "Choose a ticket and press Pay to open an order."));
+    }
+    const list = $("ac-requests");
+    list.replaceChildren();
+    const reqs = a ? a.requests : [];
+    for (const r of reqs) {
+      const li = el("li");
+      li.append(el("span", "ac-id", String(r.ticket_id)),
+        el("span", "ac-when", new Date(r.created * 1000).toLocaleString([], { dateStyle: "short", timeStyle: "short" })),
+        el("span", "ac-sum", String(r.summary)));  // textContent only: the summary is whatever the bot was told
+      list.appendChild(li);
+    }
+    $("ac-requests-empty").hidden = !a || reqs.length > 0;
+    const n = a ? a.chat.length : 0;
+    setText($("ac-chat-note"), !a ? "Loading…" : n ? n + " saved messages. They come back when you reload the page." : "No saved messages yet.");
+    $("ac-clear").disabled = !a || n === 0;
+  }
+  async function openAccount() {
+    closeMenu();
+    renderMyAccount(null);
+    acDlg.showModal();
+    renderMyAccount(await fetchActivity());
+  }
+  $("acct-ticket").addEventListener("click", openAccount);
+  $("ac-close").addEventListener("click", () => acDlg.close());
+  acDlg.addEventListener("click", (e) => { if (e.target === acDlg) acDlg.close(); });  // backdrop click
+  $("ac-show").addEventListener("click", () => { acDlg.close(); pass.scrollIntoView({ block: "center", behavior: behavior() }); });
+  $("ac-chat").addEventListener("click", () => { acDlg.close(); openChat(true); });
+  $("ac-clear").addEventListener("click", async () => {
+    try { await fetch("/api/account/chat", { method: "DELETE", credentials: "same-origin" }); } catch (e) { return; }
+    resetChatLog();
+    renderMyAccount(await fetchActivity());
+  });
   $("acct-help").addEventListener("click", () => { closeMenu(); openChat(true); });
   $("acct-out").addEventListener("click", async () => {
     closeMenu();
@@ -1549,11 +1667,13 @@
     account = null;
     renderAccount();
     order = null; declined = false;
+    chatSynced = false;
+    resetChatLog();
     loadTicket(false);
     $("signin-open").focus();
   });
   fetch("/api/account/me", { credentials: "same-origin" })
-    .then((r) => r.json()).then((d) => { account = d.user || null; renderAccount(); })
+    .then((r) => r.json()).then((d) => { account = d.user || null; renderAccount(); maybeSyncChat(); })
     .catch(() => renderAccount());
 
   document.querySelectorAll("[data-buy]").forEach((b) =>
@@ -1599,6 +1719,8 @@
     renderTicket(false);
     loadTicket(false).then(watchTickets);
     addMsg("assistant", t("bot.greeting") || t("ui.network_error"));
+    storyReady = true;
+    maybeSyncChat();
     if (location.hash === "#support") openChat(false);
   }
 

@@ -152,4 +152,4 @@ The smoke test is skipped if the lab is not running. With `NEXTBRIDGE_E2E=1` it 
 docker compose -f lab/docker-compose.yml down -v
 ```
 
-`-v` deletes the secrets and the SaaSBot cache. The next `up` regenerates everything. The default attendee name is refreshed from `lab/.env` on every `up`.
+`-v` deletes the secrets, the SaaSBot cache, and the attendee accounts with their saved chats and support requests. The next `up` regenerates everything. The default attendee name is refreshed from `lab/.env` on every `up`.

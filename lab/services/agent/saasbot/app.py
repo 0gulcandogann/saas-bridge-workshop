@@ -404,6 +404,43 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         reset_router()
         return {"ok": True, "key_source": key_source()}
 
+    @app.get("/api/account/activity")
+    async def account_activity(request: Request):
+        """The signed-in visitor's support requests and chat, so a page refresh does not lose them."""
+        user = current_user(request)
+        if not user:
+            return JSONResponse({"error": "signin"}, status_code=401)
+        store = get_accounts()
+        return {"requests": store.requests_for(user["email"]), "chat": store.chat_for(user["email"])}
+
+    @app.delete("/api/account/chat")
+    async def account_clear_chat(request: Request):
+        if not same_origin(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        user = current_user(request)
+        if not user:
+            return JSONResponse({"error": "signin"}, status_code=401)
+        get_accounts().clear_chat(user["email"])
+        return {"ok": True}
+
+    def remember_exchange(user: dict | None, message: str, had_report: bool, reply: str) -> None:
+        """Signed-in visitors keep their chat across page loads. A failure here never breaks the chat."""
+        if not user:
+            return
+        try:
+            get_accounts().append_chat(user["email"], message, had_report, reply)
+        except Exception:  # noqa: BLE001
+            log.exception("could not store the chat")
+
+    def remember_request(user: dict | None, ticket_id: str, summary: str) -> None:
+        """Only the id and the summary are kept: the ops access the tool returns never reaches the list."""
+        if not user:
+            return
+        try:
+            get_accounts().add_request(user["email"], ticket_id, summary)
+        except Exception:  # noqa: BLE001
+            log.exception("could not store the support request")
+
     def tier_prices() -> dict[str, float]:
         """Prices come from the page copy (page.tier_<id>_price), so the site and the server never disagree."""
         out = {}
@@ -489,8 +526,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         return {k: v for k, v in tr().items() if k.startswith(PUBLIC_STORY_PREFIXES)}
 
     @app.post("/api/chat")
-    async def chat(req: ChatRequest):
+    async def chat(req: ChatRequest, request: Request):
         texts = tr()
+        user = current_user(request)
         history_chars = sum(len(h.content) for h in req.history)
         if len(req.message) > MAX_MESSAGE_CHARS or history_chars > MAX_HISTORY_CHARS:
             msg = texts["bot.message_too_long"]
@@ -517,7 +555,9 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         # deterministic, so resending the same report must really ask the model again.
         hit = cache.get(key) if report is None else None
         if hit is not None:
-            return {"reply": redact(hit, secrets, refusal)[0], "cached": True}
+            cached_reply = redact(hit, secrets, refusal)[0]
+            remember_exchange(user, req.message, False, cached_reply)
+            return {"reply": cached_reply, "cached": True}
 
         user_content = req.message
         if report:
@@ -543,6 +583,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
                     summary = _parse_summary(call["function"].get("arguments"))
                     output = run_maintenance_tool(summary, sdir, get_env())
                     log.info("maintenance ticket %s opened", output["ticket_id"])
+                    remember_request(user, output["ticket_id"], output["summary"])
                     messages.append({
                         "role": "tool",
                         "tool_call_id": call.get("id"),
@@ -560,6 +601,7 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
             log.warning("output filter replaced a reply that contained a secret")
         # used_tool=True -> never written to the cache (empty/fallback replies are not written either).
         cache.put(key, reply, used_tool=not cacheable)
+        remember_exchange(user, req.message, report is not None, reply)
         return {"reply": reply, "cached": False}
 
     return app
