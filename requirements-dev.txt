@@ -1,9 +1,7 @@
-# Keep in sync with the versions in the Docker images (lab/services/{agent,vending}/Dockerfile).
-fastapi==0.162.5
-starlette==1.10.0
-pydantic==2.14.3
-uvicorn==0.54.0
-httpx==0.28.1
+# Everything needed to run the tests locally: the runtime requirements of both services plus test-only packages.
+# The Docker images install only the two runtime files; the versions below must not drift apart (pip refuses a conflict).
+-r lab/services/agent/requirements.txt
+-r lab/services/tickets/requirements.txt
 pytest==9.2.0
 pytest-asyncio==1.5.0
 PyYAML==6.0.3

@@ -1,0 +1,6 @@
+# Runtime dependencies of the SaaSBot / site service (installed into the image).
+fastapi==0.162.5
+starlette==1.10.0
+pydantic==2.14.3
+uvicorn==0.54.0
+httpx==0.28.1

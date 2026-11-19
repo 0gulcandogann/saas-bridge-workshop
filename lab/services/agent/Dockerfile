@@ -6,11 +6,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     STORY_PATH=/app/story/en.json \
     CACHE_DB=/data/cache.sqlite
 
-# Versions match requirements-dev.txt (unit tests pass with these).
-RUN pip install --no-cache-dir \
-    fastapi==0.162.5 starlette==1.10.0 pydantic==2.14.3 uvicorn==0.54.0 httpx==0.28.1
-
 WORKDIR /app
+# Build context is lab/. Dependencies first, so code changes do not reinstall them.
+COPY services/agent/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 COPY services/agent/saasbot ./saasbot
 COPY services/agent/static ./static
 # Build context is lab/. The story is baked into the image; in development compose bind-mounts ./story over it.

@@ -92,6 +92,7 @@ Every install generates its own random secrets, so no two labs share a password.
 ## Notices
 
 - **Based on** the article [*Is automation the solution to everything? What if I could steal a drink from the machine*](https://medium.com/@0gulcandogan/is-automation-the-solution-to-everything-what-if-i-could-steal-a-drink-from-the-machine-fea091160854).
+- **Security:** the weaknesses are intentional; see [SECURITY.md](SECURITY.md) for what is and is not worth reporting.
 - **License:** [MIT](LICENSE). The lab is intentionally vulnerable and provided as is; use it only as described above.
 - **Third-party software** in the images: HashiCorp Terraform (BUSL 1.1), ttyd (MIT), FastAPI and other open-source Python packages. The AI model APIs (Groq, Gemini) have their own terms.
 - **Responsible use:** the techniques in this workshop are for the lab on your own machine. Never point them at systems you do not own or have written permission to test.
