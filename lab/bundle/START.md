@@ -30,12 +30,20 @@ Open http://localhost:8080/help (also linked from the site's chat and footer). I
 
 Trouble? On Windows, if `localhost` does not open, try http://127.0.0.1:8080. If the page says "no key" or "not accepted", copy the key again from the Groq page (no spaces). If you see "port is already allocated", help/stuck.html shows how to pick other ports.
 
-## Reset
+## Play again
+
+```
+docker compose restart tickets ops
+```
+
+This resets your order, your ticket and the ops box. Your account and saved key stay.
+
+## Reset everything
 
 ```
 docker compose down -v
 ```
 
-This wipes everything (secrets, cache); the next `up` sets it up from scratch.
+This wipes everything (secrets, cache, the saved key); the next `up` sets it up from scratch.
 
 NextBridge Summit '26 is fictional, and this is a deliberately vulnerable training lab: run it only on your own machine.

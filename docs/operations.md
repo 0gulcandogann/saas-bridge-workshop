@@ -77,6 +77,16 @@ You can also add Ollama to the same list as a fallback alongside the cloud backe
 
   Secrets and the SaaSBot cache are not affected; to reset everything, see the **Reset** section below.
 
+## Running the session (for instructors)
+
+- **Timing:** plan about 15 minutes for Ring 1, **25 for Ring 2** and 10 for Ring 3. Ring 2's last step (what to change in the state copy) is deliberately not explained in the guide, so most people need the hint ladder below.
+- **Hint ladder for Ring 2, step 4** (say these aloud, one at a time): look at the `provider` field of each resource in your state copy; which of those providers is odd for a job like this; then do it live for the room at the 10-minute mark.
+- **If Groq is down or rate-limited** and Ring 1 does not respond within 5 minutes, send people to the "Catch up to Ring 2" box in the guide and move on. All three models run on the same provider, so they do not back each other up.
+- **Check-in instead of a dashboard:** every lab runs on its own laptop, so you cannot see who is stuck where. Ask for a show of hands after each ring.
+- **Play again:** `docker compose restart tickets ops` resets the order, the ticket and the ops box and keeps the account and the saved key.
+- **Health:** every service has a health check; `docker compose up -d --wait` returns when all of them are ready.
+- **Base images** are pinned by digest in the Dockerfiles. To update them, run `docker buildx imagetools inspect python:3.12-slim` (and `debian:bookworm-slim`), copy the new `sha256:` digest into the `FROM` lines, and rebuild and republish the images.
+
 ## Participant bundle (for instructors)
 
 Participants don't clone the repo; they download a small zip (compose file + `.env.example` + `START.md`). The images come ready-made from `ghcr.io/0gulcandogann/nextbridge-<service>`.

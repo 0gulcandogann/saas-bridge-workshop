@@ -34,6 +34,14 @@ services:
     depends_on:
       init:
         condition: service_completed_successfully
+      tickets:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
   tickets:
@@ -48,6 +56,12 @@ services:
     depends_on:
       init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
   # No internet: internal network only.
@@ -62,7 +76,13 @@ services:
       init:
         condition: service_completed_successfully
       tickets:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7681'"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
   ops-gateway:
@@ -73,7 +93,14 @@ services:
       - default
       - opsnet
     depends_on:
-      - ops
+      ops:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 7681), timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
 volumes:

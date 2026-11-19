@@ -2,7 +2,7 @@
 # No internet at runtime: terraform, ttyd and the providers are downloaded at build time.
 
 # ---------- build stage: downloads + provider mirror ----------
-FROM debian:bookworm-slim AS fetch
+FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS fetch
 
 ARG TERRAFORM_VERSION=1.14.3
 ARG TERRAFORM_SHA256_AMD64=178b2a602251bb68b94732aceca2cc1023d87597cb83dba92cab31b6689edb4d
@@ -36,7 +36,7 @@ COPY providers.tf /mirror-src/providers.tf
 RUN terraform -chdir=/mirror-src providers mirror -platform=linux_${TARGETARCH} /providers
 
 # ---------- runtime image (no tests) ----------
-FROM debian:bookworm-slim AS runtime
+FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS runtime
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates cron curl openssl procps \
