@@ -59,18 +59,7 @@ If time runs short, Ring 3 becomes a live demo. The target is that one or two te
 
 ## How it is built
 
-```mermaid
-flowchart LR
-  you(["Participant: browser and terminal"]) --> agent["agent :8080 - site, SaaSBot, /setup, /help"]
-  you --> gw["ops-gateway :7681"]
-  gw --> ops["ops - internal network only"]
-  you --> tickets["tickets :8000 - ticket office"]
-  agent -->|ticket state| tickets
-  ops --> tickets
-  init["init - one-shot secrets"] -.-> agent
-  init -.-> tickets
-  init -.-> ops
-```
+![Architecture: the participant reaches the agent, the ticket office and the ops gateway; init hands out one-shot secrets](docs/assets/architecture.png)
 
 Every install generates its own random secrets, so no two labs share a password. The only thing that needs the internet is the AI model API. The card is a masked test card: no card data ever leaves the page.
 
