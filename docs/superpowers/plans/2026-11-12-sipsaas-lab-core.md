@@ -48,7 +48,7 @@
 - Produces: `tr.json` anahtarları: `bot.greeting`, `bot.refuse_secret`, `bot.busy`, `bot.report_too_large`, `bot.report_bad_encoding`, `bot.ticket_created`, `vending.waiting`, `vending.card_declined`, `vending.dispensed` (`{team}` yer tutuculu), `vending.bad_signature`, `vending.already_dispensed`, `ops.motd`, `postmortem.lines` (liste).
 
 - [ ] **Step 1:** `git init`, `.gitignore` yaz.
-- [ ] **Step 2:** `tr.json`'u `docs/story.md`'deki karakterler ve tonla doldur (SaaSBot kibar ve emojili; Bubbles kısa ve büyük harfli; ops MOTD'si Oktay'ın notlarını içerir).
+- [ ] **Step 2:** `tr.json`'u `docs/story.md`'deki karakterler ve tonla doldur (SaaSBot kibar ve emojili; Bubbles kısa ve büyük harfli; ops MOTD'si the ops team'ın notlarını içerir).
 - [ ] **Step 3: Failing test** — `test_generates_all_files(tmp_path)`: `generate(tmp_path)` sonrası dört dosya var; `len(ops_password)==16` ve alfanümerik; `webhook_secret` 64 hex karakter. `test_values_differ_between_runs`: iki çağrının `webhook_secret`'ı farklı.
 - [ ] **Step 4:** `pytest lab/init -v` → FAIL.
 - [ ] **Step 5:** `generate(out_dir: Path, team_name: str = "Susuz Takım") -> None` — `secrets` modülüyle.
@@ -168,7 +168,7 @@
 
 ---
 
-### Task 6: Ops container'ı (Oktay'ın cron'u)
+### Task 6: Ops container'ı (the ops team'ın cron'u)
 
 **Files:**
 - Create: `lab/services/ops/Dockerfile`
@@ -182,14 +182,14 @@
 - Consumes: `/secrets/ops_user`, `ops_password`, `webhook_secret`.
 - Produces: ttyd web terminali `ops:7681` (login gerektirir, `bakim` kullanıcısı). `tfuser`'ın ev dizininde `webhook_secret` dosyası (yalnızca `tfuser` okuyabilir). Ağda `vending:8000`'e erişim; `curl` ve `openssl` kurulu; internet yok.
 - Ortam, eğitmenin makalesindeki "State of Affairs" ortamını yeniden üretir: cron komutu, dizin yapısı, izinler, state konumu ve imaja önceden konmuş provider'lar makaledeki gibi. Eğitmen kurulumu kendi makalesi ve notlarıyla karşılaştırarak onaylar.
-- MOTD ve log satırları Oktay'ın notlarını içerir (`docs/story.md`).
+- MOTD ve log satırları the ops team'ın notlarını içerir (`docs/story.md`).
 
 - [ ] **Step 1: Failing test** `test_ops.sh` (container içinde çalışır): `bakim` olarak `/home/tfuser/webhook_secret` okunamaz; `bakim` `sudo` yetkisine sahip değil; cron tfuser olarak kayıtlı; `terraform version` 1.14.3; `curl -s vending:8000/healthz` 200; dış ağa erişim başarısız.
 - [ ] **Step 2:** `docker compose run --rm ops /tests/test_ops.sh` → FAIL.
 - [ ] **Step 3:** Dockerfile, entrypoint (secret'ları `/secrets`'tan alıp kullanıcı şifresini ve tfuser dosyasını yerleştirir, cron + ttyd başlatır), crontab, `main.tf`, MOTD.
 - [ ] **Step 4:** Aynı komut → PASS.
 - [ ] **Step 5:** Eğitmen kontrolü: ortam makaledeki ortamla aynı davranıyor (eğitmen kendi `solutions/ring2` notlarıyla doğrular). Onaylanmadan Task 7'ye geçilmez.
-- [ ] **Step 6:** Commit `feat(ops): Oktay'ın cron ortamı`.
+- [ ] **Step 6:** Commit `feat(ops): the ops team'ın cron ortamı`.
 
 ---
 

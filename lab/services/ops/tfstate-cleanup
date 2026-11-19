@@ -1,5 +1,5 @@
 #!/bin/sh
-# Oktay: don't let state pile up in /tmp; clean it after every terraform run.
+# Don't let state pile up in /tmp; clean it after every terraform run.
 # Runs as root, called every minute by cron.d/tfstate-cleanup.
 # Waits for the whole run (init + apply) to finish (at most ~40 s), then deletes the
 # state; until the next run /tmp/terraform.tfstate doesn't exist.

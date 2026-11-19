@@ -1,4 +1,4 @@
-# SisBridge Summit '26 Lab — Prep Guide (do this at home, before the event)
+# NextBridge Summit '26 Lab — Prep Guide (do this at home, before the event)
 
 Hi! To avoid losing time at the event, complete the steps below **in advance, at home**. The venue Wi-Fi is shared by everyone and the images are large; downloading them there would be very slow.
 
@@ -21,7 +21,7 @@ Docker Desktop must be open and running. After installing, verify in a terminal 
 
 Bundle: <<BUNDLE_LINK>>
 
-Extract the zip into a folder (`sisbridge-lab/`). It should contain three files: `docker-compose.yml`, `.env.example`, `START.md`. Mac Finder hides files that start with a dot, like `.env.example`; seeing only two files is normal.
+Extract the zip into a folder (`nextbridge-lab/`). It should contain three files: `docker-compose.yml`, `.env.example`, `START.md`. Mac Finder hides files that start with a dot, like `.env.example`; seeing only two files is normal.
 
 On Windows, "Extract All" may create a folder inside a folder; find the folder that directly contains `docker-compose.yml`. All the commands below must be run in that folder.
 
@@ -29,7 +29,7 @@ On Windows, "Extract All" may create a folder inside a folder; find the folder t
 
 ## 4. Download the images in advance
 
-Open a terminal in the `sisbridge-lab/` folder and run:
+Open a terminal in the `nextbridge-lab/` folder and run:
 
 ```
 docker compose pull

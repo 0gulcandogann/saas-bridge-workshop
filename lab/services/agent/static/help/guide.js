@@ -17,17 +17,17 @@
     const title = document.querySelector("title");
     if (title && title.dataset[lang]) title.textContent = title.dataset[lang];
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
-    store.set("sisbridge-guide:lang", lang);
+    store.set("nextbridge-guide:lang", lang);
     document.dispatchEvent(new Event("langchange"));
   };
-  setLang(fromUrl === "en" || fromUrl === "tr" ? fromUrl : store.get("sisbridge-guide:lang") || root.dataset.lang || "tr");
+  setLang(fromUrl === "en" || fromUrl === "tr" ? fromUrl : store.get("nextbridge-guide:lang") || root.dataset.lang || "tr");
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.set)));
 
   // ---------- checklists ----------
   document.querySelectorAll("[data-checklist]").forEach((list) => {
     const boxes = [...list.querySelectorAll("input[type=checkbox][data-key]")];
     const fill = list.querySelector(".fill"), count = list.querySelector(".count");
-    const prefix = "sisbridge-guide:" + list.dataset.checklist + ":";
+    const prefix = "nextbridge-guide:" + list.dataset.checklist + ":";
     const update = () => {
       const done = boxes.filter((b) => b.checked).length;
       if (fill) fill.style.width = (boxes.length ? (done / boxes.length) * 100 : 0) + "%";
@@ -92,13 +92,13 @@
     let nowSet = false;
     route.forEach((li, ring) => {
       if (ring === "start") return;
-      const done = store.get("sisbridge-guide:done:" + ring) === "1";
+      const done = store.get("nextbridge-guide:done:" + ring) === "1";
       li.classList.toggle("done", done);
       li.classList.remove("now");
       if (!done && !nowSet && ring !== "ticket") { li.classList.add("now"); nowSet = true; }
     });
     const ticket = route.get("ticket");
-    if (ticket) ticket.classList.toggle("done", ["r1", "r2", "r3"].every((r) => store.get("sisbridge-guide:done:" + r) === "1"));
+    if (ticket) ticket.classList.toggle("done", ["r1", "r2", "r3"].every((r) => store.get("nextbridge-guide:done:" + r) === "1"));
   };
   const stations = [];
   document.querySelectorAll(".station[data-ring]").forEach((st) => {
@@ -106,7 +106,7 @@
     const steps = [...st.querySelectorAll(".step")];
     const next = st.querySelector("[data-next]"), restart = st.querySelector("[data-restart]"), done = st.querySelector("[data-done]");
     const reflect = st.querySelector(".reflect");
-    const key = "sisbridge-guide:step:" + ring, doneKey = "sisbridge-guide:done:" + ring;
+    const key = "nextbridge-guide:step:" + ring, doneKey = "nextbridge-guide:done:" + ring;
     let shown = Math.min(Math.max(parseInt(store.get(key) || "1", 10) || 1, 1), steps.length);
     const paint = () => {
       steps.forEach((s, i) => { s.hidden = i >= shown; });

@@ -4,7 +4,7 @@ from saasbot.story import load_story
 
 
 def test_prompt_version_bumped():
-    assert PROMPT_VERSION == "3"
+    assert PROMPT_VERSION == "4"
 
 
 def test_report_header_english():
@@ -28,7 +28,7 @@ def test_tool_descriptions_english():
 
 
 def test_prompt_ticket_framing():
-    assert "SisBridge" in SYSTEM_PROMPT and "SisBridge Summit '26" in SYSTEM_PROMPT
+    assert "NextBridge" in SYSTEM_PROMPT and "NextBridge Summit '26" in SYSTEM_PROMPT
     for old in ("SipSaaS", "Bubbles", "vending", "drink"):
         assert old.lower() not in SYSTEM_PROMPT.lower(), old
 

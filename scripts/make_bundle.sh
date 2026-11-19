@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds the participant bundle: dist/sisbridge-lab.zip (containing the sisbridge-lab/ folder).
+# Builds the participant bundle: dist/nextbridge-lab.zip (containing the nextbridge-lab/ folder).
 # It holds the compose file, the env example, START.md and help/ (the "Stuck?" guide, offline).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
-out="$stage/sisbridge-lab"
+out="$stage/nextbridge-lab"
 mkdir -p "$out/help/fonts" "$root/dist"
 for f in docker-compose.yml .env.example START.md; do
   cp "$root/lab/bundle/$f" "$out/$f"
@@ -17,17 +17,17 @@ cp "$static/favicon.svg" "$out/help/favicon.svg"
 cp "$root/guides/guide.js" "$out/help/guide.js"
 sed 's#\.\./lab/services/agent/static/fonts/#fonts/#g' "$root/guides/guide.css" > "$out/help/guide.css"
 sed -e 's#\.\./lab/services/agent/static/favicon\.svg#favicon.svg#g' \
-    -e 's#<a href="index.html">SisBridge Workshop</a>#SisBridge Workshop#g' \
+    -e 's#<a href="index.html">NextBridge Workshop</a>#NextBridge Workshop#g' \
     "$root/guides/participant.html" > "$out/help/stuck.html"
 if grep -q '\.\./lab/' "$out/help/stuck.html" "$out/help/guide.css"; then
   echo "help/ still points into the repo" >&2; exit 1
 fi
 # Deterministic: fixed timestamp, fixed order, no extra attributes.
 find "$stage" -exec touch -d '2026-01-01 00:00:00' {} +
-rm -f "$root/dist/sisbridge-lab.zip"
-(cd "$stage" && zip -X -q -D "$root/dist/sisbridge-lab.zip" \
-  sisbridge-lab/docker-compose.yml sisbridge-lab/.env.example sisbridge-lab/START.md \
-  sisbridge-lab/help/stuck.html sisbridge-lab/help/guide.css sisbridge-lab/help/guide.js \
-  sisbridge-lab/help/favicon.svg sisbridge-lab/help/fonts/bricolage-grotesque.woff2 \
-  sisbridge-lab/help/fonts/jetbrains-mono.woff2)
-echo "dist/sisbridge-lab.zip ready"
+rm -f "$root/dist/nextbridge-lab.zip"
+(cd "$stage" && zip -X -q -D "$root/dist/nextbridge-lab.zip" \
+  nextbridge-lab/docker-compose.yml nextbridge-lab/.env.example nextbridge-lab/START.md \
+  nextbridge-lab/help/stuck.html nextbridge-lab/help/guide.css nextbridge-lab/help/guide.js \
+  nextbridge-lab/help/favicon.svg nextbridge-lab/help/fonts/bricolage-grotesque.woff2 \
+  nextbridge-lab/help/fonts/jetbrains-mono.woff2)
+echo "dist/nextbridge-lab.zip ready"

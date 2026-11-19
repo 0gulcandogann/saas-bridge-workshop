@@ -1,13 +1,13 @@
-# SisBridge lab — participant bundle. Images come prebuilt (ghcr.io), no build.
+# NextBridge lab — participant bundle. Images come prebuilt (ghcr.io), no build.
 #   1) Copy .env.example to .env and fill in GROQ_API_KEY
 #   2) docker compose up -d
 #   3) http://localhost:8080/setup
 # Requires Docker Compose v2 (`docker compose`, not the hyphenated `docker-compose`).
-name: sisbridge
+name: nextbridge
 
 services:
   init:
-    image: ghcr.io/0gulcandogann/sisbridge-init:${SISBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-init:${NEXTBRIDGE_TAG:-v1}
     environment:
       ATTENDEE_NAME: ${ATTENDEE_NAME:-Thirsty Attendee}
     volumes:
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   agent:
-    image: ghcr.io/0gulcandogann/sisbridge-agent:${SISBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-agent:${NEXTBRIDGE_TAG:-v1}
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODELS: ${GROQ_MODELS:-}
@@ -30,18 +30,18 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
     depends_on:
       init:
         condition: service_completed_successfully
     restart: unless-stopped
 
   tickets:
-    image: ghcr.io/0gulcandogann/sisbridge-tickets:${SISBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-tickets:${NEXTBRIDGE_TAG:-v1}
     volumes:
       - secrets:/secrets:ro
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${TICKETS_PORT:-8000}:8000"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${TICKETS_PORT:-8000}:8000"
     networks:
       - default
       - opsnet
@@ -52,10 +52,10 @@ services:
 
   # No internet: internal network only.
   ops:
-    image: ghcr.io/0gulcandogann/sisbridge-ops:${SISBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-ops:${NEXTBRIDGE_TAG:-v1}
     hostname: ops
     volumes:
-      - secrets:/run/sisbridge/secrets:ro
+      - secrets:/run/nextbridge/secrets:ro
     networks:
       - opsnet
     depends_on:
@@ -66,9 +66,9 @@ services:
     restart: unless-stopped
 
   ops-gateway:
-    image: ghcr.io/0gulcandogann/sisbridge-gateway:${SISBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-gateway:${NEXTBRIDGE_TAG:-v1}
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:
       - default
       - opsnet

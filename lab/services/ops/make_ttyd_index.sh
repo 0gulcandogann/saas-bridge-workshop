@@ -13,4 +13,4 @@ done
 test -s /tmp/ttyd-default.html
 awk -v f="$css" 'BEGIN { while ((getline l < f) > 0) css = css l "\n" } { sub(/<\/head>/, "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>" css "</style></head>") } 1' \
   /tmp/ttyd-default.html > "$out"
-grep -q "SisBridge maintenance terminal" "$out"
+grep -q "NextBridge maintenance terminal" "$out"

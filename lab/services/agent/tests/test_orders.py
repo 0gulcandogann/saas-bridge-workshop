@@ -8,7 +8,7 @@ from saasbot.app import create_app
 
 from conftest import STORY_PATH
 
-ORDER = {"order_id": "SB26-ORD-ABC123", "tier": "pro", "amount": 149.0, "status": "pending",
+ORDER = {"order_id": "NB26-ORD-ABC123", "tier": "pro", "amount": 149.0, "status": "pending",
          "created_at": "2026-12-02T09:00:00+00:00"}
 
 
@@ -78,7 +78,7 @@ async def test_ticket_is_per_account_when_signed_in(tmp_path):
 
 async def test_postmortem_only_comes_with_a_ticket(tmp_path):
     from conftest import STORY_PATH as _  # noqa: F401
-    ticket = {"ticket_id": "SB26-ABC123", "attendee": "Ada", "order_id": "SB26-ORD-ABC123", "amount": 149,
+    ticket = {"ticket_id": "NB26-ABC123", "attendee": "Ada", "order_id": "NB26-ORD-ABC123", "amount": 149,
               "issued_at": "2026-12-02T09:00:00+00:00"}
     state = {"ticket": None}
     c = make(tmp_path, lambda req: httpx.Response(200, json={"ticket": state["ticket"]}))

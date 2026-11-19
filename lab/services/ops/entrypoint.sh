@@ -2,10 +2,10 @@
 # Runs as root: installs the secrets, starts cron, then runs CMD (ttyd).
 set -eu
 
-SECRETS_DIR="${SECRETS_DIR:-/run/sisbridge/secrets}"
+SECRETS_DIR="${SECRETS_DIR:-/run/nextbridge/secrets}"
 
 # Shared volume files are 0644; maint must not be able to reach the path.
-chmod 700 /run/sisbridge
+chmod 700 /run/nextbridge
 
 for f in ops_user ops_password webhook_secret; do
     if [ ! -s "$SECRETS_DIR/$f" ]; then
@@ -24,7 +24,7 @@ printf '%s:%s\n' "$ops_user" "$(cat "$SECRETS_DIR/ops_password")" | chpasswd
 # Rebuild tfuser's home from the pristine copy on every start (whatever got
 # mangled in Ring 2: main.tf, .terraformrc, certs/, .terraform/, the user crontab, etc.).
 # That makes `docker compose restart ops` a reset button.
-PRISTINE=/opt/sisbridge/tf
+PRISTINE=/opt/nextbridge/tf
 TFHOME=/home/tfuser
 pkill -u tfuser 2>/dev/null || true
 find "$TFHOME" -mindepth 1 -delete

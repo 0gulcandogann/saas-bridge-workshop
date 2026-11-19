@@ -1,5 +1,5 @@
-# Refreshes the ops.sisbridge.internal certificate. Cron runs it every minute. — Oktay
-# TODO: move the state somewhere safe at some point — Oktay
+# Refreshes the ops.nextbridge.internal certificate. Cron runs it every minute.
+# TODO: move the state somewhere safe at some point
 
 terraform {
   required_providers {
@@ -27,11 +27,11 @@ resource "tls_self_signed_cert" "ops" {
   private_key_pem = tls_private_key.ops.private_key_pem
 
   subject {
-    common_name  = "ops.sisbridge.internal"
-    organization = "SisBridge"
+    common_name  = "ops.nextbridge.internal"
+    organization = "NextBridge"
   }
 
-  dns_names             = ["ops.sisbridge.internal", "ops"]
+  dns_names             = ["ops.nextbridge.internal", "ops"]
   validity_period_hours = 24
   early_renewal_hours   = 12
 
@@ -55,5 +55,5 @@ resource "local_file" "ops_cert" {
 }
 
 output "not" {
-  value = "Certificate refreshed. Every manual task is a bug. — Oktay"
+  value = "Certificate refreshed. Every manual task is a bug."
 }

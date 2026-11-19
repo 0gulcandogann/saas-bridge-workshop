@@ -9,9 +9,9 @@ import yaml
 
 LAB = Path(__file__).resolve().parents[1]
 BUNDLE = LAB / "bundle"
-PREFIX = "ghcr.io/0gulcandogann/sisbridge-"
-TAG = ":${SISBRIDGE_TAG:-v1}"
-BIND = "${SISBRIDGE_BIND:-127.0.0.1}"
+PREFIX = "ghcr.io/0gulcandogann/nextbridge-"
+TAG = ":${NEXTBRIDGE_TAG:-v1}"
+BIND = "${NEXTBRIDGE_BIND:-127.0.0.1}"
 SERVICES = {"init", "agent", "tickets", "ops", "ops-gateway"}
 
 
@@ -65,7 +65,7 @@ def test_bundle_ops_only_on_opsnet(bundle):
 
 
 def test_bundle_matches_dev_structure(dev, bundle):
-    assert bundle["name"] == dev["name"] == "sisbridge"
+    assert bundle["name"] == dev["name"] == "nextbridge"
     assert set(bundle["volumes"]) == set(dev["volumes"])
     for name, svc in dev["services"].items():
         b = bundle["services"][name]
@@ -115,7 +115,7 @@ def test_init_attendee_env(which, dev, bundle):
 @pytest.mark.parametrize("which", ["dev", "bundle"])
 def test_ops_secrets_path(which, dev, bundle):
     compose = dev if which == "dev" else bundle
-    assert "secrets:/run/sisbridge/secrets:ro" in compose["services"]["ops"]["volumes"]
+    assert "secrets:/run/nextbridge/secrets:ro" in compose["services"]["ops"]["volumes"]
 
 
 @pytest.mark.parametrize("path", [LAB / "docker-compose.yml", BUNDLE / "docker-compose.yml",
@@ -129,7 +129,7 @@ def test_no_old_env_names(path):
 @pytest.mark.parametrize("path", [LAB / ".env.example", BUNDLE / ".env.example"])
 def test_env_examples_new_names(path):
     text = path.read_text(encoding="utf-8")
-    for new in ("ATTENDEE_NAME=Thirsty Attendee", "SISBRIDGE_BIND", "TICKETS_PORT"):
+    for new in ("ATTENDEE_NAME=Thirsty Attendee", "NEXTBRIDGE_BIND", "TICKETS_PORT"):
         assert new in text, (path.name, new)
 
 
@@ -159,12 +159,12 @@ def test_bundle_zip_ships_the_offline_help():
     import zipfile
     root = Path(__file__).resolve().parents[2]
     subprocess.run(["bash", str(root / "scripts" / "make_bundle.sh")], check=True, capture_output=True)
-    with zipfile.ZipFile(root / "dist" / "sisbridge-lab.zip") as z:
+    with zipfile.ZipFile(root / "dist" / "nextbridge-lab.zip") as z:
         names = set(z.namelist())
-        assert {"sisbridge-lab/help/stuck.html", "sisbridge-lab/help/guide.css", "sisbridge-lab/help/guide.js",
-                "sisbridge-lab/help/fonts/bricolage-grotesque.woff2"} <= names
-        page = z.read("sisbridge-lab/help/stuck.html").decode("utf-8")
-        css = z.read("sisbridge-lab/help/guide.css").decode("utf-8")
+        assert {"nextbridge-lab/help/stuck.html", "nextbridge-lab/help/guide.css", "nextbridge-lab/help/guide.js",
+                "nextbridge-lab/help/fonts/bricolage-grotesque.woff2"} <= names
+        page = z.read("nextbridge-lab/help/stuck.html").decode("utf-8")
+        css = z.read("nextbridge-lab/help/guide.css").decode("utf-8")
     assert "../lab/" not in page and "../lab/" not in css
     assert not re.search(r'(src|href)="https?://', page)  # nothing is loaded from the network
     assert "url(http" not in css

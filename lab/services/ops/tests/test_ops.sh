@@ -36,20 +36,20 @@ check_not "maint cannot read main.tf" as_user 'cat /home/tfuser/main.tf'
 check "webhook note is in tfuser's home, owned by tfuser, mode 600" \
     sh -c '[ "$(stat -c %U:%a /home/tfuser/payment_webhook_note.txt)" = "tfuser:600" ]'
 check "webhook note contains the endpoint and the signature header" \
-    sh -c 'grep -q "/api/webhook/payment" /home/tfuser/payment_webhook_note.txt && grep -q "X-SisBridge-Signature" /home/tfuser/payment_webhook_note.txt'
+    sh -c 'grep -q "/api/webhook/payment" /home/tfuser/payment_webhook_note.txt && grep -q "X-NextBridge-Signature" /home/tfuser/payment_webhook_note.txt'
 check_not "maint cannot read the webhook note" as_user 'cat /home/tfuser/payment_webhook_note.txt'
 check "tfuser can read the webhook note" su tfuser -s /bin/sh -c 'cat /home/tfuser/payment_webhook_note.txt'
-check "pristine copy /opt/sisbridge/tf is root:700" \
-    sh -c '[ "$(stat -c %U:%a /opt/sisbridge/tf)" = "root:700" ]'
-check_not "maint cannot list the pristine copy" as_user 'ls /opt/sisbridge/tf'
+check "pristine copy /opt/nextbridge/tf is root:700" \
+    sh -c '[ "$(stat -c %U:%a /opt/nextbridge/tf)" = "root:700" ]'
+check_not "maint cannot list the pristine copy" as_user 'ls /opt/nextbridge/tf'
 check "main.tf matches the pristine copy (entrypoint restored it)" \
-    cmp -s /opt/sisbridge/tf/main.tf /home/tfuser/main.tf
+    cmp -s /opt/nextbridge/tf/main.tf /home/tfuser/main.tf
 check ".terraformrc matches the pristine copy" \
-    cmp -s /opt/sisbridge/tf/terraformrc /home/tfuser/.terraformrc
+    cmp -s /opt/nextbridge/tf/terraformrc /home/tfuser/.terraformrc
 check "certs/ tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser/certs)" = "tfuser:700" ]'
 check "/home/tfuser tfuser:700" sh -c '[ "$(stat -c %U:%a /home/tfuser)" = "tfuser:700" ]'
 check_not "maint cannot read the /secrets volume" \
-    as_user 'cat /run/sisbridge/secrets/webhook_secret || cat /secrets/webhook_secret'
+    as_user 'cat /run/nextbridge/secrets/webhook_secret || cat /secrets/webhook_secret'
 check_not "sudo is not installed" sh -c 'command -v sudo'
 check_not "maint is not in the sudo/wheel/adm group" \
     sh -c "id -nG $OPS_USER | tr ' ' '\n' | grep -qxE 'sudo|wheel|adm|root'"
@@ -75,7 +75,7 @@ check_not "maint cannot list the provider mirror" as_user 'ls /usr/share/terrafo
 check_not "no file in the mirror is wider than 640" \
     sh -c 'find /usr/share/terraform/providers -type f ! -perm 640 | grep -q .'
 check "ttyd is listening on 7681" sh -c 'curl -s -o /dev/null --max-time 5 http://127.0.0.1:7681/'
-check "MOTD contains Oktay's notes" grep -q "Oktay" /etc/motd
+check "MOTD contains the ops notes" grep -q -- "--- Notes ---" /etc/motd
 
 # --- network -------------------------------------------------------------------
 if [ "${SKIP_TICKETS:-0}" = "1" ]; then

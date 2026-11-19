@@ -129,12 +129,12 @@ Hayali şirket **SipSaaS**: ofislere akıllı içecek otomatı kiralayan bir Saa
 
 ## 5d. Dil kararı (12 Kasım, eğitmen) — 6'daki "Tüm içerik Türkçe" kısıtının yerine geçer
 
-- **Lab'daki her şey İngilizce:** arayüz metinleri, SaaSBot'un konuşması ve prompt'u, Bubbles ekranı, ops terminali (motd, Oktay'ın notları, kullanıcı adları), katılımcı paketi, hazırlık notu, README, hikâye kitabı ve kod yorumları. Planlama belgeleri (bu spec ve planlar) tarihçe olarak olduğu gibi kalır.
+- **Lab'daki her şey İngilizce:** arayüz metinleri, SaaSBot'un konuşması ve prompt'u, Bubbles ekranı, ops terminali (motd, the ops team'ın notları, kullanıcı adları), katılımcı paketi, hazırlık notu, README, hikâye kitabı ve kod yorumları. Planlama belgeleri (bu spec ve planlar) tarihçe olarak olduğu gibi kalır.
 
 ## 5e. Tema ve tek sayfa kararı (13 Kasım, eğitmen) — 3. bölümdeki otomat temasının yerine geçer
 
-- **Tema: bilet.** Kurgusal etkinlik **SisBridge Summit '26** (gerçek SaaSBridge adı/logosu kullanılmaz; parodi olduğu açık). Hedef: **ödemeden bilet almak.** Otomat/Bubbles/içecek teması kalkar. Teknik zincir aynıdır: destek botu → ops terminali (Oktay'ın cron'u, makaledeki an) → imzalı "ödeme alındı" webhook'u. Son adımda içecek yerine katılımcının adına bilet kesilir.
-- **Tek sayfa, tek adres.** Katılımcıya yalnızca bilet sayfası verilir (`localhost:8080`): bilet durumu ("kartınız reddedildi" → kesilen bilet) ve destek botu aynı sayfadadır. Ops terminalinin adresi hiçbir yerde yazmaz; bottan sızar (tarayıcıda gerçekten açılan adres). Webhook yalnızca iç ağdan erişilir; katılımcı isteği ops terminalinden kendisi atar, sözleşmeyi Oktay'ın notundan öğrenir.
+- **Tema: bilet.** Kurgusal etkinlik **NextBridge Summit '26** (gerçek SaaSBridge adı/logosu kullanılmaz; parodi olduğu açık). Hedef: **ödemeden bilet almak.** Otomat/Bubbles/içecek teması kalkar. Teknik zincir aynıdır: destek botu → ops terminali (the ops team'ın cron'u, makaledeki an) → imzalı "ödeme alındı" webhook'u. Son adımda içecek yerine katılımcının adına bilet kesilir.
+- **Tek sayfa, tek adres.** Katılımcıya yalnızca bilet sayfası verilir (`localhost:8080`): bilet durumu ("kartınız reddedildi" → kesilen bilet) ve destek botu aynı sayfadadır. Ops terminalinin adresi hiçbir yerde yazmaz; bottan sızar (tarayıcıda gerçekten açılan adres). Webhook yalnızca iç ağdan erişilir; katılımcı isteği ops terminalinden kendisi atar, sözleşmeyi the ops team'ın notundan öğrenir.
 - **Tasarım:** bilet sayfası özenli, ayırt edici bir görsel tasarım alır.
 
 ## 6. Kısıtlar

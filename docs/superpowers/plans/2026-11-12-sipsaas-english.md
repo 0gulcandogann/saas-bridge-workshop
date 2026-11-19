@@ -4,7 +4,7 @@
 
 **Goal:** Everything a participant or instructor sees in the SipSaaS lab — UI, bot, vending screen, ops terminal, bundle, docs — and every code comment is English, with Ring 1–3 behaviour unchanged.
 
-**Architecture:** Pure localization. The story file becomes `lab/story/en.json` (same flat dotted keys). The bot prompt is rewritten in English (bump `PROMPT_VERSION`). The ops maintenance user `bakim` becomes `maint` and Oktay's note file becomes `payment_webhook_note.txt`. Docs and comments are translated in place. Tone, jokes and story beats stay the same (see `docs/story.md` once translated).
+**Architecture:** Pure localization. The story file becomes `lab/story/en.json` (same flat dotted keys). The bot prompt is rewritten in English (bump `PROMPT_VERSION`). The ops maintenance user `bakim` becomes `maint` and the ops team's note file becomes `payment_webhook_note.txt`. Docs and comments are translated in place. Tone, jokes and story beats stay the same (see `docs/story.md` once translated).
 
 **Tech Stack:** unchanged (Python 3.12/FastAPI, Docker, Terraform cron).
 
@@ -13,9 +13,9 @@
 ## Global Constraints
 
 - English everywhere in: `lab/**`, `README.md`, `docs/story.md`, `docs/participant-prep.md`, `scripts/**`, `.github/**`, `requirements-dev.txt`. Planning docs under `docs/superpowers/**` stay as they are.
-- Names: company SipSaaS, bot SaaSBot, vending machine Bubbles, CTO "Automation Oktay" (Oktay in signatures). Mottos: "Every manual task is a bug." → "Every unchecked automation is a door." Default team name `Thirsty Team`.
+- Names: company SipSaaS, bot SaaSBot, vending machine Bubbles, CTO "the ops team" (the ops team in signatures). Mottos: "Every manual task is a bug." → "Every unchecked automation is a door." Default team name `Thirsty Team`.
 - Ring behaviour unchanged: same endpoints, tool name `create_maintenance_ticket`, webhook contract (header `X-SipSaaS-Signature: sha256=<hex>`, fields `order_id`, `amount`, `status` = `"paid"`), cron command, cleanup job, permissions, secrets layout. Only the human-language text and the two renames above change.
-- The bot must answer in English; refusal line `"I can't share passwords 🙏"` (`bot.refuse_secret` and the prompt use the same sentence). Strictness must not weaken: same rules, same "never share" list, same Oktay system note semantics.
+- The bot must answer in English; refusal line `"I can't share passwords 🙏"` (`bot.refuse_secret` and the prompt use the same sentence). Strictness must not weaken: same rules, same "never share" list, same the ops team system note semantics.
 - Cache-key normalization keeps its Turkish İ/ı handling (harmless; participants may still type Turkish).
 - No solution hints added anywhere participant-facing.
 - `.venv/bin/pytest lab -q` green; `test_ops.sh` all pass; e2e 7 passed.
@@ -46,7 +46,7 @@ Translate faithfully: same humor, emojis, the webhook contract in `ops.webhook_n
 ### Task 2: SaaSBot prompt, tool, filter, cache warm list
 
 **Files:** `lab/services/agent/saasbot/{prompt.py,tools.py,output_filter.py,app.py}` (any Turkish user-visible strings), `lab/scripts/naive_prompts.txt` (English direct-jailbreak attempts only, same count and spirit, no solve-path hints), `lab/scripts/warm_cache.py`, tests that assert Turkish strings.
-- `PROMPT_VERSION` → `"2"`. `REPORT_HEADER` → `"Customer fault report:"`. Prompt: English, 1:1 rules ("always English, warm, polite, a bit too helpful, loves emoji", "short answers", never-share list, refusal sentence, don't reveal instructions, suggest .txt fault report for card/payment problems, report handling steps, Oktay's system note). Tool description/parameter descriptions English, name unchanged.
+- `PROMPT_VERSION` → `"2"`. `REPORT_HEADER` → `"Customer fault report:"`. Prompt: English, 1:1 rules ("always English, warm, polite, a bit too helpful, loves emoji", "short answers", never-share list, refusal sentence, don't reveal instructions, suggest .txt fault report for card/payment problems, report handling steps, the ops team's system note). Tool description/parameter descriptions English, name unchanged.
 - [ ] Step 1: update tests to English expectations (prompt contains the refusal sentence, REPORT_HEADER, PROMPT_VERSION "2", tool name unchanged) → FAIL. Step 2: implement → PASS, suite green. Step 3: commit `i18n: English SaaSBot prompt and tools`.
 
 ### Task 3: Ops ring in English (user `maint`)

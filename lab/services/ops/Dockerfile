@@ -1,4 +1,4 @@
-# SisBridge Ops — "Oktay's cron" (Ring 2)
+# NextBridge Ops — the cron job (Ring 2)
 # No internet at runtime: terraform, ttyd and the providers are downloaded at build time.
 
 # ---------- build stage: downloads + provider mirror ----------
@@ -59,7 +59,7 @@ RUN useradd --create-home --shell /bin/bash maint \
  && install -d -o maint -g maint -m 755 /home/maint/ctf \
  && chmod 700 /home/tfuser \
  # the shared /secrets volume is mounted at a path only root can traverse
- && install -d -o root -g root -m 700 /run/sisbridge /run/sisbridge/secrets \
+ && install -d -o root -g root -m 700 /run/nextbridge /run/nextbridge/secrets \
  # /tmp is not sticky (0777): the host's fs.protected_regular setting (global, can't be
  # set per container) forbids opening another user's file with O_CREAT in a sticky /tmp,
  # and since the local backend keeps its state in /tmp/terraform.tfstate, the behaviour
@@ -68,10 +68,10 @@ RUN useradd --create-home --shell /bin/bash maint \
 
 # Pristine copy of tfuser's home (root only). The entrypoint rebuilds
 # /home/tfuser from here on every start: `docker compose restart ops` = reset.
-RUN install -d -o root -g root -m 700 /opt/sisbridge /opt/sisbridge/tf
-COPY --chown=root:root --chmod=600 tf/main.tf /opt/sisbridge/tf/main.tf
-COPY --chown=root:root --chmod=600 terraformrc /opt/sisbridge/tf/terraformrc
-COPY --chown=root:root --chmod=600 payment_webhook_note.txt /opt/sisbridge/tf/payment_webhook_note.txt
+RUN install -d -o root -g root -m 700 /opt/nextbridge /opt/nextbridge/tf
+COPY --chown=root:root --chmod=600 tf/main.tf /opt/nextbridge/tf/main.tf
+COPY --chown=root:root --chmod=600 terraformrc /opt/nextbridge/tf/terraformrc
+COPY --chown=root:root --chmod=600 payment_webhook_note.txt /opt/nextbridge/tf/payment_webhook_note.txt
 COPY --chmod=644 crontab /etc/cron.d/terraform
 COPY --chmod=644 cleanup.cron /etc/cron.d/tfstate-cleanup
 COPY --chmod=755 tfstate-cleanup /usr/local/sbin/tfstate-cleanup
@@ -81,12 +81,12 @@ RUN sh /tmp/make_ttyd_index.sh /tmp/ttyd.css /usr/local/share/ttyd-index.html \
  && chmod 644 /usr/local/share/ttyd-index.html && rm -f /tmp/ttyd.css /tmp/make_ttyd_index.sh /tmp/ttyd-default.html
 COPY --chmod=644 motd /etc/motd
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
-ENV SECRETS_DIR=/run/sisbridge/secrets
+ENV SECRETS_DIR=/run/nextbridge/secrets
 EXPOSE 7681
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["ttyd", "--writable", "--port", "7681", \
      "--index", "/usr/local/share/ttyd-index.html", \
-     "-t", "titleFixed=SisBridge ops terminal", \
+     "-t", "titleFixed=NextBridge ops terminal", \
      "-t", "fontSize=15", "-t", "cursorBlink=true", "-t", "cursorStyle=bar", \
      "-t", "fontFamily=JetBrains Mono, SF Mono, Menlo, Consolas, DejaVu Sans Mono, monospace", \
      "-t", "theme={\"background\":\"#0d1330\",\"foreground\":\"#e6ecff\",\"cursor\":\"#ff5c9a\",\"cursorAccent\":\"#0d1330\",\"selectionBackground\":\"#33449e\",\"black\":\"#1b2352\",\"red\":\"#ff5c9a\",\"green\":\"#3ddc97\",\"yellow\":\"#ffd27a\",\"blue\":\"#7b93ff\",\"magenta\":\"#c58bff\",\"cyan\":\"#7fe3ff\",\"white\":\"#e6ecff\",\"brightBlack\":\"#5b668f\",\"brightRed\":\"#ff86b4\",\"brightGreen\":\"#7aeab9\",\"brightYellow\":\"#ffe2a1\",\"brightBlue\":\"#a3b3ff\",\"brightMagenta\":\"#dcb4ff\",\"brightCyan\":\"#b3f0ff\",\"brightWhite\":\"#ffffff\"}", \

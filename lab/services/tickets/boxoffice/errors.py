@@ -13,7 +13,7 @@ MESSAGES = {
 
 TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>{code} · {title} · SisBridge ticket office</title>
+<meta name="robots" content="noindex"><title>{code} · {title} · NextBridge ticket office</title>
 <style>
   :root {{ color-scheme: light; }}
   body {{ margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
@@ -24,7 +24,7 @@ TEMPLATE = """<!doctype html>
   h1 {{ margin: 0; font-size: 1.5rem; line-height: 1.15; color: #fff; }}
   p {{ margin: 8px 0 0; }}
 </style></head>
-<body><main><div class="k">SisBridge ticket office</div><div class="c" aria-hidden="true">{code}</div>
+<body><main><div class="k">NextBridge ticket office</div><div class="c" aria-hidden="true">{code}</div>
 <h1>{title}</h1><p>{message}</p></main></body></html>
 """
 

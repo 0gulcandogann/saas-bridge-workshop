@@ -8,7 +8,7 @@ from saasbot.app import create_app
 
 from conftest import STORY_PATH
 
-TICKET = {"ticket_id": "SB26-ABC123", "attendee": "Ada", "order_id": "o-1", "amount": 149,
+TICKET = {"ticket_id": "NB26-ABC123", "attendee": "Ada", "order_id": "o-1", "amount": 149,
           "issued_at": "2026-12-02T09:00:00+00:00"}
 
 

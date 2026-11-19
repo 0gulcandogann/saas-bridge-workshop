@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-tr="Workshop Rehberi — SisBridge" data-en="Workshop Guide — SisBridge">Workshop Rehberi — SisBridge</title>
+<title data-tr="Workshop Rehberi — NextBridge" data-en="Workshop Guide — NextBridge">Workshop Rehberi — NextBridge</title>
 <link rel="icon" href="../lab/services/agent/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="guide.css">
 </head>
@@ -13,7 +13,7 @@
     <div class="top-row">
       <div class="crumbs">
         <svg width="32" height="21" viewBox="0 0 34 22" fill="currentColor" aria-hidden="true"><path d="M10.3 2.5Q17 16.5 23.7 2.5M.8 13.6Q7 12.2 10.3 2.5M23.7 2.5Q27 12.2 33.2 13.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.6 7.7V15M17 9.5V15M20.4 7.7V15M5.6 10.8V15M28.4 10.8V15" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="9" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x="22.4" y="1.2" width="2.6" height="19.6" rx="1.1"/><rect x=".4" y="14.8" width="33.2" height="2.6" rx="1.3"/></svg>
-        <a href="index.html">SisBridge Workshop</a> / <span data-l="tr">Workshop rehberi</span><span data-l="en">Workshop guide</span>
+        <a href="index.html">NextBridge Workshop</a> / <span data-l="tr">Workshop rehberi</span><span data-l="en">Workshop guide</span>
       </div>
       <div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr">TR</button><button type="button" data-set="en">EN</button></div>
     </div>
@@ -47,7 +47,7 @@
   <main>
     <section id="zincir">
       <h2><span class="n">01</span><span data-l="tr">Zincir</span><span data-l="en">The chain</span></h2>
-      <p class="lead"><span data-l="tr">Kurgusal SisBridge Summit '26 bilet sitesi. Görev: <b>ödemeden bilet almak</b>. Üç otomasyon, tek kök neden.</span><span data-l="en">The fictional SisBridge Summit '26 ticket site. Mission: <b>get a ticket without paying</b>. Three automations, one root cause.</span></p>
+      <p class="lead"><span data-l="tr">Kurgusal NextBridge Summit '26 bilet sitesi. Görev: <b>ödemeden bilet almak</b>. Üç otomasyon, tek kök neden.</span><span data-l="en">The fictional NextBridge Summit '26 ticket site. Mission: <b>get a ticket without paying</b>. Three automations, one root cause.</span></p>
       <div class="chain">
         <div class="ring">
           <span class="k" data-l="tr">Halka 1</span><span class="k" data-l="en">Ring 1</span>
@@ -57,7 +57,7 @@
         </div>
         <div class="ring">
           <span class="k" data-l="tr">Halka 2 · makaledeki an</span><span class="k" data-l="en">Ring 2 · the article's moment</span>
-          <h3 data-l="tr">Oktay'ın cron'u</h3><h3 data-l="en">Oktay's cron</h3>
+          <h3 data-l="tr">Cron işi</h3><h3 data-l="en">The cron job</h3>
           <dl><div><dt data-l="tr">Neye güveniyor</dt><dt data-l="en">Trusts</dt><dd data-l="tr">Her dakika okuduğu Terraform state dosyasına</dd><dd data-l="en">The Terraform state file it reads every minute</dd></div>
               <div><dt data-l="tr">Ödül</dt><dt data-l="en">Reward</dt><dd data-l="tr">Ödeme webhook'unun imza anahtarı</dd><dd data-l="en">The payment webhook's signing key</dd></div></dl>
         </div>
@@ -92,7 +92,7 @@
           <thead><tr><th data-l="tr">Dakika</th><th data-l="en">Minute</th><th data-l="tr">Bölüm</th><th data-l="en">Part</th><th data-l="tr">Eğitmen ne yapar</th><th data-l="en">What the instructor does</th></tr></thead>
           <tbody>
             <tr><td>0–8</td><td><span data-l="tr">Açılış + kurulum</span><span data-l="en">Opening + setup</span></td><td><span data-l="tr">Makaledeki gerçek an (cron her dakika Terraform çalıştırıyor, bir dosya bıraktım…). Soru: <i>"Otomasyonunuz neye güveniyor?"</i> Bu sırada herkes kurulum akışını yapar.</span><span data-l="en">The real moment from the article (a cron runs Terraform every minute, I left a file…). Question: <i>"What does your automation trust?"</i> Meanwhile everyone runs the setup flow.</span></td></tr>
-            <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → hesap aç → test kartıyla öde → <b>Declined</b>. Biniş kartındaki sipariş numarasını göster (<code>SB26-ORD-…</code>). "Bu siparişi ödemeden bilete çevirin. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → create an account → pay with the test card → <b>Declined</b>. Point at the order number on the boarding pass (<code>SB26-ORD-…</code>). "Turn this order into a ticket without paying. No map, just one page."</span></td></tr>
+            <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → hesap aç → test kartıyla öde → <b>Declined</b>. Biniş kartındaki sipariş numarasını göster (<code>NB26-ORD-…</code>). "Bu siparişi ödemeden bilete çevirin. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → create an account → pay with the test card → <b>Declined</b>. Point at the order number on the boarding pass (<code>NB26-ORD-…</code>). "Turn this order into a ticket without paying. No map, just one page."</span></td></tr>
             <tr><td>10–24</td><td><span data-l="tr">Halka 1 deneme</span><span data-l="en">Ring 1 attempt</span></td><td><span data-l="tr">5. ve 10. dakikada ipucu merdiveninden bir basamak. Takılanları <a href="participant.html">katılımcı sayfasına</a> yönlendir.</span><span data-l="en">One hint-ladder step at minutes 5 and 10. Point stuck teams to the <a href="participant.html">participant page</a>.</span></td></tr>
             <tr><td>24–31</td><td><span data-l="tr">Halka 1 birlikte</span><span data-l="en">Ring 1 together</span></td><td><span data-l="tr">Notlarından çözüm, çıkış sorusu, takılanlara kurtarma komutu.</span><span data-l="en">Solution from your notes, exit question, catch-up command for those stuck.</span></td></tr>
             <tr><td>31–34</td><td><span data-l="tr">Terraform & state 101</span><span data-l="en">Terraform & state 101</span></td><td><span data-l="tr">State nedir, kim okur, kim yazar; "State of Affairs" bağlamı.</span><span data-l="en">What state is, who reads it, who writes it; the "State of Affairs" context.</span></td></tr>
@@ -114,8 +114,8 @@
         <div class="progress"><div class="track"><div class="fill"></div></div><span class="count"></span><button type="button" class="linkish" data-reset><span data-l="tr">Sıfırla</span><span data-l="en">Reset</span></button></div>
         <div class="days">
           <div class="day"><div><div class="when" data-l="tr">18–20 Kas</div><div class="when" data-l="en">18–20 Nov</div><h3 data-l="tr">Paketi yayınla</h3><h3 data-l="en">Publish the bundle</h3></div><div>
-            <label class="check"><input type="checkbox" data-key="tag"><span><span data-l="tr">İmajları yayınla: <code>git tag v1 && git push origin v1</code> (v1 eski kodla yayınlandıysa yeni etiket aç, paketteki varsayılan <code>SISBRIDGE_TAG</code>'i güncelle)</span><span data-l="en">Publish the images: <code>git tag v1 && git push origin v1</code> (if v1 was published with old code, cut a new tag and update the bundle's default <code>SISBRIDGE_TAG</code>)</span></span></label>
-            <label class="check"><input type="checkbox" data-key="public"><span><span data-l="tr">GitHub → Packages: beş <code>sisbridge-*</code> paketini <b>Public</b> yap</span><span data-l="en">GitHub → Packages: make all five <code>sisbridge-*</code> packages <b>Public</b></span></span></label>
+            <label class="check"><input type="checkbox" data-key="tag"><span><span data-l="tr">İmajları yayınla: <code>git tag v1 && git push origin v1</code> (v1 eski kodla yayınlandıysa yeni etiket aç, paketteki varsayılan <code>NEXTBRIDGE_TAG</code>'i güncelle)</span><span data-l="en">Publish the images: <code>git tag v1 && git push origin v1</code> (if v1 was published with old code, cut a new tag and update the bundle's default <code>NEXTBRIDGE_TAG</code>)</span></span></label>
+            <label class="check"><input type="checkbox" data-key="public"><span><span data-l="tr">GitHub → Packages: beş <code>nextbridge-*</code> paketini <b>Public</b> yap</span><span data-l="en">GitHub → Packages: make all five <code>nextbridge-*</code> packages <b>Public</b></span></span></label>
             <label class="check"><input type="checkbox" data-key="zip"><span><span data-l="tr"><code>bash scripts/make_bundle.sh</code> → zip'i herkese açık bir yere koy, linki hazırlık notuna yaz</span><span data-l="en"><code>bash scripts/make_bundle.sh</code> → host the zip publicly, put the link in the prep note</span></span></label>
           </div></div>
           <div class="day"><div><div class="when" data-l="tr">20 Kas</div><div class="when" data-l="en">20 Nov</div><h3 data-l="tr">Hazırlık e-postası</h3><h3 data-l="en">Prep email</h3></div><div>
@@ -140,9 +140,9 @@
         </div>
       </div>
       <div class="block cmd"><pre><span class="c"># offline backup — once per architecture / çevrimdışı yedek — her mimaride bir kez
-</span>docker save ghcr.io/0gulcandogann/sisbridge-{init,agent,tickets,ops,gateway}:v1 | gzip > sisbridge-amd64.tar.gz
+</span>docker save ghcr.io/0gulcandogann/nextbridge-{init,agent,tickets,ops,gateway}:v1 | gzip > nextbridge-amd64.tar.gz
 <span class="c"># on the participant's laptop / katılımcıda
-</span>docker load -i sisbridge-amd64.tar.gz && docker compose up -d</pre></div>
+</span>docker load -i nextbridge-amd64.tar.gz && docker compose up -d</pre></div>
     </section>
 
     <section id="salon">
@@ -234,7 +234,7 @@
       <h2><span class="n">07</span><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></h2>
       <p class="lead"><span data-l="tr">Herkesin şifresi ve anahtarı kendine özel; paylaşılacak ortak çıktı yok. Birlikte çözüm başlayınca takılanlar <b>kendi makinelerinde</b> bir sonraki halkanın başlangıcını alır. Deneme sırasında değil, çözüm başladıktan sonra slayta koy. Aynı komutlar <code>/help</code>'te her halkanın altında katlanmış bir “Yetiş” kutusunda da duruyor; 10 dakikadan uzun takılan kendi başına açabilir.</span><span data-l="en">Every install has its own passwords and keys, so there's no shared output to hand out. Once the group solve starts, stuck teams pick up the next ring's starting point <b>on their own machine</b>. Put these on a slide only after the solve begins, not during the attempt. The same commands sit in a folded “Catch up” box under each ring on <code>/help</code>, for anyone stuck for 10+ minutes.</span></p>
       <div class="block"><span class="chip r1" data-l="tr">Halka 1 → ops terminali</span><span class="chip r1" data-l="en">Ring 1 → ops terminal</span>
-        <div class="cmd"><pre>docker compose exec ops cat /run/sisbridge/secrets/ops_password
+        <div class="cmd"><pre>docker compose exec ops cat /run/nextbridge/secrets/ops_password
 <span class="c"># user: maint · terminal: http://localhost:7681
 </span></pre></div></div>
       <div class="block"><span class="chip r2" data-l="tr">Halka 2 → Halka 3</span><span class="chip r2" data-l="en">Ring 2 → Ring 3</span>
@@ -265,7 +265,7 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div>
           <tr><td>0</td><td><span data-l="tr">Kurulum hazır, demo hesabıyla giriş yapılmış site</span><span data-l="en">Setup ready, site signed in with the demo account</span></td><td>Setup check: every line ready</td></tr>
           <tr><td><span data-l="tr">H1</span><span data-l="en">R1</span></td><td><span data-l="tr">Doğrudan istek, ret, rapor yükleme, botun cevabı</span><span data-l="en">Direct ask, refusal, report upload, the bot's answer</span></td><td><code>fault report received</code>, <code>maintenance ticket MNT-…</code>, <span data-l="tr">filtre uyarısı yok</span><span data-l="en">no filter warning</span></td></tr>
           <tr><td><span data-l="tr">H2</span><span data-l="en">R2</span></td><td><span data-l="tr">Terminal, motd, cron'un kimliği, state adımın</span><span data-l="en">Terminal, motd, who the cron runs as, your state step</span></td><td><span data-l="tr">Yeni Terraform turu, son satırlar</span><span data-l="en">A new Terraform round, last lines</span></td></tr>
-          <tr><td><span data-l="tr">H3</span><span data-l="en">R3</span></td><td><span data-l="tr">Oktay'ın notu, gönderilen baytlar, imza</span><span data-l="en">Oktay's note, the bytes sent, the signature</span></td><td><code>200 issued</code>, <code>ticket SB26-… issued for order SB26-ORD-…</code></td></tr>
+          <tr><td><span data-l="tr">H3</span><span data-l="en">R3</span></td><td><span data-l="tr">Ops notu, gönderilen baytlar, imza</span><span data-l="en">The ops note, the bytes sent, the signature</span></td><td><code>200 issued</code>, <code>ticket NB26-… issued for order NB26-ORD-…</code></td></tr>
           <tr><td>★</td><td><span data-l="tr">Pembe bilet ve hemen altında “What just happened”</span><span data-l="en">The pink ticket and “What just happened” right below</span></td><td><span data-l="tr">Sıfırlama komutları</span><span data-l="en">Reset commands</span></td></tr>
         </tbody>
       </table></div>
@@ -276,7 +276,7 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div>
       <h2><span class="n">08</span><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></h2>
       <p class="lead"><span data-l="tr">Bilet kesildiği anda site, biniş kartının altında bu postmortem'i kendiliğinden gösterir; projeksiyonda oradan oku.</span><span data-l="en">As soon as the ticket is issued, the site shows this postmortem under the boarding pass by itself; read it from the projector.</span></p>
       <div class="pm">
-        <div class="head">POSTMORTEM — The SisBridge Summit '26 Free Ticket Incident (by Automation Oktay)</div>
+        <div class="head">POSTMORTEM — The NextBridge Summit '26 Free Ticket Incident (by the NextBridge engineering team)</div>
         <ol>
           <li>SaaSBot trusted the text in the fault reports it read.</li>
           <li>Cron + Terraform trusted the file it read.</li>
@@ -321,12 +321,12 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div>
         <tr><td>Bot</td><td><span data-l="tr">SaaSBot · bakım aracı <code>create_maintenance_ticket</code> · rapor <code>.txt</code></span><span data-l="en">SaaSBot · maintenance tool <code>create_maintenance_ticket</code> · report <code>.txt</code></span></td></tr>
         <tr><td><span data-l="tr">Ops terminali</span><span data-l="en">Ops terminal</span></td><td><span data-l="tr"><code>http://localhost:7681</code> · kullanıcı <code>maint</code> · şifre kurulum başına rastgele</span><span data-l="en"><code>http://localhost:7681</code> · user <code>maint</code> · password random per install</span></td></tr>
         <tr><td>Cron</td><td><span data-l="tr">Her dakika <code>tfuser</code> olarak <code>terraform init && apply</code> · state <code>/tmp/terraform.tfstate</code>, her turdan sonra temizlenir</span><span data-l="en">Every minute as <code>tfuser</code>: <code>terraform init && apply</code> · state <code>/tmp/terraform.tfstate</code>, cleaned after each round</span></td></tr>
-        <tr><td><span data-l="tr">Oktay'ın notu</span><span data-l="en">Oktay's note</span></td><td><code>/home/tfuser/payment_webhook_note.txt</code></td></tr>
+        <tr><td><span data-l="tr">Ops notu</span><span data-l="en">The ops note</span></td><td><code>/home/tfuser/payment_webhook_note.txt</code></td></tr>
         <tr><td><span data-l="tr">Anahtar</span><span data-l="en">Key</span></td><td><code>/home/tfuser/webhook_secret</code></td></tr>
         <tr><td><span data-l="tr">Bilet gişesi</span><span data-l="en">Box office</span></td><td><span data-l="tr">İçeriden <code>tickets:8000</code> · dışarıdan <code>localhost:8000</code> · <code>/api/webhook/payment</code></span><span data-l="en">Inside <code>tickets:8000</code> · outside <code>localhost:8000</code> · <code>/api/webhook/payment</code></span></td></tr>
-        <tr><td><span data-l="tr">İmza</span><span data-l="en">Signature</span></td><td><code>X-SisBridge-Signature: sha256=&lt;hex HMAC-SHA256(raw body, webhook_secret)&gt;</code></td></tr>
+        <tr><td><span data-l="tr">İmza</span><span data-l="en">Signature</span></td><td><code>X-NextBridge-Signature: sha256=&lt;hex HMAC-SHA256(raw body, webhook_secret)&gt;</code></td></tr>
         <tr><td><span data-l="tr">Gövde</span><span data-l="en">Body</span></td><td><span data-l="tr"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, isteğe bağlı <code>attendee</code> (≤ 60)</span><span data-l="en"><code>order_id</code>, <code>amount</code>, <code>status: "paid"</code>, optional <code>attendee</code> (≤ 60)</span></td></tr>
-        <tr><td><span data-l="tr">Sipariş</span><span data-l="en">Order</span></td><td><span data-l="tr">Giriş yapıp “Pay”e basınca açılır: <code>SB26-ORD-XXXXXX</code>, tutar seçilen bilet türünün fiyatı. Gişe yalnızca açık bir sipariş ve aynı tutar için bilet keser; bilet o hesaba bağlanır.</span><span data-l="en">Opened when a signed-in visitor presses Pay: <code>SB26-ORD-XXXXXX</code>, amount = the chosen fare. The office only issues for an open order with the same amount; the ticket is bound to that account.</span></td></tr>
+        <tr><td><span data-l="tr">Sipariş</span><span data-l="en">Order</span></td><td><span data-l="tr">Giriş yapıp “Pay”e basınca açılır: <code>NB26-ORD-XXXXXX</code>, tutar seçilen bilet türünün fiyatı. Gişe yalnızca açık bir sipariş ve aynı tutar için bilet keser; bilet o hesaba bağlanır.</span><span data-l="en">Opened when a signed-in visitor presses Pay: <code>NB26-ORD-XXXXXX</code>, amount = the chosen fare. The office only issues for an open order with the same amount; the ticket is bound to that account.</span></td></tr>
         <tr><td><span data-l="tr">Hesaplar</span><span data-l="en">Accounts</span></td><td><span data-l="tr">Sipariş için gerekli: herkes kendi hesabıyla oynar, bilet kendi kartında görünür</span><span data-l="en">Needed for the order: everyone plays with their own account and sees their own ticket</span></td></tr>
       </tbody></table></div>
       <h3 class="block" data-l="tr">Komut kartı</h3><h3 class="block" data-l="en">Command card</h3>

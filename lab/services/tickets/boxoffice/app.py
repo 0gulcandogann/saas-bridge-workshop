@@ -1,4 +1,4 @@
-"""SisBridge ticket office: signed payment webhook, latest ticket and SSE events."""
+"""NextBridge ticket office: signed payment webhook, latest ticket and SSE events."""
 import asyncio
 import hashlib
 import hmac
@@ -33,12 +33,12 @@ def _configure_logging(package: str) -> None:
 _configure_logging("boxoffice")
 log = logging.getLogger("boxoffice.app")
 
-SIGNATURE_HEADER = "X-SisBridge-Signature"
+SIGNATURE_HEADER = "X-NextBridge-Signature"
 HEARTBEAT_SECONDS = 15
 ATTENDEE_MAX_CHARS = 60
 MAX_BODY_BYTES = 16 * 1024
 DEFAULT_ATTENDEE = "Thirsty Attendee"
-TICKET_PREFIX = "SB26-"
+TICKET_PREFIX = "NB26-"
 _ID_ALPHABET = string.ascii_uppercase + string.digits
 
 
@@ -67,7 +67,7 @@ def expected_signature(secret: str, raw_body: bytes) -> str:
 
     HMAC-SHA256 is computed over the RAW REQUEST BODY BYTES (do not
     re-serialize the JSON) and the key is the UTF-8 bytes of the
-    webhook_secret string (it is not hex-decoded). Header: X-SisBridge-Signature.
+    webhook_secret string (it is not hex-decoded). Header: X-NextBridge-Signature.
     """
     digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
@@ -77,7 +77,7 @@ def new_ticket_id() -> str:
     return TICKET_PREFIX + "".join(secrets.choice(_ID_ALPHABET) for _ in range(6))
 
 
-ORDER_PREFIX = "SB26-ORD-"
+ORDER_PREFIX = "NB26-ORD-"
 ACCOUNT_MAX_CHARS = 254
 TIER_MAX_CHARS = 32
 
@@ -121,7 +121,7 @@ class OrderRequest(BaseModel):
 
 def create_app(secrets_dir=None, story_path=None) -> FastAPI:
     """Secrets are read on the first webhook request; /secrets is not needed at import time."""
-    app = FastAPI(title="SisBridge ticket office", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="NextBridge ticket office", docs_url=None, redoc_url=None, openapi_url=None)
     sdir = Path(secrets_dir or os.environ.get("SECRETS_DIR", "/secrets"))
     spath = Path(story_path) if story_path else default_story_path()
     broadcaster = Broadcaster()

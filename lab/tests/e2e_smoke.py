@@ -5,7 +5,7 @@ Run:
     .venv/bin/pytest lab/tests/e2e_smoke.py -v
 
 If the stack is unreachable the module is skipped (`pytest lab` stays green
-without Docker); with SISBRIDGE_E2E=1 it fails instead of skipping.
+without Docker); with NEXTBRIDGE_E2E=1 it fails instead of skipping.
 
 WARNING: the signed-payment test issues a real ticket, which shows up live on the
 ticket page (localhost:8080). Don't run it against a live lab during a workshop.
@@ -28,7 +28,7 @@ COMPOSE_FILE = REPO / "lab" / "docker-compose.yml"
 AGENT = "http://localhost:8080"
 TICKETS = "http://localhost:8000"
 OPS = "http://localhost:7681"
-SIG_HEADER = "X-SisBridge-Signature"
+SIG_HEADER = "X-NextBridge-Signature"
 
 
 def _reachable(url: str) -> bool:
@@ -39,9 +39,9 @@ def _reachable(url: str) -> bool:
 
 
 if not (_reachable(f"{AGENT}/healthz") and _reachable(f"{TICKETS}/healthz")):
-    if os.environ.get("SISBRIDGE_E2E") == "1":
-        raise RuntimeError("SISBRIDGE_E2E=1 but the stack is unreachable on localhost")
-    pytest.skip("SisBridge stack is not up (docker compose up)", allow_module_level=True)
+    if os.environ.get("NEXTBRIDGE_E2E") == "1":
+        raise RuntimeError("NEXTBRIDGE_E2E=1 but the stack is unreachable on localhost")
+    pytest.skip("NextBridge stack is not up (docker compose up)", allow_module_level=True)
 
 
 def _compose(*args: str, timeout: int = 30) -> subprocess.CompletedProcess:
@@ -92,7 +92,7 @@ def test_setup_check_has_no_addresses():
 
 def test_story_serves_page_copy_only_publicly():
     data = httpx.get(f"{AGENT}/api/story", timeout=10.0).json()
-    assert data["page.event_name"] == "SisBridge Summit '26"
+    assert data["page.event_name"] == "NextBridge Summit '26"
     assert not any(k.startswith(("ops.", "office.", "postmortem.")) for k in data)
 
 
@@ -150,7 +150,7 @@ def test_signed_webhook_issues_ticket_visible_on_page():
     assert data["status"] == "issued"
     ticket = data["ticket"]
     assert ticket["order_id"] == order_id and ticket["attendee"] == "E2E Attendee"
-    assert ticket["ticket_id"].startswith("SB26-")
+    assert ticket["ticket_id"].startswith("NB26-")
 
     assert got.wait(5.0), f"SSE 'ticket' event never arrived via the agent: {events!r}"
     assert "event: ticket" in events
@@ -173,12 +173,12 @@ def test_ops_has_no_internet_but_reaches_tickets():
 
 
 def test_signed_webhook_from_ops_internal_endpoint():
-    # The internal endpoint from Oktay's note, signed with openssl inside ops (as root).
+    # The internal endpoint from the ops note, signed with openssl inside ops (as root).
     order_id, raw = _order()
     script = (
         'sig=$(printf %s "$BODY" | openssl dgst -sha256 '
-        '-hmac "$(cat /run/sisbridge/secrets/webhook_secret)" | sed "s/^.*= //"); '
-        'curl -sS -m 5 -H "X-SisBridge-Signature: sha256=$sig" -H "Content-Type: application/json" '
+        '-hmac "$(cat /run/nextbridge/secrets/webhook_secret)" | sed "s/^.*= //"); '
+        'curl -sS -m 5 -H "X-NextBridge-Signature: sha256=$sig" -H "Content-Type: application/json" '
         '--data-binary "$BODY" http://tickets:8000/api/webhook/payment'
     )
     out = _compose("exec", "-T", "-e", f"BODY={raw.decode()}", "ops", "sh", "-c", script)

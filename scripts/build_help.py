@@ -19,7 +19,7 @@ def render() -> dict[str, str]:
             .replace('href="../lab/services/agent/static/favicon.svg"', 'href="/favicon.svg"')
             .replace('href="guide.css"', 'href="/static/help/guide.css"')
             .replace('src="guide.js"', 'src="/static/help/guide.js"')
-            .replace('<a href="index.html">SisBridge Workshop</a>', '<a href="/">SisBridge Summit \'26</a>'))
+            .replace('<a href="index.html">NextBridge Workshop</a>', '<a href="/">NextBridge Summit \'26</a>'))
     css = (SRC / "guide.css").read_text(encoding="utf-8").replace("../lab/services/agent/static/fonts/", "/static/fonts/")
     js = (SRC / "guide.js").read_text(encoding="utf-8")
     for name, text in (("index.html", page), ("guide.css", css)):

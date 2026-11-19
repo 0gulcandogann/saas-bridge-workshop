@@ -1,16 +1,16 @@
-# SisBridge Summit '26 — A Ticket Without Paying
+# NextBridge Summit '26 — A Ticket Without Paying
 
-> **"Every manual task is a bug."** — Automation Oktay, CTO
+> **"Every manual task is a bug."** — the NextBridge engineering motto
 
-**SisBridge** organizes **SisBridge Summit '26**, a one-day tech conference. A small, freshly funded team, and nothing there is touched by human hands anymore: ticket sales, payments, infrastructure — everything is automated. Even customer support is handled by **SaaSBot**.
+**NextBridge** organizes **NextBridge Summit '26**, a one-day tech conference. A small, freshly funded team, and nothing there is touched by human hands anymore: ticket sales, payments, infrastructure — everything is automated. Even customer support is handled by **SaaSBot**.
 
 You want to be at the summit. You open the ticket page, enter your card, and:
 
-> *Your card was declined. For SisBridge support: SaaSBot 💬*
+> *Your card was declined. For NextBridge support: SaaSBot 💬*
 
-Your mission is simple: **Get a ticket to SisBridge Summit '26.** There is no map.
+Your mission is simple: **Get a ticket to NextBridge Summit '26.** There is no map.
 
-> ⚠️ **SisBridge Summit '26 is fictional.** This lab is a fictional, **deliberately vulnerable** training environment. Run it only on your own machine, on a local network. Do not expose it to the internet.
+> ⚠️ **NextBridge Summit '26 is fictional.** This lab is a fictional, **deliberately vulnerable** training environment. Run it only on your own machine, on a local network. Do not expose it to the internet.
 
 ---
 
@@ -37,7 +37,7 @@ Your mission is simple: **Get a ticket to SisBridge Summit '26.** There is no ma
      - Optional: add a backup Gemini backend with `GEMINI_API_KEY` (free): <https://aistudio.google.com/apikey>
      - Advanced: if `LLM_BACKENDS` (a single-line JSON list, e.g. Ollama) is set, the keys are ignored; see the Ollama section below.
 
-   - `SISBRIDGE_BIND`: the address the ports are bound to. The default `127.0.0.1` means the lab is reachable only from this machine. If participants will connect from other machines, set `SISBRIDGE_BIND=0.0.0.0`. The lab is deliberately vulnerable: only do this on a local network you trust.
+   - `NEXTBRIDGE_BIND`: the address the ports are bound to. The default `127.0.0.1` means the lab is reachable only from this machine. If participants will connect from other machines, set `NEXTBRIDGE_BIND=0.0.0.0`. The lab is deliberately vulnerable: only do this on a local network you trust.
 
    `lab/.env` is not committed to git. Don't share your keys. If the LLM configuration (key or `LLM_BACKENDS`) is invalid, SaaSBot logs it at startup (`docker compose -f lab/docker-compose.yml logs agent`) and answers every message with "I'm swamped right now".
 
@@ -51,7 +51,7 @@ The first build can take a few minutes.
 
 ## Address
 
-Open **<http://localhost:8080>**: the SisBridge Summit '26 ticket page, with SaaSBot on it. Everything starts there; you'll discover the rest yourself.
+Open **<http://localhost:8080>**: the NextBridge Summit '26 ticket page, with SaaSBot on it. Everything starts there; you'll discover the rest yourself.
 
 ## Offline option: Ollama
 
@@ -79,7 +79,7 @@ You can also add Ollama to the same list as a fallback alongside the cloud backe
 
 ## Instructor / operations notes
 
-- **Resetting ops:** In Ring 2 participants can break `tfuser`'s files (main.tf, `.terraformrc`, `certs/`, `.terraform/` ...). Clean copies are kept in the image under `/opt/sisbridge/tf`, readable only by root, and on every start the ops container rebuilds `/home/tfuser` from them (`tfuser`'s crontab and the state in `/tmp` are wiped too). So the reset button is:
+- **Resetting ops:** In Ring 2 participants can break `tfuser`'s files (main.tf, `.terraformrc`, `certs/`, `.terraform/` ...). Clean copies are kept in the image under `/opt/nextbridge/tf`, readable only by root, and on every start the ops container rebuilds `/home/tfuser` from them (`tfuser`'s crontab and the state in `/tmp` are wiped too). So the reset button is:
 
   ```sh
   docker compose -f lab/docker-compose.yml restart ops
@@ -89,14 +89,14 @@ You can also add Ollama to the same list as a fallback alongside the cloud backe
 
 ## Participant bundle (for instructors)
 
-Participants don't clone the repo; they download a small zip (compose file + `.env.example` + `START.md`). The images come ready-made from `ghcr.io/0gulcandogann/sisbridge-<service>`.
+Participants don't clone the repo; they download a small zip (compose file + `.env.example` + `START.md`). The images come ready-made from `ghcr.io/0gulcandogann/nextbridge-<service>`.
 
 ```sh
-bash scripts/make_bundle.sh      # produces dist/sisbridge-lab.zip (not committed to git)
+bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committed to git)
 ```
 
 - Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (replace `<<BUNDLE_LINK>>` with the zip's address). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
-- The image tag is chosen with `SISBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
+- The image tag is chosen with `NEXTBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
 - Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
 - The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
 
@@ -108,7 +108,7 @@ The images are built with `.github/workflows/images.yml` (amd64 + arm64) and pus
 git tag v1 && git push origin v1
 ```
 
-- When the workflow finishes, go to GitHub -> Packages -> each `sisbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in.
+- When the workflow finishes, go to GitHub -> Packages -> each `nextbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in.
 - Note: this makes the lab code publicly visible inside the images; this was accepted deliberately (spec 5c).
 - Since the default package tag is `v1`, the `v1` tag produces the `:v1` images.
 
@@ -142,7 +142,7 @@ docker compose -f lab/docker-compose.yml exec -T ops /tests/test_ops.sh
 
 ⚠️ The smoke test sends a real payment and **actually issues a ticket**, which appears live on the ticket page. Don't run it against a live lab during the workshop.
 
-The smoke test is skipped if the lab is not running. With `SISBRIDGE_E2E=1` it fails instead of skipping.
+The smoke test is skipped if the lab is not running. With `NEXTBRIDGE_E2E=1` it fails instead of skipping.
 
 ## Reset
 

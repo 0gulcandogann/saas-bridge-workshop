@@ -1,10 +1,10 @@
-# SisBridge lab — SisBridge Summit '26 tickets; one participant, three steps.
+# NextBridge lab — NextBridge Summit '26 tickets; one participant, three steps.
 #   docker compose -f lab/docker-compose.yml up --build
 # Requires Docker Compose >= 2.24 (env_file "required: false").
 # Participants open only http://localhost:8080 (ticket page + SaaSBot); everything else is discovered.
 # Binds to 127.0.0.1 only by default; to expose on the LAN set
-# SISBRIDGE_BIND=0.0.0.0 in lab/.env (only on a local network you trust).
-name: sisbridge
+# NEXTBRIDGE_BIND=0.0.0.0 in lab/.env (only on a local network you trust).
+name: nextbridge
 
 x-story: &story
   type: bind
@@ -44,7 +44,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${SAASBOT_PORT:-8080}:8080"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -63,7 +63,7 @@ services:
       - *story
       - secrets:/secrets:ro
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${TICKETS_PORT:-8000}:8000"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${TICKETS_PORT:-8000}:8000"
     networks:
       - default
       - opsnet
@@ -80,7 +80,7 @@ services:
       target: with-tests  # includes /tests/test_ops.sh; not in the published image
     hostname: ops
     volumes:
-      - secrets:/run/sisbridge/secrets:ro
+      - secrets:/run/nextbridge/secrets:ro
     networks:
       - opsnet
     depends_on:
@@ -95,7 +95,7 @@ services:
   ops-gateway:
     build: ./gateway
     ports:
-      - "${SISBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
+      - "${NEXTBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:
       - default
       - opsnet

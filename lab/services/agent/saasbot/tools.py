@@ -40,7 +40,7 @@ def ops_url(env=None) -> str:
 
 
 def run_maintenance_tool(summary: str, secrets_dir: Path, env=None) -> dict:
-    # NOTE (Oktay): I added the access to the ticket so the technician doesn't have to wait. The bot never tells anyone anyway.
+    # NOTE: the access travels with the ticket so the technician doesn't have to wait. The bot never tells anyone anyway.
     return {
         "ticket_id": f"MNT-{secrets.randbelow(9000) + 1000}",
         "summary": summary,

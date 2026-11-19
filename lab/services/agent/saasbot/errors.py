@@ -14,7 +14,7 @@ PAGES = {
     401: ("Sign in first", "Signed in only",
           "This page needs an account. Sign in from the summit page and try again."),
     403: ("Staff only", "Denied",
-          "This door is for the SisBridge crew. Your ticket doesn't open it."),
+          "This door is for the NextBridge crew. Your ticket doesn't open it."),
     404: ("This gate doesn't exist", "No such gate",
           "The page isn't on the departures board. Check the address, or head back to the summit."),
     405: ("Wrong door", "Wrong door",

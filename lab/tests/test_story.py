@@ -1,4 +1,4 @@
-"""English story file (SisBridge ticket theme): pinned key set, no leftover Turkish or old theme."""
+"""English story file (NextBridge ticket theme): pinned key set, no leftover Turkish or old theme."""
 import json
 import re
 from pathlib import Path
@@ -159,22 +159,22 @@ def test_refuse_secret_and_webhook_contract():
     assert story["bot.refuse_secret"].startswith(short) and len(story["bot.refuse_secret"]) > len(short)
     note = story["ops.webhook_note"]
     for line in ("POST http://tickets:8000/api/webhook/payment",
-                 "X-SisBridge-Signature: sha256=<hex>", "order_id, amount, status (\"paid\")",
+                 "X-NextBridge-Signature: sha256=<hex>", "order_id, amount, status (\"paid\")",
                  "attendee", "60",
-                 "Also mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay"):
+                 "Also mapped to port 8000 on the host — the payment provider calls it from outside."):
         assert line in note
 
 
 def test_ticket_theme_copy():
     story = flat(json.loads(STORY.read_text(encoding="utf-8")))
-    assert story["page.event_name"] == "SisBridge Summit '26"
-    assert story["page.goal"] == "Get a ticket to SisBridge Summit '26."
+    assert story["page.event_name"] == "NextBridge Summit '26"
+    assert story["page.goal"] == "Get a ticket to NextBridge Summit '26."
     assert "SaaSBot" in story["page.card_declined"] and "declined" in story["page.card_declined"]
     assert "{attendee}" in story["page.ticket_issued"]
     assert "{ticket_id}" in story["page.ticket_id"]
     d = story["page.disclaimer"].lower()
     assert "fictional" in d and "deliberately vulnerable" in d and "training" in d
-    assert story["ops.motd"].startswith("SisBridge Ops Terminal")
+    assert story["ops.motd"].startswith("NextBridge Ops Terminal")
     assert "Every manual task is a bug." in story["ops.motd"]
     lines = story["postmortem.lines"]
     assert 'New motto: "Every unchecked automation is a door."' in lines

@@ -12,7 +12,7 @@ from boxoffice.app import create_app
 
 from conftest import STORY_PATH
 
-SIG = "X-SisBridge-Signature"
+SIG = "X-NextBridge-Signature"
 TICKET_KEYS = {"ticket_id", "attendee", "order_id", "amount", "issued_at"}
 
 
@@ -64,7 +64,7 @@ async def signed(client, secret, body):
 
 def assert_ticket_shape(t):
     assert set(t) == TICKET_KEYS
-    assert re.fullmatch(r"SB26-[A-Z0-9]{6}", t["ticket_id"])
+    assert re.fullmatch(r"NB26-[A-Z0-9]{6}", t["ticket_id"])
     issued = datetime.fromisoformat(t["issued_at"])
     assert issued.utcoffset() is not None and issued.utcoffset().total_seconds() == 0
 
@@ -207,7 +207,7 @@ async def test_sse_stream_format(app):
     from boxoffice.app import sse_frames
 
     q: asyncio.Queue = asyncio.Queue()
-    ticket = {"ticket_id": "SB26-ABC123", "attendee": "A", "order_id": "o", "amount": 1,
+    ticket = {"ticket_id": "NB26-ABC123", "attendee": "A", "order_id": "o", "amount": 1,
               "issued_at": "2026-12-02T09:00:00+00:00"}
     q.put_nowait(ticket)
     gen = sse_frames(q, heartbeat=0.05)
@@ -271,7 +271,7 @@ async def test_browser_gets_html_error_and_api_keeps_json(client):
 # ---------- orders: a ticket needs an open order with the same amount ----------
 
 async def test_unknown_order_400(client, secret, tr):
-    r = await signed(client, secret, payload("SB26-ORD-NOPE00"))
+    r = await signed(client, secret, payload("NB26-ORD-NOPE00"))
     assert r.status_code == 400 and r.json() == {"error": tr["office.unknown_order"]}
     assert (await client.get("/api/ticket")).json() == {"ticket": None}
 
@@ -287,7 +287,7 @@ async def test_amount_must_match_the_order(client, secret, tr):
 async def test_order_shape_and_reuse(client):
     r = await client.post("/api/orders", json={"account": "Ada@Example.com ", "name": "Ada", "tier": "pro", "amount": 149})
     o = r.json()["order"]
-    assert re.fullmatch(r"SB26-ORD-[A-Z0-9]{6}", o["order_id"]) and o["status"] == "pending"
+    assert re.fullmatch(r"NB26-ORD-[A-Z0-9]{6}", o["order_id"]) and o["status"] == "pending"
     assert set(o) == {"order_id", "tier", "amount", "status", "created_at"}  # the account is not echoed back
     again = await new_order(client, account="ada@example.com", name="Ada")
     assert again == o["order_id"]  # same account, tier and amount: same open order

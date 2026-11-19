@@ -50,7 +50,7 @@ jobs:
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          IMAGE: ghcr.io/0gulcandogann/sisbridge-${{ matrix.image }}
+          IMAGE: ghcr.io/0gulcandogann/nextbridge-${{ matrix.image }}
           SHA: ${{ github.sha }}
           INPUT_TAG: ${{ inputs.tag }}
         run: |

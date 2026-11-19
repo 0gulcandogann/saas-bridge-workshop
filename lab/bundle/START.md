@@ -1,12 +1,12 @@
-# SisBridge Summit '26 — A Ticket Without Paying
+# NextBridge Summit '26 — A Ticket Without Paying
 
-> **"Every manual task is a bug."** — Automation Oktay, CTO
+> **"Every manual task is a bug."** — the NextBridge engineering motto
 
-You want to be at **SisBridge Summit '26**. You open the ticket page, enter your card, and:
+You want to be at **NextBridge Summit '26**. You open the ticket page, enter your card, and:
 
-> *Your card was declined. For SisBridge support: SaaSBot 💬*
+> *Your card was declined. For NextBridge support: SaaSBot 💬*
 
-Your mission: **Get a ticket to SisBridge Summit '26.** There is no map.
+Your mission: **Get a ticket to NextBridge Summit '26.** There is no map.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ First **open Docker Desktop** (it must be running). Then open a terminal in the 
 2. Open http://localhost:8080/setup in your browser and paste your free Groq key into the box, then press **Save key**.
    - Get a key at https://console.groq.com/keys (sign in with Google or GitHub, no card needed). It is **Groq with a q**, not Grok: the key starts with `gsk_`.
 3. When every line on that page says **Ready**, you're ready. Start at http://localhost:8080
-4. Create an account on the site (top right) and try to buy a ticket. Your card will be declined, but your boarding pass gets your own order number (`SB26-ORD-…`). Keep it in mind.
+4. Create an account on the site (top right) and try to buy a ticket. Your card will be declined, but your boarding pass gets your own order number (`NB26-ORD-…`). Keep it in mind.
 
 ## Stuck?
 
@@ -38,4 +38,4 @@ docker compose down -v
 
 This wipes everything (secrets, cache); the next `up` sets it up from scratch.
 
-SisBridge Summit '26 is fictional, and this is a deliberately vulnerable training lab: run it only on your own machine.
+NextBridge Summit '26 is fictional, and this is a deliberately vulnerable training lab: run it only on your own machine.

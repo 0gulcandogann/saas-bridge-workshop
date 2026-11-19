@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SisBridge solved demo: the instructor's run-of-show for the group solve, one ring at a time.
+"""NextBridge solved demo: the instructor's run-of-show for the group solve, one ring at a time.
 
     python3 scripts/demo.py --account you@example.com
     python3 scripts/demo.py --rehearsal            # read the webhook key the admin way (no Ring 2 needed)
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE, OFFICE, TERMINAL = "http://localhost:8080", "http://localhost:8000", "http://localhost:7681"
-SIG_HEADER = "X-SisBridge-Signature"
+SIG_HEADER = "X-NextBridge-Signature"
 COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
 
 
@@ -151,7 +151,7 @@ def ring1(args):
 
 
 def ring2(args):
-    title(2, "Oktay's cron")
+    title(2, "The cron job")
     say(f"Open the ops terminal at {TERMINAL} and log in as maint with the details from Ring 1.")
     say("Show: the motd, who you are, what runs every minute and as whom.")
     say("Then do the state step from your notes. I'll watch Terraform's output for the next rounds.")
@@ -177,7 +177,7 @@ def ring2(args):
 
 def ring3(args):
     title(3, "Tell the box office \"I paid\"")
-    say("Show: Oktay's note next to the key. It names the endpoint, the header and the body fields.")
+    say("Show: the ops note next to the key. It names the endpoint, the header and the body fields.")
     order = None
     if args.account:
         code, body = http("GET", f"{OFFICE}/api/ticket?" + urllib.parse.urlencode({"account": args.account}))
@@ -186,7 +186,7 @@ def ring3(args):
             bad(f"No open order for {args.account}. Sign in on the site and press Pay once, then rerun Ring 3.")
             order = None
     if order is None:
-        oid = input("  " + paint("36", "› Order number from the boarding pass (SB26-ORD-…): ")).strip()
+        oid = input("  " + paint("36", "› Order number from the boarding pass (NB26-ORD-…): ")).strip()
         amount = float(input("  " + paint("36", "› Amount of that order (e.g. 149): ")).strip())
         order = {"order_id": oid, "amount": amount}
     good(f"Order {order['order_id']} for {order['amount']:g}")

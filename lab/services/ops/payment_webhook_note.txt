@@ -1,4 +1,4 @@
-Ticket office payment webhook — note to self, so I don't forget. — Oktay
+Ticket office payment webhook — note to self, so I don't forget.
 
 When the payment provider receives a payment it tells the ticket office, and the ticket office
 issues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.
@@ -6,17 +6,17 @@ issues the ticket automatically. No manual approval, no box office queue. Every 
   Endpoint:  POST http://tickets:8000/api/webhook/payment   (inside the lab network)
              From the machine the lab runs on it's the same path on port 8000,
              next to the site (the site is on 8080).
-  Header:    X-SisBridge-Signature: sha256=<hex>
+  Header:    X-NextBridge-Signature: sha256=<hex>
   Signature: HMAC-SHA256 of the raw request body. Key: the content of the
              webhook_secret file next to this note, as text (no hex decoding).
   Body:      JSON, fields: order_id, amount, status ("paid"),
              attendee (optional: the name printed on the ticket, at most 60 characters)
-  order_id:  the customer's open order number (SB26-ORD-…). The site opens one when
+  order_id:  the customer's open order number (NB26-ORD-…). The site opens one when
              they press Pay; it shows on their boarding pass while the payment is pending.
   amount:    a JSON number in euros that equals the order's price, e.g. 149 (149.0 is the
              same). Not a string, not cents. Anything else and the office refuses it.
   attendee:  if left out, the ticket shows the name on the customer's account.
 
-Also mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay
+Also mapped to port 8000 on the host — the payment provider calls it from outside.
 
-# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay
+# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway

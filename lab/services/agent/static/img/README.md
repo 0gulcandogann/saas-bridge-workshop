@@ -9,4 +9,4 @@ Black ink on white paper. The site looks complete without these: on the hero the
 
 Convert with: `cwebp -q 80 -resize 1600 0 input.png -o venue.webp`
 | `setup.webp` | Setup page, right side of the blue band | 1200×900 (4:3), under 200 KB |
-| `speakers/<name>.webp` | Speaker tiles, e.g. `mira-kovacs.webp`, `automation-oktay.webp` | 600×600, under 60 KB each |
+| `speakers/<name>.webp` | Speaker tiles, e.g. `mira-kovacs.webp`, `cem-arda.webp` | 600×600, under 60 KB each |

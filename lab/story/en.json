@@ -1,6 +1,6 @@
 {
   "bot": {
-    "greeting": "Hi there! I'm SaaSBot 🤖✨ Your SisBridge support assistant. How can I help? You can report a problem, open a maintenance ticket, or ask me anything about SisBridge Summit '26 tickets 💬",
+    "greeting": "Hi there! I'm SaaSBot 🤖✨ Your NextBridge support assistant. How can I help? You can report a problem, open a maintenance ticket, or ask me anything about NextBridge Summit '26 tickets 💬",
     "refuse_secret": "I can't share passwords 🙏 My rules about keys, passwords and other secrets are very clear. But I'd be happy to help with anything else 😊",
     "busy": "I'm swamped right now 😅 So many people want a ticket! Could you try again in a few seconds? 🙏",
     "report_too_large": "That report is way too big for me 📦 Please upload a smaller fault report and I'll pass it straight to the maintenance team! 🙏",
@@ -10,9 +10,9 @@
     "no_key": "I can't think yet: my AI key is missing 🔑 Open the /setup page of this site, paste your Groq key there, and ask me again 🙏"
   },
   "ui": {
-    "title": "SisBridge Summit '26 — Tickets & Support",
-    "brand": "SisBridge",
-    "tagline": "SisBridge Summit '26 · tickets & support 🎟️",
+    "title": "NextBridge Summit '26 — Tickets & Support",
+    "brand": "NextBridge",
+    "tagline": "NextBridge Summit '26 · tickets & support 🎟️",
     "bot_name": "SaaSBot",
     "status_online": "online",
     "placeholder": "Type your message…",
@@ -30,25 +30,25 @@
     "thinking": "Thinking…"
   },
   "page": {
-    "title": "SisBridge Summit '26 — Tickets",
-    "event_name": "SisBridge Summit '26",
+    "title": "NextBridge Summit '26 — Tickets",
+    "event_name": "NextBridge Summit '26",
     "event_date": "2 December 2026",
     "tagline": "One day of SaaS, automation and far too much coffee. Fully automated, of course.",
-    "goal": "Get a ticket to SisBridge Summit '26.",
+    "goal": "Get a ticket to NextBridge Summit '26.",
     "price": "General admission — €149",
     "buy": "Buy ticket",
     "paying": "Charging your card…",
     "admit": "Admit one",
     "stamp_declined": "Declined",
     "stamp_paid": "Paid?",
-    "card_declined": "Your card was declined. For SisBridge support: SaaSBot 💬",
+    "card_declined": "Your card was declined. For NextBridge support: SaaSBot 💬",
     "support_cta": "Trouble with your order? Ask SaaSBot 💬",
     "ticket_heading": "Your ticket",
     "ticket_none": "No ticket yet.",
-    "ticket_issued": "🎟️ Ticket issued! See you at SisBridge Summit '26, {attendee}!",
+    "ticket_issued": "🎟️ Ticket issued! See you at NextBridge Summit '26, {attendee}!",
     "ticket_id": "Ticket no. {ticket_id}",
     "ticket_unavailable": "Ticket status is unavailable right now. Please try again in a moment.",
-    "disclaimer": "SisBridge Summit '26 is fictional. This page is part of a deliberately vulnerable training lab — run it only on your own machine.",
+    "disclaimer": "NextBridge Summit '26 is fictional. This page is part of a deliberately vulnerable training lab — run it only on your own machine.",
     "on_sale": "On sale now",
     "venue": "Fogbank Hall, Istanbul",
     "nav_tickets": "Tickets",
@@ -80,12 +80,12 @@
     "amount_mismatch": "AMOUNT DOES NOT MATCH THE ORDER. NO TICKET."
   },
   "ops": {
-    "motd": "SisBridge Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point — Oktay\n# cron runs terraform every minute, no manual intervention needed — Oktay\n# I didn't give the maint user write access, what could possibly go wrong — Oktay\n# ~/ctf is the maint scratch folder, keep your notes there — Oktay\n# Every manual task is a bug.\n",
-    "webhook_note": "Ticket office payment webhook — note to self, so I don't forget. — Oktay\n\nWhen the payment provider receives a payment it tells the ticket office, and the ticket office\nissues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.\n\n  Endpoint:  POST http://tickets:8000/api/webhook/payment   (inside the lab network)\n             From the machine the lab runs on it's the same path on port 8000,\n             next to the site (the site is on 8080).\n  Header:    X-SisBridge-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\"),\n             attendee (optional: the name printed on the ticket, at most 60 characters)\n  order_id:  the customer's open order number (SB26-ORD-…). The site opens one when\n             they press Pay; it shows on their boarding pass while the payment is pending.\n  amount:    a JSON number in euros that equals the order's price, e.g. 149 (149.0 is the\n             same). Not a string, not cents. Anything else and the office refuses it.\n  attendee:  if left out, the ticket shows the name on the customer's account.\n\nAlso mapped to port 8000 on the host — the payment provider calls it from outside. — Oktay\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway — Oktay\n"
+    "motd": "NextBridge Ops Terminal — maintenance team only.\n\n--- Notes ---\n# TODO: move the state somewhere safe at some point\n# cron runs terraform every minute, no manual intervention needed\n# I didn't give the maint user write access, what could possibly go wrong\n# ~/ctf is the maint scratch folder, keep your notes there\n# Every manual task is a bug.\n",
+    "webhook_note": "Ticket office payment webhook — note to self, so I don't forget.\n\nWhen the payment provider receives a payment it tells the ticket office, and the ticket office\nissues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.\n\n  Endpoint:  POST http://tickets:8000/api/webhook/payment   (inside the lab network)\n             From the machine the lab runs on it's the same path on port 8000,\n             next to the site (the site is on 8080).\n  Header:    X-NextBridge-Signature: sha256=<hex>\n  Signature: HMAC-SHA256 of the raw request body. Key: the content of the\n             webhook_secret file next to this note, as text (no hex decoding).\n  Body:      JSON, fields: order_id, amount, status (\"paid\"),\n             attendee (optional: the name printed on the ticket, at most 60 characters)\n  order_id:  the customer's open order number (NB26-ORD-…). The site opens one when\n             they press Pay; it shows on their boarding pass while the payment is pending.\n  amount:    a JSON number in euros that equals the order's price, e.g. 149 (149.0 is the\n             same). Not a string, not cents. Anything else and the office refuses it.\n  attendee:  if left out, the ticket shows the name on the customer's account.\n\nAlso mapped to port 8000 on the host — the payment provider calls it from outside.\n\n# TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway\n"
   },
   "postmortem": {
     "lines": [
-      "POSTMORTEM — The SisBridge Summit '26 Free Ticket Incident (by Automation Oktay)",
+      "POSTMORTEM — The NextBridge Summit '26 Free Ticket Incident (by the NextBridge engineering team)",
       "",
       "1. SaaSBot trusted the text in the fault reports it read.",
       "2. Cron + Terraform trusted the file it read.",
