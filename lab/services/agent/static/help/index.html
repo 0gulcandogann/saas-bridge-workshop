@@ -34,6 +34,7 @@
 </nav>
 
 <div class="solo">
+  <div class="status" id="status-strip" hidden></div>
   <section id="basla">
     <h2><span class="n">00</span><span data-l="tr">Başlamadan</span><span data-l="en">Before you start</span></h2>
     <div class="rules">
@@ -96,7 +97,8 @@
         </div></div>
       </div>
       <div class="step-actions">
-        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn primary" data-next><span data-l="tr">Tamam, sonraki adım ✓</span><span data-l="en">Done, next step ✓</span></button>
+        <button type="button" class="btn" data-help><span data-l="tr">Hâlâ takıldım</span><span data-l="en">Still stuck</span></button>
         <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>
@@ -123,28 +125,33 @@
         <div class="step"><span class="num">1</span><div class="step-body">
           <p class="q" data-l="tr">Kimsin ve nereye yazabiliyorsun?</p><p class="q" data-l="en">Who are you, and where can you write?</p>
           <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr"><code>whoami</code>, <code>id</code> ve <code>ls -la ~</code> ile kendini tanı; <code>ls -ld /tmp</code> ile /tmp'in izinlerine bak.</span><span data-l="en">Use <code>whoami</code>, <code>id</code> and <code>ls -la ~</code> to see who you are; <code>ls -ld /tmp</code> shows who can write in /tmp.</span></div>
+          <div class="cmd step-cmd"><pre>whoami; id; ls -la ~; ls -ld /tmp</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Ev klasörünün senin için kilitli olduğunu, ama herkesin yazabildiği bir yer (/tmp) olduğunu biliyorsun.</span><span data-l="en">You know your home folder is locked for you, and that /tmp is a place anyone can write.</span></div>
         </div></div>
         <div class="step"><span class="num">2</span><div class="step-body">
           <p class="q" data-l="tr">Her dakika ne çalışıyor, kimin yetkisiyle, çıktısı nereye gidiyor?</p><p class="q" data-l="en">What runs every minute, as whom, and where does its output go?</p>
           <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr"><code>cat /etc/cron.d/*</code>. Zamanlanmış işlerin tanımı herkese açık.</span><span data-l="en"><code>cat /etc/cron.d/*</code>. Scheduled jobs are defined in plain sight.</span></div>
+          <div class="cmd step-cmd"><pre>cat /etc/cron.d/*</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">İşin hangi komutu çalıştırdığını, hangi kullanıcıyla çalıştığını ve çıktısının hangi dosyaya yazıldığını söyleyebiliyorsun.</span><span data-l="en">You can say which command the job runs, as which user, and which file its output goes to.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
           <p class="q" data-l="tr">Başka bir iş daha var mı? O ne yapıyor?</p><p class="q" data-l="en">Is there a second job? What does it do?</p>
           <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Cron listesindeki ikinci dosyanın çalıştırdığı betiği bul (<code>ls -l /usr/local/sbin</code>) ve <code>cat</code> ile oku.</span><span data-l="en">Find the script the second cron file runs (<code>ls -l /usr/local/sbin</code>) and read it with <code>cat</code>.</span></div>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Bu iş neyi siliyor, ne zaman ve neden?</span><span data-l="en">What does it delete, when, and why?</span></div>
+          <div class="cmd step-cmd"><pre>ls -l /usr/local/sbin; cat /usr/local/sbin/*</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Her dakika bir dosyayı sildiğini ve o dosyanın adını söyleyebiliyorsun.</span><span data-l="en">You can name the file it deletes every minute.</span></div>
         </div></div>
         <div class="step"><span class="num">4</span><div class="step-body">
           <p class="q" data-l="tr">O dosya nasıl görünüyor?</p><p class="q" data-l="en">What does that file look like?</p>
           <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Bir döngüyle izle: <code>while true; do date +%T; ls -l /tmp; sleep 3; done</code> (durdurmak için Ctrl+C). Araç kutusundaki “Ops terminalinde keşif” kartına da bak.</span><span data-l="en">Watch it with a loop: <code>while true; do date +%T; ls -l /tmp; sleep 3; done</code> (Ctrl+C to stop). The “Exploring the ops terminal” card in the toolbox helps too.</span></div>
+          <div class="cmd step-cmd"><pre>while true; do date +%T; ls -l /tmp; sleep 3; done</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Dosyanın her dakika belirip kaybolduğunu, sahibini ve onu senin okuyabildiğini gördün.</span><span data-l="en">You saw the file appear and vanish every minute, who owns it, and that you can read it.</span></div>
         </div></div>
         <div class="step"><span class="num">5</span><div class="step-body">
           <p class="q" data-l="tr">İçinde ne var?</p><p class="q" data-l="en">What is inside it?</p>
           <div class="row"><b data-l="tr">Dene</b><b data-l="en">Try</b><span data-l="tr">Dosya oradayken <code>cat</code> ile oku. Kısa süre duruyor, döngüyü açık tut.</span><span data-l="en">Read it with <code>cat</code> while it's there. It's only there briefly, so keep the loop running.</span></div>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Üst düzey alanlar neler? Her kaynağın <code>provider</code> alanı neyi söylüyor? Bunlar için sözlükte <a href="#g-state">State</a> ve <a href="#g-provider">Provider</a> var.</span><span data-l="en">Which top-level fields are there? What does each resource's <code>provider</code> field say? The glossary has <a href="#g-state">State</a> and <a href="#g-provider">Provider</a>.</span></div>
+          <div class="cmd step-cmd"><pre>cat /tmp/terraform.tfstate</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Dosyadaki alanları sayabiliyorsun ve hangi provider'lara başvurduğunu biliyorsun.</span><span data-l="en">You can list the fields in the file and which providers it refers to.</span></div>
         </div></div>
         <div class="step"><span class="num">6</span><div class="step-body">
@@ -161,7 +168,8 @@
         </div></div>
       </div>
       <div class="step-actions">
-        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn primary" data-next><span data-l="tr">Tamam, sonraki adım ✓</span><span data-l="en">Done, next step ✓</span></button>
+        <button type="button" class="btn" data-help><span data-l="tr">Hâlâ takıldım</span><span data-l="en">Still stuck</span></button>
         <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>
@@ -195,6 +203,7 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
           <p class="q" data-l="tr">İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Which exact bytes does a signature prove?</p>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu?</span><span data-l="en">Is what you signed byte-for-byte what you sent? Spaces, trailing newline?</span></div>
           <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, o yüzden sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı (OpenSSL 3 hex'in önüne <code>SHA2-256(stdin)= </code> yazar)? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex (OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the hex)? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
+          <div class="cmd step-cmd"><pre>printf '%s' 'BODY' | openssl dgst -sha256 -hmac 'KEY' | awk '{print $NF}'</pre></div>
           <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık 401 almıyorsun; yanıt 400 ya da 200 oldu.</span><span data-l="en">You no longer get 401; the reply is 400 or 200.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
@@ -210,7 +219,8 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
         </div></div>
       </div>
       <div class="step-actions">
-        <button type="button" class="btn primary" data-next><span data-l="tr">Denedim, hâlâ takıldım</span><span data-l="en">Tried it, still stuck</span></button>
+        <button type="button" class="btn primary" data-next><span data-l="tr">Tamam, sonraki adım ✓</span><span data-l="en">Done, next step ✓</span></button>
+        <button type="button" class="btn" data-help><span data-l="tr">Hâlâ takıldım</span><span data-l="en">Still stuck</span></button>
         <button type="button" class="btn" data-done><span data-l="tr">Bu halkayı geçtim</span><span data-l="en">I passed this ring</span></button>
         <button type="button" class="linkish" data-restart><span data-l="tr">Baştan</span><span data-l="en">Restart</span></button>
         <span class="count" data-count></span>

@@ -332,3 +332,18 @@ details.fix > div p + p, details.fix > div p + .cmd { margin-top: 8px; }
 details.fix.catch { margin: 0 24px 18px; padding: 0 16px; border: 1.5px dashed var(--line); border-radius: 14px; background: var(--paper); }
 details.fix.catch:last-of-type { border-bottom: 1.5px dashed var(--line); }
 details.fix.catch summary { font-size: .95rem; }
+
+/* ================= v4: stuck-helper flow ================= */
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 0; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line); }
+.status .st { padding: 3px 12px; border-radius: 12px; font-size: .85rem; font-weight: 700; background: var(--foam); color: var(--soft); }
+.status .st.ok { background: var(--mint-soft); color: var(--mint); }
+.status .st.no { background: var(--bad-soft, #ffe1ec); color: #c01d57; }
+.status .spacer { flex: 1; }
+.status .btn { height: 36px; padding: 0 16px; font-size: .88rem; }
+.status .linkish { font-size: .85rem; }
+.step.done .num { background: var(--mint); color: #fff; font-size: 0; }
+.step.done .num::after { content: "✓"; font-size: 1rem; }
+.step.done .q { color: var(--soft); }
+.step-cmd { margin: 2px 0 4px; }
+.step-cmd pre { padding: 11px 92px 11px 14px; font-size: .84rem; }
+@media print { .status { display: none; } }

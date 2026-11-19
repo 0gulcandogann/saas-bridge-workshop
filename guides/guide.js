@@ -109,7 +109,7 @@
     const key = "nextbridge-guide:step:" + ring, doneKey = "nextbridge-guide:done:" + ring;
     let shown = Math.min(Math.max(parseInt(store.get(key) || "1", 10) || 1, 1), steps.length);
     const paint = () => {
-      steps.forEach((s, i) => { s.hidden = i >= shown; });
+      steps.forEach((s, i) => { s.hidden = i >= shown; s.classList.toggle("done", i < shown - 1); });
       next.disabled = shown >= steps.length;
       const count = st.querySelector("[data-count]");
       if (count) count.textContent = t("Adım ", "Step ") + shown + " / " + steps.length;
@@ -128,6 +128,11 @@
       steps[shown - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     restart.addEventListener("click", () => { shown = 1; store.set(key, "1"); paint(); });
+    const help = st.querySelector("[data-help]");
+    if (help) help.addEventListener("click", () => {  // still stuck: open this ring's catch-up box
+      const box = st.querySelector("details.catch");
+      if (box) { box.open = true; box.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
     done.addEventListener("click", () => {
       store.get(doneKey) === "1" ? store.del(doneKey) : store.set(doneKey, "1");
       paint();
@@ -137,6 +142,49 @@
   });
   document.addEventListener("langchange", () => stations.forEach((p) => p()));
   paintRoute();
+
+  // ---------- "where am I": live status of the lab, only when this page is served by the lab ----------
+  const strip = document.getElementById("status-strip");
+  if (strip && location.protocol.startsWith("http")) {
+    const getJson = (path) => fetch(path, { credentials: "same-origin" }).then((r) => r.json().catch(() => null)).catch(() => null);
+    const pill = (state, label) => {
+      const el = document.createElement("span");
+      el.className = "st " + state;
+      el.textContent = (state === "ok" ? "✓ " : state === "no" ? "✗ " : "• ") + label;
+      return el;
+    };
+    const firstOpenRing = () => ["r1", "r2", "r3"].find((r) => store.get("nextbridge-guide:done:" + r) !== "1");
+    const render = (setup, me, tk) => {
+      strip.replaceChildren();
+      const labOk = !!(setup && setup.saasbot && setup.tickets && setup.ops && (setup.llm || []).some((m) => m.status === "ok"));
+      const user = me && me.user, order = tk && tk.order, ticket = user && tk && tk.ticket;
+      strip.append(
+        pill(labOk ? "ok" : "no", labOk ? t("Lab hazır", "Lab ready") : t("Lab hazır değil: /setup", "Lab not ready: /setup")),
+        pill(user ? "ok" : "", user ? t("Hesap açık", "Signed in") : t("Hesap yok: siteden aç", "Not signed in: sign in on the site")),
+        pill(order ? "ok" : "", order ? t("Sipariş: ", "Order: ") + order.order_id : t("Sipariş yok: Pay'e bas", "No order: press Pay")),
+        pill(ticket ? "ok" : "", ticket ? t("Bilet kesildi 🎉", "Ticket issued 🎉") : t("Bilet yok", "No ticket yet")),
+      );
+      const spacer = document.createElement("span"); spacer.className = "spacer"; strip.append(spacer);
+      const go = document.createElement("button");
+      go.type = "button"; go.className = "btn primary"; go.textContent = ticket ? t("Kapanışa git", "Go to the wrap-up") : t("Kaldığın yerden devam et", "Resume where you left off");
+      go.addEventListener("click", () => {
+        const target = ticket ? document.getElementById("bitti") : document.getElementById(firstOpenRing() || "bitti");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      const again = document.createElement("button");
+      again.type = "button"; again.className = "linkish"; again.textContent = t("Yenile", "Refresh");
+      again.addEventListener("click", refresh);
+      strip.append(again, go);
+      strip.hidden = false;
+    };
+    let last = [null, null, null];
+    async function refresh() {
+      last = await Promise.all([getJson("/api/setup-check"), getJson("/api/account/me"), getJson("/api/ticket")]);
+      render(...last);
+    }
+    document.addEventListener("langchange", () => { if (!strip.hidden) render(...last); });
+    refresh();
+  }
 
   // ---------- compact route once it sticks ----------
   const sentinel = document.getElementById("route-sentinel"), routeNav = document.querySelector(".route");
