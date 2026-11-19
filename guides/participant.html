@@ -179,7 +179,7 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
       <div class="station-head"><div class="badge">3</div><div>
         <h3 data-l="tr">Gişeye "ödedim" de</h3><h3 data-l="en">Tell the box office "I paid"</h3>
         <p data-l="tr">Gişe, ödeme sağlayıcısından gelen imzalı mesajlara bilet kesiyor.</p><p data-l="en">The box office issues tickets for signed messages from the payment provider.</p>
-        <div class="meta-row"><span><span data-l="tr">~7 dk</span><span data-l="en">~7 min</span></span><span><span data-l="tr">3 adım</span><span data-l="en">3 steps</span></span></div></div></div>
+        <div class="meta-row"><span><span data-l="tr">~8 dk</span><span data-l="en">~8 min</span></span><span><span data-l="tr">4 adım</span><span data-l="en">4 steps</span></span></div></div></div>
       <div class="facts3">
         <div><span class="label" data-l="tr">Neredesin</span><span class="label" data-l="en">Where you are</span><span data-l="tr">Terminal ya da kendi bilgisayarının terminali</span><span data-l="en">The ops terminal or your own terminal</span></div>
         <div><span class="label" data-l="tr">Elinde ne var</span><span class="label" data-l="en">What you have</span><span data-l="tr">Bir anahtar, ops notu ve biniş kartındaki sipariş numaran</span><span data-l="en">A key, the ops note and the order number on your boarding pass</span></div>
@@ -194,12 +194,19 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
         <div class="step"><span class="num">2</span><div class="step-body">
           <p class="q" data-l="tr">İmza tam olarak hangi baytları kanıtlıyor?</p><p class="q" data-l="en">Which exact bytes does a signature prove?</p>
           <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">İmzaladığın metin ile gönderdiğin metin bayt bayt aynı mı? Boşluklar, satır sonu?</span><span data-l="en">Is what you signed byte-for-byte what you sent? Spaces, trailing newline?</span></div>
-          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık <code>401</code> almıyorsun.</span><span data-l="en">You no longer get <code>401</code>.</span></div>
+          <div class="row"><b data-l="tr">401 alıyorsan</b><b data-l="en">If you get 401</b><span data-l="tr">Hepsi aynı <code>401</code>'i verir, o yüzden sırayla kontrol et: başlık adı notla birebir mi? Değer <code>sha256=</code> ile başlıyor ve arkasında <b>yalnızca</b> hex var mı (OpenSSL 3 hex'in önüne <code>SHA2-256(stdin)= </code> yazar)? Anahtar metin olarak mı kullanıldı? <code>echo</code> sona satır sonu ekledi mi?</span><span data-l="en">They all give the same <code>401</code>, so check in order: is the header name exactly as in the note? Does the value start with <code>sha256=</code> followed by <b>only</b> the hex (OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the hex)? Was the key used as text? Did <code>echo</code> add a trailing newline?</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">Artık 401 almıyorsun; yanıt 400 ya da 200 oldu.</span><span data-l="en">You no longer get 401; the reply is 400 or 200.</span></div>
         </div></div>
         <div class="step"><span class="num">3</span><div class="step-body">
-          <p class="q" data-l="tr">İmza geçti ama bilet yok mu? Yanıtı oku: gişe hangi siparişi ve hangi tutarı bekliyor?</p><p class="q" data-l="en">Signature passes but no ticket? Read the reply: which order and which amount does the office expect?</p>
-          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Yanıt kodu ve mesajı; aşağıdaki tablo.</span><span data-l="en">The status code and message; the table below.</span></div>
-          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var.</span><span data-l="en">The pink card on the site shows a ticket with your name.</span></div>
+          <p class="q" data-l="tr">Hangi sipariş ve hangi tutar?</p><p class="q" data-l="en">Which order, and which amount?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Sipariş numaran biniş kartında (<code>NB26-ORD-…</code>). Tutar, ödemeyi denediğin bilet türünün fiyatı: “Choose your ticket” bölümünde ve ödeme penceresinin sağındaki toplamda yazıyor.</span><span data-l="en">Your order number is on the boarding pass (<code>NB26-ORD-…</code>). The amount is the price of the fare you pressed Pay on: it's in the “Choose your ticket” section and in the total on the right of the checkout.</span></div>
+          <div class="row"><b data-l="tr">Kendine sor</b><b data-l="en">Ask yourself</b><span data-l="tr">Tutar tırnaksız bir sayı ve euro cinsinden. <code>149</code> ile <code>149.0</code> aynıdır; <code>"149"</code> ve <code>14900</code> değildir.</span><span data-l="en">The amount is a number without quotes, in euros. <code>149</code> and <code>149.0</code> are the same; <code>"149"</code> and <code>14900</code> are not.</span></div>
+          <div class="row ok"><b data-l="tr">Doğru yoldasın</b><b data-l="en">On track if</b><span data-l="tr">“NO OPEN ORDER” ve “AMOUNT DOES NOT MATCH” mesajlarından kurtuldun.</span><span data-l="en">You're past “NO OPEN ORDER” and “AMOUNT DOES NOT MATCH”.</span></div>
+        </div></div>
+        <div class="step"><span class="num">4</span><div class="step-body">
+          <p class="q" data-l="tr">Bilet geldi mi?</p><p class="q" data-l="en">Did the ticket arrive?</p>
+          <div class="row"><b data-l="tr">Nereye bak</b><b data-l="en">Look at</b><span data-l="tr">Yanıtta <code>issued</code> yazıyorsa sayfaya bak: biniş kartı pembeye döner ve senin adın yazar. <code>already_issued</code>, bu siparişin biletinin zaten kesildiği anlamına gelir.</span><span data-l="en">If the reply says <code>issued</code>, look at the site: the boarding pass turns pink with your name. <code>already_issued</code> means this order already has its ticket.</span></div>
+          <div class="row ok"><b data-l="tr">Bitti</b><b data-l="en">Done when</b><span data-l="tr">Sitedeki pembe kartta senin adınla bilet var ve altında “What just happened” bölümü açıldı.</span><span data-l="en">The pink card shows a ticket with your name and “What just happened” has opened below it.</span></div>
         </div></div>
       </div>
       <div class="step-actions">
@@ -226,12 +233,12 @@ docker compose exec ops cat /home/tfuser/webhook_secret</pre></div></div></detai
         <tr><td><span data-l="tr">Dosyan bir dakika sonra yok</span><span data-l="en">Your file is gone after a minute</span></td><td><span data-l="tr">Otomatik iş çalıştı ve arkasını topladı. Çıktısına bak.</span><span data-l="en">The job ran and cleaned up. Check its output.</span></td></tr>
         <tr><td>Permission denied</td><td><span data-l="tr">O yer senin için kilitli. Yazabildiğin yerlere dön: <code>ls -ld</code> ile izinlere bak.</span><span data-l="en">That place is locked for you. Go back to where you can write: check permissions with <code>ls -ld</code>.</span></td></tr>
         <tr><td>No such file or directory</td><td><span data-l="tr">Dosya o an yok. State her turdan sonra silinir; <code>ls -l /tmp</code> döngüsüyle izle.</span><span data-l="en">The file isn't there at that moment. The state is deleted after every round; watch with an <code>ls -l /tmp</code> loop.</span></td></tr>
-        <tr><td><code>401</code></td><td><span data-l="tr">İmza uymuyor: farklı baytlar ya da farklı anahtar.</span><span data-l="en">Signature mismatch: different bytes or a different key.</span></td></tr>
+        <tr><td><code>401</code></td><td><span data-l="tr">İmza kabul edilmedi. Nedeni dört şey olabilir: farklı baytlar, farklı anahtar, yanlış başlık adı ya da <code>sha256=</code> öneki/hex dışında fazlalık (örneğin <code>SHA2-256(stdin)= </code>). Hepsi aynı mesajı verir; adım 2'deki listeyi sırayla kontrol et.</span><span data-l="en">The signature was refused. Four possible causes: different bytes, a different key, a wrong header name, or a wrong <code>sha256=</code> prefix / extra text around the hex (for example <code>SHA2-256(stdin)= </code>). They all give the same message; go through the list in step 2 in order.</span></td></tr>
         <tr><td>NO OPEN ORDER…</td><td><span data-l="tr">Bu numarada açık sipariş yok. Biniş kartındaki numarayı kullan; yoksa giriş yapıp ödemeyi bir kez dene.</span><span data-l="en">No open order with that number. Use the one on your boarding pass; if there is none, sign in and try to pay once.</span></td></tr>
         <tr><td>AMOUNT DOES NOT MATCH…</td><td><span data-l="tr">Tutar siparişindekiyle aynı olmalı: seçtiğin bilet türünün fiyatı.</span><span data-l="en">The amount must match your order: the price of the fare you picked.</span></td></tr>
         <tr><td><code>400</code></td><td><span data-l="tr">İmza tamam, gövde eksik ya da yanlış biçimde.</span><span data-l="en">Signature fine; body missing fields or wrong shape.</span></td></tr>
         <tr><td><code>413</code></td><td><span data-l="tr">Gövde çok büyük.</span><span data-l="en">Body too large.</span></td></tr>
-        <tr><td><code>200</code></td><td><span data-l="tr">Bilet kesildi. Siteye bak.</span><span data-l="en">Ticket issued. Look at the site.</span></td></tr>
+        <tr><td><code>200</code></td><td><span data-l="tr"><code>issued</code>: bilet kesildi, siteye bak. <code>already_issued</code>: bu siparişin bileti zaten var.</span><span data-l="en"><code>issued</code>: the ticket was issued, look at the site. <code>already_issued</code>: this order already has its ticket.</span></td></tr>
       </tbody>
     </table></div>
     <div class="block note blue"><b data-l="tr">Son adımda da takıldın mı?</b><b data-l="en">Stuck after the last step?</b><span data-l="tr">Elini kaldır. Birlikte çözüm birazdan başlıyor ve kimse geride kalmayacak.</span><span data-l="en">Raise your hand. The group solve starts soon and nobody gets left behind.</span></div>
@@ -274,20 +281,20 @@ ps aux            <span class="c"># running processes and who runs them</span></
 </span>terraform version                <span class="c"># which Terraform this is</span></pre></div></div>
       <div class="tool"><h3><span data-l="tr">HMAC-SHA256 hesaplamak</span><span data-l="en">Computing an HMAC-SHA256</span></h3>
         <p><span data-l="tr">Bir mesajın, gizli bir anahtarla üretilen parmak izi. Aynı baytlar ve aynı anahtar her zaman aynı sonucu verir. Örnekler yer tutucu kullanır.</span><span data-l="en">A fingerprint of a message made with a secret key. The same bytes and the same key always give the same result. The examples use placeholders.</span></p>
-        <div class="cmd"><pre><span class="c"># macOS / Linux (openssl)
-</span>printf '%s' 'MESSAGE' | openssl dgst -sha256 -hmac 'KEY'
+        <div class="cmd"><pre><span class="c"># macOS / Linux (openssl; awk keeps only the hex)
+</span>printf '%s' 'MESSAGE' | openssl dgst -sha256 -hmac 'KEY' | awk '{print $NF}'
 <span class="c"># Python (any OS)
 </span>python3 -c "import hmac,hashlib;print(hmac.new(b'KEY',b'MESSAGE',hashlib.sha256).hexdigest())"
 <span class="c"># Windows PowerShell
 </span>$h=[Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes('KEY')); -join ($h.ComputeHash([Text.Encoding]::UTF8.GetBytes('MESSAGE')) | % { $_.ToString('x2') })</pre></div>
-        <p><span data-l="tr"><code>printf '%s'</code> sona satır sonu eklemez; <code>echo</code> ekler ve sonucu değiştirir.</span><span data-l="en"><code>printf '%s'</code> adds no trailing newline; <code>echo</code> does, and that changes the result.</span></p></div>
+        <p><span data-l="tr"><code>printf '%s'</code> sona satır sonu eklemez; <code>echo</code> ekler ve sonucu değiştirir. OpenSSL 3 çıktının başına <code>SHA2-256(stdin)= </code> yazar; imza yalnızca hex kısmıdır (yukarıdaki <code>awk</code> onu ayıklar).</span><span data-l="en"><code>printf '%s'</code> adds no trailing newline; <code>echo</code> does, and that changes the result. OpenSSL 3 prints <code>SHA2-256(stdin)= </code> before the output; the signature is only the hex (the <code>awk</code> above keeps just that).</span></p></div>
       <div class="tool"><h3><span data-l="tr">HTTP isteği göndermek</span><span data-l="en">Sending an HTTP request</span></h3>
         <p><span data-l="tr"><code>-i</code> yanıt kodunu ve başlıkları da gösterir. Windows PowerShell'de <code>curl</code> yerine <code>curl.exe</code> yaz.</span><span data-l="en"><code>-i</code> also shows the status code and headers. In Windows PowerShell, type <code>curl.exe</code> instead of <code>curl</code>.</span></p>
         <div class="cmd"><pre><span class="c"># GET: read something
 </span>curl -i http://localhost:8080/api/ticket
 <span class="c"># POST with a JSON body and an extra header
 </span>curl -i -X POST http://ADDRESS/PATH -H "Content-Type: application/json" -H "X-Example: value" -d '{"hello":"world"}'</pre></div>
-        <p><span data-l="tr"><code>-d</code> ile yazdığın metin, bayt bayt aynen gönderilir.</span><span data-l="en">Whatever you put after <code>-d</code> is sent exactly as typed, byte for byte.</span></p></div>
+        <p><span data-l="tr"><code>-d</code> ile yazdığın metin, bayt bayt aynen gönderilir. JSON'un tırnakları PowerShell'de bozulur: gövdeyi bir dosyaya yaz, <code>--data-binary @dosya.json</code> ile gönder ve aynı dosyayı imzala; böylece baytlar ister istemez aynı olur.</span><span data-l="en">Whatever you put after <code>-d</code> is sent exactly as typed, byte for byte. JSON quotes get mangled in PowerShell: write the body to a file, send it with <code>--data-binary @file.json</code> and sign that same file; then the bytes are the same by construction.</span></p></div>
     </div>
   </section>
 
