@@ -95,7 +95,7 @@ Participants don't clone the repo; they download a small zip (compose file + `.e
 bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committed to git)
 ```
 
-- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (replace `<<BUNDLE_LINK>>` with the zip's address). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
+- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (the link to the v1 release zip is already filled in; it only opens for others once the repository and the `nextbridge-*` packages are public, otherwise host the zip elsewhere and change that one line). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
 - The image tag is chosen with `NEXTBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
 - Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
 - The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
