@@ -9,7 +9,7 @@ you can talk. The attack content stays yours: Ring 1 uses the fault report you k
 solutions/ring1_report.txt (git-ignored), and Ring 2 is done live by you in the web terminal; the
 script only watches. Ring 3 signs and sends the payment for your open order.
 
-Standard library only. Works from the repo (lab/docker-compose.yml) or from a bundle folder.
+Standard library only. Works from the repo (docker-compose.yml) or from a bundle folder.
 """
 import argparse
 import getpass
@@ -86,10 +86,10 @@ def http(method, url, body=None, headers=None, timeout=30):
 
 
 def compose_file(args):
-    for p in [Path(args.compose)] if args.compose else [ROOT / "lab" / "docker-compose.yml", Path.cwd() / "docker-compose.yml"]:
+    for p in [Path(args.compose)] if args.compose else [ROOT / "docker-compose.yml", Path.cwd() / "docker-compose.yml"]:
         if p.is_file():
             return p
-    sys.exit("No docker-compose.yml found. Run from the repo or the lab folder, or pass --compose.")
+    sys.exit("No docker-compose.yml found. Run from the repo root or a bundle folder, or pass --compose.")
 
 
 def compose(args, *cmd, timeout=60):

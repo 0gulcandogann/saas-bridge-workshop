@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 LAB = Path(__file__).resolve().parents[1]
+REPO = LAB.parent
 BUNDLE = LAB / "bundle"
 PREFIX = "ghcr.io/0gulcandogann/nextbridge-"
 TAG = ":${NEXTBRIDGE_TAG:-v1}"
@@ -21,7 +22,7 @@ def load(p):
 
 @pytest.fixture(scope="module")
 def dev():
-    return load(LAB / "docker-compose.yml")
+    return load(REPO / "docker-compose.yml")
 
 
 @pytest.fixture(scope="module")
@@ -118,15 +119,15 @@ def test_ops_secrets_path(which, dev, bundle):
     assert "secrets:/run/nextbridge/secrets:ro" in compose["services"]["ops"]["volumes"]
 
 
-@pytest.mark.parametrize("path", [LAB / "docker-compose.yml", BUNDLE / "docker-compose.yml",
-                                  LAB / ".env.example", BUNDLE / ".env.example"])
+@pytest.mark.parametrize("path", [REPO / "docker-compose.yml", BUNDLE / "docker-compose.yml",
+                                  REPO / ".env.example", BUNDLE / ".env.example"])
 def test_no_old_env_names(path):
     text = path.read_text(encoding="utf-8")
     for old in ("SIPSAAS", "BUBBLES_PORT", "TEAM_NAME", "VENDING", "sipsaas"):
         assert old not in text, (path.name, old)
 
 
-@pytest.mark.parametrize("path", [LAB / ".env.example", BUNDLE / ".env.example"])
+@pytest.mark.parametrize("path", [REPO / ".env.example", BUNDLE / ".env.example"])
 def test_env_examples_new_names(path):
     text = path.read_text(encoding="utf-8")
     for new in ("ATTENDEE_NAME=Thirsty Attendee", "NEXTBRIDGE_BIND", "TICKETS_PORT"):

@@ -17,10 +17,10 @@ Everything an instructor needs to run, build, publish and reset the lab. For the
 1. Copy the environment file:
 
    ```sh
-   cp lab/.env.example lab/.env
+   cp .env.example .env
    ```
 
-2. In `lab/.env`:
+2. In `.env`:
    - `ATTENDEE_NAME`: fallback name for a ticket that has no name (normally the ticket shows the signed-in account's name).
    - `GROQ_API_KEY`: this is the only one you need to fill in (or skip it and paste the key on the <http://localhost:8080/setup> page after starting the lab; a key saved there is kept in the SaaSBot data volume, removed by `down -v`, and wins over `.env`). SaaSBot rotates across three Groq models and moves to the next one if one is busy.
      - Groq key (free): <https://console.groq.com/keys>
@@ -29,12 +29,12 @@ Everything an instructor needs to run, build, publish and reset the lab. For the
 
    - `NEXTBRIDGE_BIND`: the address the ports are bound to. The default `127.0.0.1` means the lab is reachable only from this machine. If participants will connect from other machines, set `NEXTBRIDGE_BIND=0.0.0.0`. The lab is deliberately vulnerable: only do this on a local network you trust.
 
-   `lab/.env` is not committed to git. Don't share your keys. If the LLM configuration (key or `LLM_BACKENDS`) is invalid, SaaSBot logs it at startup (`docker compose -f lab/docker-compose.yml logs agent`) and answers every message with "I'm swamped right now".
+   `.env` is not committed to git. Don't share your keys. If the LLM configuration (key or `LLM_BACKENDS`) is invalid, SaaSBot logs it at startup (`docker compose logs agent`) and answers every message with "I'm swamped right now".
 
 3. Bring the lab up:
 
    ```sh
-   docker compose -f lab/docker-compose.yml up --build
+   docker compose up --build
    ```
 
 The first build can take a few minutes.
@@ -59,7 +59,7 @@ Ollama exposes an OpenAI-compatible endpoint. SaaSBot reaches it from inside the
    OLLAMA_HOST=0.0.0.0 ollama serve
    ```
 
-3. In `lab/.env`, set the `LLM_BACKENDS` line like this (single line):
+3. In `.env`, set the `LLM_BACKENDS` line like this (single line):
 
    ```
    LLM_BACKENDS=[{"name":"ollama","base_url":"http://host.docker.internal:11434/v1","model":"qwen2.5:7b","api_key":"ollama"}]
@@ -72,7 +72,7 @@ You can also add Ollama to the same list as a fallback alongside the cloud backe
 - **Resetting ops:** In Ring 2 participants can break `tfuser`'s files (main.tf, `.terraformrc`, `certs/`, `.terraform/` ...). Clean copies are kept in the image under `/opt/nextbridge/tf`, readable only by root, and on every start the ops container rebuilds `/home/tfuser` from them (`tfuser`'s crontab and the state in `/tmp` are wiped too). So the reset button is:
 
   ```sh
-  docker compose -f lab/docker-compose.yml restart ops
+  docker compose restart ops
   ```
 
   Secrets and the SaaSBot cache are not affected; to reset everything, see the **Reset** section below.
@@ -98,7 +98,7 @@ bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committ
 - Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (the link to the v1 release zip is already filled in; it only opens for others once the repository and the `nextbridge-*` packages are public, otherwise host the zip elsewhere and change that one line). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
 - The image tag is chosen with `NEXTBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
 - Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
-- The development flow (`lab/docker-compose.yml` above, with build) continues unchanged.
+- The development flow (`docker-compose.yml` above, with build) continues unchanged.
 
 ### Publishing the images (for instructors)
 
@@ -135,11 +135,11 @@ python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/pytest lab -q
 
 # end-to-end smoke test (with the lab running)
-docker compose -f lab/docker-compose.yml up -d --build
+docker compose up -d --build
 .venv/bin/pytest lab/tests/e2e_smoke.py -v
 
 # the ops container's own checks
-docker compose -f lab/docker-compose.yml exec -T ops /tests/test_ops.sh
+docker compose exec -T ops /tests/test_ops.sh
 ```
 
 ⚠️ The smoke test sends a real payment and **actually issues a ticket**, which appears live on the ticket page. Don't run it against a live lab during the workshop.
@@ -149,7 +149,7 @@ The smoke test is skipped if the lab is not running. With `NEXTBRIDGE_E2E=1` it 
 ## Reset
 
 ```sh
-docker compose -f lab/docker-compose.yml down -v
+docker compose down -v
 ```
 
-`-v` deletes the secrets, the SaaSBot cache, and the attendee accounts with their saved chats and support requests. The next `up` regenerates everything. The default attendee name is refreshed from `lab/.env` on every `up`.
+`-v` deletes the secrets, the SaaSBot cache, and the attendee accounts with their saved chats and support requests. The next `up` regenerates everything. The default attendee name is refreshed from `.env` on every `up`.

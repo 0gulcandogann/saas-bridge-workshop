@@ -34,8 +34,8 @@ Then open <http://localhost:8080/setup>, paste your free [Groq API key](https://
 **Instructors / developers** (from this repository):
 
 ```sh
-cp lab/.env.example lab/.env          # optional: the key can also be pasted on /setup
-docker compose -f lab/docker-compose.yml up --build
+cp .env.example .env          # optional: the key can also be pasted on /setup
+docker compose up --build
 ```
 
 Requirements: Docker with Compose 2.24+, free ports `8080`, `8000`, `7681`, and one free LLM key (Groq, optionally Gemini) or a local Ollama. Details are in the [operations guide](docs/operations.md).
@@ -65,9 +65,10 @@ Every install generates its own random secrets, so no two labs share a password.
 
 | Path | What it holds |
 |---|---|
-| `lab/` | Compose files, the services (`agent`, `tickets`, `ops`, `gateway`, `init`), the story copy, the participant bundle and tests |
+| `docker-compose.yml`, `.env.example` | Run the lab from this repository (see Quick start above) |
+| `lab/` | The services (`agent`, `tickets`, `ops`, `gateway`, `init`), the story copy, the participant bundle (its own compose file) and tests |
 | `guides/` | The instructor guides and the participant help, as static HTML (open `guides/index.html` in a browser; GitHub shows the source, not the page) |
-| `docs/` | [Operations guide](docs/operations.md), [participant prep email](docs/participant-prep.md), [story](docs/story.md), design specs and plans |
+| `docs/` | [Operations guide](docs/operations.md), [participant prep email](docs/participant-prep.md), [story](docs/story.md) |
 | `scripts/` | Build the participant zip, run the instructor's solved demo, regenerate the in-lab help |
 | `.github/workflows/` | Multi-arch image build (`amd64`, `arm64`) to `ghcr.io` |
 

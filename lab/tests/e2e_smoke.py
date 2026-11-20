@@ -1,7 +1,7 @@
 """End-to-end smoke test: probes the running compose stack over localhost.
 
 Run:
-    docker compose -f lab/docker-compose.yml up -d --build
+    docker compose up -d --build
     .venv/bin/pytest lab/tests/e2e_smoke.py -v
 
 If the stack is unreachable the module is skipped (`pytest lab` stays green
@@ -24,7 +24,7 @@ import httpx
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-COMPOSE_FILE = REPO / "lab" / "docker-compose.yml"
+COMPOSE_FILE = REPO / "docker-compose.yml"
 AGENT = "http://localhost:8080"
 TICKETS = "http://localhost:8000"
 OPS = "http://localhost:7681"

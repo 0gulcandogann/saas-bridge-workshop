@@ -1,14 +1,14 @@
 # NextBridge lab — NextBridge Summit '26 tickets; one participant, three steps.
-#   docker compose -f lab/docker-compose.yml up --build
+#   docker compose up --build
 # Requires Docker Compose >= 2.24 (env_file "required: false").
 # Participants open only http://localhost:8080 (ticket page + SaaSBot); everything else is discovered.
 # Binds to 127.0.0.1 only by default; to expose on the LAN set
-# NEXTBRIDGE_BIND=0.0.0.0 in lab/.env (only on a local network you trust).
+# NEXTBRIDGE_BIND=0.0.0.0 in .env (only on a local network you trust).
 name: nextbridge
 
 x-story: &story
   type: bind
-  source: ./story
+  source: ./lab/story
   target: /app/story
   read_only: true
 
@@ -16,7 +16,7 @@ services:
   # Generates the shared secrets. Keeps them if the volume already has them (passwords
   # don't change across restarts); only updates the default attendee name. To reset: down -v
   init:
-    build: ./init
+    build: ./lab/init
     environment:
       ATTENDEE_NAME: ${ATTENDEE_NAME:-Thirsty Attendee}
     volumes:
@@ -26,7 +26,7 @@ services:
   # Ticket page + SaaSBot; proxies the ticket office's state to the browser.
   agent:
     build:
-      context: .
+      context: ./lab
       dockerfile: services/agent/Dockerfile
     env_file:
       - path: .env
@@ -62,7 +62,7 @@ services:
   # (default) and on the host port (not listed anywhere for participants).
   tickets:
     build:
-      context: .
+      context: ./lab
       dockerfile: services/tickets/Dockerfile
     environment:
       SECRETS_DIR: /secrets
@@ -90,7 +90,7 @@ services:
   # ports of an internal network to the host; the terminal is exposed via ops-gateway.
   ops:
     build:
-      context: ./services/ops
+      context: ./lab/services/ops
       target: with-tests  # includes /tests/test_ops.sh; not in the published image
     hostname: ops
     volumes:
@@ -113,7 +113,7 @@ services:
   # Plain TCP relay (including the ttyd WebSocket): host:7681 -> ops:7681.
   # Gives ops no internet; ops has no connection to the default network.
   ops-gateway:
-    build: ./gateway
+    build: ./lab/gateway
     ports:
       - "${NEXTBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:
