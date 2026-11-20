@@ -2,7 +2,7 @@
 
 Everything an instructor needs to run, build, publish and reset the lab. For the overview of the workshop see the [README](../README.md).
 
-> **Platforms.** The images are multi-arch (`amd64`, `arm64`) and are meant for Docker Desktop on macOS (Apple Silicon and Intel) and Windows 10/11 (WSL 2), and for Docker Engine on Linux. Verified so far: Linux `amd64` (tests, end-to-end, ops checks) and the image build for both architectures. **Still to verify on real machines before the event:** the zip install on a Mac and on Windows, and the PowerShell template in the Ring 3 help.
+> **Platforms.** The images are multi-arch (`amd64`, `arm64`) and are meant for Docker Desktop on macOS (Apple Silicon and Intel) and Windows 10/11 (WSL 2), and for Docker Engine on Linux. Verified so far: Linux `amd64` (tests, end-to-end, ops checks), the image build for both architectures, and the zip install + `docker compose up` on a real Mac and a real Windows machine. **Still to verify on a real machine before the event:** the PowerShell template in the Ring 3 help (the bash/openssl path is used daily and is solid).
 
 ## Requirements (developing or running from the repo)
 
