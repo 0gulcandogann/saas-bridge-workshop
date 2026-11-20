@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<script>
+// First launch: no working AI key yet, so send people straight to the setup
+// screen (it explains where to get one) instead of a site that can't chat.
+fetch("/api/setup-check").then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (d && !(d.llm || []).some((m) => m.status === "ok")) location.replace("/setup");
+}).catch(() => {});
+</script>
 <title>NextBridge Summit '26</title>
 <meta name="description" content="NextBridge Summit '26: one day of SaaS, automation and far too much coffee on the bridge between two continents. A fictional event in a training lab.">
 <meta name="theme-color" content="#1d3df0">
