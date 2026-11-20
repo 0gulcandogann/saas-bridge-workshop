@@ -89,7 +89,7 @@ CMD ["ttyd", "--writable", "--port", "7681", \
      "-t", "titleFixed=NextBridge ops terminal", \
      "-t", "fontSize=15", "-t", "cursorBlink=true", "-t", "cursorStyle=bar", \
      "-t", "fontFamily=JetBrains Mono, SF Mono, Menlo, Consolas, DejaVu Sans Mono, monospace", \
-     "-t", "theme={\"background\":\"#0d1330\",\"foreground\":\"#e6ecff\",\"cursor\":\"#ff5c9a\",\"cursorAccent\":\"#0d1330\",\"selectionBackground\":\"#33449e\",\"black\":\"#1b2352\",\"red\":\"#ff5c9a\",\"green\":\"#3ddc97\",\"yellow\":\"#ffd27a\",\"blue\":\"#7b93ff\",\"magenta\":\"#c58bff\",\"cyan\":\"#7fe3ff\",\"white\":\"#e6ecff\",\"brightBlack\":\"#5b668f\",\"brightRed\":\"#ff86b4\",\"brightGreen\":\"#7aeab9\",\"brightYellow\":\"#ffe2a1\",\"brightBlue\":\"#a3b3ff\",\"brightMagenta\":\"#dcb4ff\",\"brightCyan\":\"#b3f0ff\",\"brightWhite\":\"#ffffff\"}", \
+     "-t", "theme={\"background\":\"#1a0d2e\",\"foreground\":\"#d4a5ff\",\"cursor\":\"#fef6ff\",\"cursorAccent\":\"#1a0d2e\",\"selectionBackground\":\"#d4a5ff\",\"selectionForeground\":\"#1a0d2e\",\"black\":\"#1a0d2e\",\"red\":\"#ff6ec7\",\"green\":\"#5ffbf1\",\"yellow\":\"#f9f871\",\"blue\":\"#8b9aff\",\"magenta\":\"#f4a5ff\",\"cyan\":\"#5ffbf1\",\"white\":\"#d4a5ff\",\"brightBlack\":\"#543a6e\",\"brightRed\":\"#ff9adc\",\"brightGreen\":\"#8ffef4\",\"brightYellow\":\"#fbf9a5\",\"brightBlue\":\"#b8c1ff\",\"brightMagenta\":\"#ffc8ff\",\"brightCyan\":\"#8ffef4\",\"brightWhite\":\"#fef6ff\"}", \
      "login"]
 
 # ---------- development: tests included (dev compose: target: with-tests) ----------
