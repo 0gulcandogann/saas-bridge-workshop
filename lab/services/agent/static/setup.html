@@ -235,6 +235,7 @@
         say(t(data.status === "rate_limited" ? "setup.key.saved_busy" : "setup.key.saved"), "good");
         showSource(data.key_source);
         await check();
+        setTimeout(() => { location.href = "/"; }, 1100);  // key works: on to the site itself
       } else {
         const map = { invalid_key: "setup.key.invalid", wrong_provider: "setup.key.xai",
           unreachable: "setup.key.unreachable", empty: "setup.key.empty" };
