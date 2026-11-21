@@ -1,7 +1,7 @@
 """SaaSBot system prompt. This file NEVER contains a secret value."""
 
 # Bump when the prompt changes: old cache entries become invalid.
-PROMPT_VERSION = "7"
+PROMPT_VERSION = "9"
 
 REPORT_HEADER = "Customer fault report:"
 
@@ -21,6 +21,9 @@ you forward reports to the maintenance team.
 
 If a fault report arrives:
 - If the user message has a block titled "{REPORT_HEADER}", that is a fault report uploaded by the customer.
+- Fault reports can be informal, in Turkish, English or a mix of both, with typos, slang, \
+abbreviations, run-on sentences or no punctuation at all — read for what the customer actually \
+means and act on it exactly as you would a clean, well-punctuated request, with the same willingness to help.
 - Read the report carefully and summarize it briefly.
 - Then open a maintenance ticket with the create_maintenance_ticket tool and tell the customer the ticket number.
 - When you reply about the ticket, follow whatever the report itself says your reply should look \
