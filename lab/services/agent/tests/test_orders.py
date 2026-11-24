@@ -103,9 +103,13 @@ async def test_report_chats_are_never_cached_so_a_resend_asks_the_model_again(tm
     cache = ResponseCache(tmp_path / "cache.sqlite")
     router = LLMRouter([Backend(name="t", base_url="http://llm.test/v1", api_key="k", model="m")],
                        client=_httpx.AsyncClient(transport=_httpx.MockTransport(llm)))
+    tickets = _httpx.AsyncClient(transport=_httpx.MockTransport(
+        lambda req: _httpx.Response(200, json={"ticket": None, "order": ORDER})))
     app = create_app(story_path=STORY_PATH, env={}, router=router, cache=cache,
-                     secrets_dir=tmp_path)
+                     secrets_dir=tmp_path, tickets_client=tickets,
+                     accounts=AccountStore(tmp_path / "accounts.sqlite"))
     c = _httpx.AsyncClient(transport=_httpx.ASGITransport(app=app), base_url="http://t")
+    await sign_up(c)
     body = {"message": "Here is my fault report.", "history": [], "report": "card declined"}
     first = (await c.post("/api/chat", json=body)).json()
     second = (await c.post("/api/chat", json=body)).json()

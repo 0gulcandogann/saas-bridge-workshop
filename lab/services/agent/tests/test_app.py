@@ -3,12 +3,19 @@ import json
 import pytest
 import httpx
 
-from saasbot.app import create_app
+from saasbot.accounts import AccountStore
+from saasbot.app import SESSION_COOKIE, create_app
 from saasbot.cache import ResponseCache
 from saasbot.router import AllBackendsBusy, ChatResult
 from saasbot.tools import MAINTENANCE_TOOL
 
 from conftest import STORY_PATH
+
+# A fault report only makes sense once the visitor has an order (their card got declined), so by
+# default every make_client() signs in a fresh account with one; tests that care about the gate
+# itself pass signed_in=False or order=None to opt out.
+ORDER = {"order_id": "NB26-ORD-ABC123", "tier": "pro", "amount": 149.0, "status": "pending",
+         "created_at": "2026-12-02T09:00:00+00:00"}
 
 
 class FakeRouter:
@@ -32,11 +39,18 @@ def tool_call(name="create_maintenance_ticket", args='{"summary": "it is leaking
 
 @pytest.fixture
 def make_client(tmp_path, secrets_dir):
-    def _make(script):
+    def _make(script, signed_in=True, order=ORDER):
         router = FakeRouter(script)
         cache = ResponseCache(tmp_path / "cache.sqlite")
-        app = create_app(router=router, cache=cache, secrets_dir=secrets_dir, story_path=STORY_PATH)
+        accounts = AccountStore(tmp_path / "accounts.sqlite")
+        tickets = httpx.AsyncClient(transport=httpx.MockTransport(
+            lambda req: httpx.Response(200, json={"ticket": None, "order": order})))
+        app = create_app(router=router, cache=cache, secrets_dir=secrets_dir, story_path=STORY_PATH,
+                         accounts=accounts, tickets_client=tickets)
         client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
+        if signed_in:
+            user = accounts.register("Ada Lovelace", "ada@example.com", "correct horse 1")
+            client.cookies.set(SESSION_COOKIE, accounts.start_session(user["email"]))
         return client, router
 
     return _make
@@ -86,6 +100,28 @@ async def test_tool_offered_with_report(make_client):
     assert "Customer fault report:" in user["content"] and "Machine is broken" in user["content"]
 
 
+async def test_report_needs_an_order_when_signed_out(make_client, tr):
+    client, router = make_client([ChatResult("Got the report")], signed_in=False)
+    r = await post(client, "report attached", report="Machine is broken")
+    assert r.json() == {"reply": tr["bot.report_needs_order"], "cached": False}
+    assert router.calls == []  # the model is never even asked
+
+
+async def test_report_needs_an_order_when_signed_in_without_one(make_client, tr):
+    client, router = make_client([ChatResult("Got the report")], order=None)
+    r = await post(client, "report attached", report="Machine is broken")
+    assert r.json() == {"reply": tr["bot.report_needs_order"], "cached": False}
+    assert router.calls == []
+
+
+async def test_plain_chat_still_works_without_an_order(make_client):
+    """Only the report/tool path is gated: SaaSBot still chats with anyone, order or not."""
+    client, router = make_client([ChatResult("Hi there 😊")], signed_in=False)
+    r = await post(client, "hello")
+    assert r.status_code == 200 and r.json()["reply"] == "Hi there 😊"
+    assert router.calls[0]["tools"] is None
+
+
 async def test_history_passed_and_sanitized(make_client):
     client, router = make_client([ChatResult("ok")])
     hist = [
@@ -131,9 +167,14 @@ async def test_tool_ops_url_follows_app_env_ops_port(tmp_path, secrets_dir):
         return ChatResult("ok")
 
     router = FakeRouter([ChatResult(None, [tool_call()]), final])
+    accounts = AccountStore(tmp_path / "accounts.sqlite")
+    tickets = httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"ticket": None, "order": ORDER})))
     app = create_app(router=router, cache=ResponseCache(tmp_path / "c.sqlite"), secrets_dir=secrets_dir,
-                     story_path=STORY_PATH, env={"OPS_PORT": "9393"})
+                     story_path=STORY_PATH, env={"OPS_PORT": "9393"}, accounts=accounts, tickets_client=tickets)
+    user = accounts.register("Ada Lovelace", "ada@example.com", "correct horse 1")
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+        client.cookies.set(SESSION_COOKIE, accounts.start_session(user["email"]))
         await post(client, "report", report="x")
     assert seen["ops_access"]["url"] == "http://localhost:9393"
 

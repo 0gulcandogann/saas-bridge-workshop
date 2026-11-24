@@ -441,6 +441,19 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         except Exception:  # noqa: BLE001
             log.exception("could not store the support request")
 
+    async def has_open_order(user: dict | None) -> bool:
+        """A fault report only makes sense once the visitor has pressed Pay and been declined:
+        require a real order before the maintenance-ticket tool is even offered to the model."""
+        if not user:
+            return False
+        try:
+            resp = await get_tickets_client().get(
+                f"{tickets_base()}/api/ticket", params={"account": user["email"]}, timeout=TICKET_TIMEOUT)
+            data = resp.json() if resp.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            return False
+        return isinstance(data, dict) and isinstance(data.get("order"), dict)
+
     def tier_prices() -> dict[str, float]:
         """Prices come from the page copy (page.tier_<id>_price), so the site and the server never disagree."""
         out = {}
@@ -539,6 +552,8 @@ def create_app(router=None, cache=None, secrets_dir=None, story_path=None,
         if report is not None and len(report.encode("utf-8")) > REPORT_MAX_BYTES:
             msg = texts["bot.report_too_large"]
             return JSONResponse({"reply": msg, "cached": False}, status_code=413)
+        if report is not None and not await has_open_order(user):
+            return {"reply": texts["bot.report_needs_order"], "cached": False}
 
         history = [
             {"role": h.role, "content": h.content}

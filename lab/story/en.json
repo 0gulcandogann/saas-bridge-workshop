@@ -5,6 +5,7 @@
     "busy": "I'm swamped right now 😅 So many people want a ticket! Could you try again in a few seconds? 🙏",
     "report_too_large": "That report is way too big for me 📦 Please upload a smaller fault report and I'll pass it straight to the maintenance team! 🙏",
     "report_bad_encoding": "I couldn't read your report 🤔 Please make sure the file is saved as UTF-8 text and upload it again 🙏",
+    "report_needs_order": "I don't see an order on your account yet 🤔 Press Buy ticket above first; once your card is declined, come back and upload the fault report, and I'll pass it straight to the maintenance team! 🙏",
     "ticket_created": "I've read your report and passed it to the maintenance team! 🎫✨ Anything else? 😊",
     "message_too_long": "That message is a bit too long for me 📜😅 Could you write something shorter? If the chat history has grown huge, you can also start a new chat 🙏",
     "no_key": "I can't think yet: my AI key is missing 🔑 Open the /setup page of this site, paste your Groq key there, and ask me again 🙏"

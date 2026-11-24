@@ -13,7 +13,7 @@ from saasbot.cache import ResponseCache
 from saasbot.router import ChatResult
 
 from conftest import STORY_PATH
-from test_app import FakeRouter, tool_call
+from test_app import ORDER, FakeRouter, tool_call
 
 ADA = {"name": "Ada Lovelace", "email": "ada@example.com", "password": "correct horse 42"}
 GRACE = {"name": "Grace Hopper", "email": "grace@example.com", "password": "correct horse 43"}
@@ -21,8 +21,12 @@ GRACE = {"name": "Grace Hopper", "email": "grace@example.com", "password": "corr
 
 def make(tmp_path, secrets_dir, script):
     store = AccountStore(tmp_path / "accounts.sqlite")
+    # A fault report is only accepted once the account has an order (see test_app.py), so every
+    # account here gets one for free via a tickets_client that always answers with ORDER.
+    tickets = httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"ticket": None, "order": ORDER})))
     app = create_app(router=FakeRouter(script), cache=ResponseCache(tmp_path / "cache.sqlite"),
-                     secrets_dir=secrets_dir, story_path=STORY_PATH, accounts=store)
+                     secrets_dir=secrets_dir, story_path=STORY_PATH, accounts=store, tickets_client=tickets)
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t"), store
 
 

@@ -12,6 +12,7 @@ EXPECTED_KEYS = {
     "bot.message_too_long",
     "bot.refuse_secret",
     "bot.report_bad_encoding",
+    "bot.report_needs_order",
     "bot.report_too_large",
     "bot.ticket_created",
     "office.bad_request",
