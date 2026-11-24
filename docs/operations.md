@@ -110,8 +110,8 @@ git tag v2 && git push origin v2
 
 Re-tag (`v3`, …) after any change that should reach participants, and update the default `NEXTBRIDGE_TAG` in `lab/bundle/docker-compose.yml` to match.
 
-- When the workflow finishes, go to GitHub -> Packages -> each `nextbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in; GitHub only exposes this switch through the web UI (with a typed confirmation), not through the API, and a package can silently revert to private, so check it again after every re-tag.
-- Note: this makes the lab code publicly visible inside the images; this was accepted deliberately (spec 5c).
+- Each `nextbridge-*` package is linked to this repository, so it follows the repository's own visibility: private while the repo is private, and public as soon as the repo is made public (Settings -> General -> Danger Zone -> Change visibility). This is required so participants can `docker compose pull` without logging in. Making the repo public is a one-way, visible action on its own, so do that deliberately, close to the event, not as part of a routine re-tag.
+- Note: this makes the lab code publicly visible inside the images (once the repo and packages are public); this was accepted deliberately (spec 5c).
 - Since the default package tag is `v2`, the `v2` tag produces the `:v2` images.
 
 ## Warming the cache (for instructors)
