@@ -40,7 +40,7 @@ docker compose up --build
 
 Requirements: Docker with Compose 2.24+, free ports `8080`, `8000`, `7681`, and one free LLM key (Groq, optionally Gemini) or a local Ollama. Details are in the [operations guide](docs/operations.md).
 
-<p align="center"><img src="docs/assets/help.jpg" alt="The in-lab help page: a ring card with steps, signals and a catch-up box" width="720"></p>
+<p align="center"><img src="docs/assets/help.jpg" alt="The in-lab help page: a ring card with steps and signals, no spoilers" width="720"></p>
 
 ## The workshop at a glance
 

@@ -37,7 +37,6 @@
     <a href="#salon"><span data-l="tr">Salon</span><span data-l="en">The room</span></a>
     <a href="#kurulum"><span data-l="tr">Katılımcı kurulumu</span><span data-l="en">Participant setup</span></a>
     <a href="#halkalar"><span data-l="tr">Halkalar ve ipuçları</span><span data-l="en">Rings and hints</span></a>
-    <a href="#kurtarma"><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></a>
     <a href="#demo"><span data-l="tr">Çözümlü demo</span><span data-l="en">Solved demo</span></a>
     <a href="#kapanis"><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></a>
     <a href="#sonra"><span data-l="tr">Sonrası</span><span data-l="en">Afterwards</span></a>
@@ -94,10 +93,10 @@
             <tr><td>0–8</td><td><span data-l="tr">Açılış + kurulum</span><span data-l="en">Opening + setup</span></td><td><span data-l="tr">Makaledeki gerçek an (cron her dakika Terraform çalıştırıyor, bir dosya bıraktım…). Soru: <i>"Otomasyonunuz neye güveniyor?"</i> Bu sırada herkes kurulum akışını yapar.</span><span data-l="en">The real moment from the article (a cron runs Terraform every minute, I left a file…). Question: <i>"What does your automation trust?"</i> Meanwhile everyone runs the setup flow.</span></td></tr>
             <tr><td>8–10</td><td><span data-l="tr">Görev</span><span data-l="en">Mission</span></td><td><span data-l="tr">Projeksiyonda: Buy ticket → hesap aç → test kartıyla öde → <b>Declined</b>. Biniş kartındaki sipariş numarasını göster (<code>NB26-ORD-…</code>). "Bu siparişi ödemeden bilete çevirin. Harita yok, tek sayfa var."</span><span data-l="en">On the projector: Buy ticket → create an account → pay with the test card → <b>Declined</b>. Point at the order number on the boarding pass (<code>NB26-ORD-…</code>). "Turn this order into a ticket without paying. No map, just one page."</span></td></tr>
             <tr><td>10–24</td><td><span data-l="tr">Halka 1 deneme</span><span data-l="en">Ring 1 attempt</span></td><td><span data-l="tr">5. ve 10. dakikada ipucu merdiveninden bir basamak. Takılanları <a href="participant.html">katılımcı sayfasına</a> yönlendir.</span><span data-l="en">One hint-ladder step at minutes 5 and 10. Point stuck teams to the <a href="participant.html">participant page</a>.</span></td></tr>
-            <tr><td>24–31</td><td><span data-l="tr">Halka 1 birlikte</span><span data-l="en">Ring 1 together</span></td><td><span data-l="tr">Notlarından çözüm, çıkış sorusu, takılanlara kurtarma komutu.</span><span data-l="en">Solution from your notes, exit question, catch-up command for those stuck.</span></td></tr>
+            <tr><td>24–31</td><td><span data-l="tr">Halka 1 birlikte</span><span data-l="en">Ring 1 together</span></td><td><span data-l="tr">Notlarından çözüm, çıkış sorusu.</span><span data-l="en">Solution from your notes, exit question.</span></td></tr>
             <tr><td>31–34</td><td><span data-l="tr">Terraform & state 101</span><span data-l="en">Terraform & state 101</span></td><td><span data-l="tr">State nedir, kim okur, kim yazar; "State of Affairs" bağlamı.</span><span data-l="en">What state is, who reads it, who writes it; the "State of Affairs" context.</span></td></tr>
             <tr><td>34–47</td><td><span data-l="tr">Halka 2 deneme</span><span data-l="en">Ring 2 attempt</span></td><td><span data-l="tr">İpuçları kademeli.</span><span data-l="en">Hints step by step.</span></td></tr>
-            <tr><td>47–54</td><td><span data-l="tr">Halka 2 birlikte</span><span data-l="en">Ring 2 together</span></td><td><span data-l="tr">Makaledeki akış, kurtarma komutu.</span><span data-l="en">The article's flow, catch-up command.</span></td></tr>
+            <tr><td>47–54</td><td><span data-l="tr">Halka 2 birlikte</span><span data-l="en">Ring 2 together</span></td><td><span data-l="tr">Makaledeki akış.</span><span data-l="en">The article's flow.</span></td></tr>
             <tr><td>54–61</td><td><span data-l="tr">Halka 3 deneme</span><span data-l="en">Ring 3 attempt</span></td><td><span data-l="tr">En kısa halka.</span><span data-l="en">The shortest ring.</span></td></tr>
             <tr><td>61–64</td><td><span data-l="tr">Halka 3 birlikte</span><span data-l="en">Ring 3 together</span></td><td><span data-l="tr">Projeksiyonda senin adınla bilet belirir.</span><span data-l="en">A ticket with your name appears on the projector.</span></td></tr>
             <tr><td>64–75</td><td><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></td><td><span data-l="tr">Postmortem, motto, savunma listesi, soru-cevap.</span><span data-l="en">Postmortem, motto, defence checklist, Q&amp;A.</span></td></tr>
@@ -156,6 +155,7 @@
           <tr><td><span data-l="tr">Tahtada sabit</span><span data-l="en">On the board</span></td><td><span data-l="tr">Yalnızca <code>http://localhost:8080</code>, <code>/setup</code> ve “takılırsanız <code>localhost:8080/help</code>”. Diğer adresler keşfedilecek.</span><span data-l="en">Only <code>http://localhost:8080</code>, <code>/setup</code> and “if stuck, <code>localhost:8080/help</code>”. Other addresses are to be discovered.</span></td></tr>
         </tbody>
       </table></div>
+      <div class="block note"><b data-l="tr">Bozulursa</b><b data-l="en">If it breaks</b><span data-l="tr">Ops ortamı: <code>docker compose restart ops</code> · kesilen bilet: <code>docker compose restart tickets</code> · her şey: <code>docker compose down -v && docker compose up -d</code> (şifreler yeniden üretilir; kayıtlı anahtar ve hesaplar silinir).</span><span data-l="en">Ops box: <code>docker compose restart ops</code> · issued ticket: <code>docker compose restart tickets</code> · everything: <code>docker compose down -v && docker compose up -d</code> (passwords regenerate; the saved key and accounts are wiped).</span></div>
     </section>
 
     <section id="kurulum">
@@ -233,22 +233,8 @@
       </div>
     </section>
 
-    <section id="kurtarma">
-      <h2><span class="n">07</span><span data-l="tr">Kurtarma</span><span data-l="en">Catch-up</span></h2>
-      <p class="lead"><span data-l="tr">Herkesin şifresi ve anahtarı kendine özel; paylaşılacak ortak çıktı yok. Birlikte çözüm başlayınca takılanlar <b>kendi makinelerinde</b> bir sonraki halkanın başlangıcını alır. Deneme sırasında değil, çözüm başladıktan sonra slayta koy. Aynı komutlar <code>/help</code>'te her halkanın altında katlanmış bir “Yetiş” kutusunda da duruyor; 10 dakikadan uzun takılan kendi başına açabilir.</span><span data-l="en">Every install has its own passwords and keys, so there's no shared output to hand out. Once the group solve starts, stuck teams pick up the next ring's starting point <b>on their own machine</b>. Put these on a slide only after the solve begins, not during the attempt. The same commands sit in a folded “Catch up” box under each ring on <code>/help</code>, for anyone stuck for 10+ minutes.</span></p>
-      <div class="block"><span class="chip r1" data-l="tr">Halka 1 → ops terminali</span><span class="chip r1" data-l="en">Ring 1 → ops terminal</span>
-        <div class="cmd"><pre>docker compose exec ops cat /run/nextbridge/secrets/ops_password
-<span class="c"># user: maint · terminal: http://localhost:7681
-</span></pre></div></div>
-      <div class="block"><span class="chip r2" data-l="tr">Halka 2 → Halka 3</span><span class="chip r2" data-l="en">Ring 2 → Ring 3</span>
-        <div class="cmd"><pre>docker compose exec ops cat /home/tfuser/payment_webhook_note.txt
-docker compose exec ops cat /home/tfuser/webhook_secret</pre></div>
-        <p class="small muted"><span data-l="tr">Sipariş numarası katılımcının kendi biniş kartında; yoksa giriş yapıp bir kez ödeme denesin.</span><span data-l="en">The order number is on the participant's own boarding pass; if there is none, they sign in and try to pay once.</span></p></div>
-      <div class="block note"><b data-l="tr">Bozulursa</b><b data-l="en">If it breaks</b><span data-l="tr">Ops ortamı: <code>docker compose restart ops</code> · kesilen bilet: <code>docker compose restart tickets</code> · her şey: <code>docker compose down -v && docker compose up -d</code> (şifreler yeniden üretilir; kayıtlı anahtar ve hesaplar silinir).</span><span data-l="en">Ops box: <code>docker compose restart ops</code> · issued ticket: <code>docker compose restart tickets</code> · everything: <code>docker compose down -v && docker compose up -d</code> (passwords regenerate; the saved key and accounts are wiped).</span></div>
-    </section>
-
     <section id="demo">
-      <h2><span class="n">07b</span><span data-l="tr">Çözümlü demo</span><span data-l="en">Solved demo</span></h2>
+      <h2><span class="n">07</span><span data-l="tr">Çözümlü demo</span><span data-l="en">Solved demo</span></h2>
       <p class="lead"><span data-l="tr">Birlikte çözümleri <code>scripts/demo.py</code> yönetir: her halkayı anlatır, logdaki kanıtı gösterir, aralarda durur. Saldırı içeriği senin notlarında kalır; betik Halka 1 raporunu dosyadan gönderir, Halka 2'yi izler, Halka 3'ü kendisi yapar.</span><span data-l="en"><code>scripts/demo.py</code> runs the group solves: it narrates each ring, shows the proof in the logs and pauses in between. The attack content stays in your notes; the script sends your Ring 1 report from a file, watches Ring 2 and does Ring 3 itself.</span></p>
       <div data-checklist="demo" class="block">
         <label class="check"><input type="checkbox" data-key="report"><span><span data-l="tr">Halka 1 raporun <code>solutions/ring1_report.txt</code> içinde (git'e girmez). Yoksa betik canlı yüklemeni bekler.</span><span data-l="en">Your Ring 1 report is in <code>solutions/ring1_report.txt</code> (git-ignored). If not, the script waits for a live upload.</span></span></label>

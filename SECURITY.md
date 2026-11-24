@@ -9,7 +9,7 @@ The weaknesses the workshop is about are intentional, and they are the point of 
 - how SaaSBot, the AI support assistant, treats the text it reads;
 - the scheduled infrastructure job in the `ops` container and what it trusts;
 - the payment webhook and how the ticket office decides to issue a ticket;
-- the fact that secrets are readable inside the lab by design, and the catch-up commands in the guides;
+- the fact that secrets are readable inside the lab by design;
 - the ticket office's port being published on the host without authentication, and its order lookup by account: Ring 3 is played from the participant's own computer, so the port has to be open (it still binds to `127.0.0.1` by default).
 
 Hints and solutions are intentionally kept out of the repository, but how the lab works can be read from its source. That is accepted.
