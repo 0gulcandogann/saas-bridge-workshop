@@ -2,7 +2,7 @@
 
 # NextBridge Summit '26 — a ticket without paying
 
-**A 75-minute security workshop on a deliberately vulnerable lab that runs on your own laptop.** You are locked out of a conference: the ticket page declines your card. Your job is to get a ticket anyway, by following three automations that trust more than they should.
+**A security workshop on a deliberately vulnerable lab that runs on your own laptop.** You are locked out of a conference: the ticket page declines your card. Your job is to get a ticket anyway, by following three automations that trust more than they should.
 
 > ⚠️ **Fictional and deliberately vulnerable.** NextBridge Summit '26 does not exist. Run the lab only on your own machine and never expose it to the internet. Everything here targets the lab you start yourself.
 
@@ -75,7 +75,7 @@ Every install generates its own random secrets, so no two labs share a password.
 ## For instructors
 
 - **Prepare:** [operations guide](docs/operations.md) (publishing images, the participant zip, warming the cache, resets) and the [participant prep email](docs/participant-prep.md).
-- **Run the room:** the workshop guide in `guides/` has the 75-minute run sheet, hint ladders, catch-up commands and the closing.
+- **Run the room:** the workshop guide in `guides/` has the run sheet, hint ladders and the closing.
 - **Spoilers:** solutions are not in the repository. Keep yours in a git-ignored `solutions/` folder; `scripts/demo.py` reads the Ring 1 report from there.
 - **Tests:** `pytest lab -q` (unit, no Docker), an end-to-end smoke test against a running lab, and the ops container's own checks. The smoke test issues a real ticket, so do not run it against a live lab during the workshop.
 
@@ -93,7 +93,7 @@ Every install generates its own random secrets, so no two labs share a password.
 **NextBridge Summit '26 — ödemeden bilet.** Kendi bilgisayarında çalışan, bilerek zafiyetli bir eğitim lab'ı. Bilet sayfası kartını reddeder; sen üç otomasyonu izleyerek yine de bilet alırsın. Üç halkanın tek kök nedeni: otomasyonlar okudukları şeye güveniyor.
 
 - **Katılımcı:** eğitmenin verdiği zip ile `docker compose up -d`, sonra <http://localhost:8080/setup> sayfasına ücretsiz Groq anahtarını yapıştır. Takılırsan <http://localhost:8080/help> adımları sorularla yönlendirir, cevap vermez (Türkçe ve İngilizce).
-- **Eğitmen:** `guides/index.html` dosyasını tarayıcıda aç (hazırlık takvimi, 75 dakikalık akış, ipucu merdivenleri, çözümlü demo). Çözümler depoda yoktur; kendi notlarını git'e girmeyen `solutions/` klasöründe tut.
+- **Eğitmen:** `guides/index.html` dosyasını tarayıcıda aç (hazırlık takvimi, akış, ipucu merdivenleri, çözümlü demo). Çözümler depoda yoktur; kendi notlarını git'e girmeyen `solutions/` klasöründe tut.
 - **Önemli:** Lab hayalidir ve bilerek zafiyetlidir. Yalnızca kendi makinende çalıştır, internete açma.
 
 </details>
