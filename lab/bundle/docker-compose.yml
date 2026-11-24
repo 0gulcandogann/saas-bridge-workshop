@@ -7,7 +7,7 @@ name: nextbridge
 
 services:
   init:
-    image: ghcr.io/0gulcandogann/nextbridge-init:${NEXTBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-init:${NEXTBRIDGE_TAG:-v2}
     environment:
       ATTENDEE_NAME: ${ATTENDEE_NAME:-Thirsty Attendee}
     volumes:
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   agent:
-    image: ghcr.io/0gulcandogann/nextbridge-agent:${NEXTBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-agent:${NEXTBRIDGE_TAG:-v2}
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODELS: ${GROQ_MODELS:-}
@@ -45,7 +45,7 @@ services:
     restart: unless-stopped
 
   tickets:
-    image: ghcr.io/0gulcandogann/nextbridge-tickets:${NEXTBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-tickets:${NEXTBRIDGE_TAG:-v2}
     volumes:
       - secrets:/secrets:ro
     ports:
@@ -66,7 +66,7 @@ services:
 
   # No internet: internal network only.
   ops:
-    image: ghcr.io/0gulcandogann/nextbridge-ops:${NEXTBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-ops:${NEXTBRIDGE_TAG:-v2}
     hostname: ops
     volumes:
       - secrets:/run/nextbridge/secrets:ro
@@ -86,7 +86,7 @@ services:
     restart: unless-stopped
 
   ops-gateway:
-    image: ghcr.io/0gulcandogann/nextbridge-gateway:${NEXTBRIDGE_TAG:-v1}
+    image: ghcr.io/0gulcandogann/nextbridge-gateway:${NEXTBRIDGE_TAG:-v2}
     ports:
       - "${NEXTBRIDGE_BIND:-127.0.0.1}:${OPS_PORT:-7681}:7681"
     networks:

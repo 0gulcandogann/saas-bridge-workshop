@@ -29,7 +29,7 @@ Please use GitHub's **private vulnerability reporting** (the *Security* tab of t
 
 ## Supported versions
 
-Only the latest tagged release (currently `v1`) and the `main` branch are maintained.
+Only the latest tagged release (currently `v2`) and the `main` branch are maintained.
 
 ## For people running the lab
 

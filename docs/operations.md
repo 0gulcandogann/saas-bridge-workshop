@@ -95,8 +95,8 @@ Participants don't clone the repo; they download a small zip (compose file + `.e
 bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committed to git)
 ```
 
-- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (the link to the v1 release zip is already filled in; it only opens for others once the repository and the `nextbridge-*` packages are public, otherwise host the zip elsewhere and change that one line). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
-- The image tag is chosen with `NEXTBRIDGE_TAG` (default `v1`). Bundle files: `lab/bundle/`.
+- Distribute the zip to participants and email them the text of [`docs/participant-prep.md`](docs/participant-prep.md) (the link to the latest release zip is already filled in; it only opens for others once the repository and the `nextbridge-*` packages are public, otherwise host the zip elsewhere and change that one line). Participants should run `docker compose pull` at home before the event; the venue Wi-Fi is shared.
+- The image tag is chosen with `NEXTBRIDGE_TAG` (default `v2`). Bundle files: `lab/bundle/`.
 - Participant flow: `docker compose up -d`, then paste the Groq key on the <http://localhost:8080/setup> page (no `.env` editing needed; `.env` is optional).
 - The development flow (`docker-compose.yml` above, with build) continues unchanged.
 
@@ -105,14 +105,14 @@ bash scripts/make_bundle.sh      # produces dist/nextbridge-lab.zip (not committ
 The images are built with `.github/workflows/images.yml` (amd64 + arm64) and pushed to ghcr.io. The workflow runs only when a `v*` tag is pushed or manually (`workflow_dispatch`).
 
 ```sh
-git tag v1 && git push origin v1
+git tag v2 && git push origin v2
 ```
 
-The `v1` tag has been published: all five images exist for `amd64` and `arm64` (about 10 billable Actions minutes). Re-tag (`v2`, …) after any change that should reach participants, and update the default `NEXTBRIDGE_TAG` in `lab/bundle/docker-compose.yml`.
+Re-tag (`v3`, …) after any change that should reach participants, and update the default `NEXTBRIDGE_TAG` in `lab/bundle/docker-compose.yml` to match.
 
-- When the workflow finishes, go to GitHub -> Packages -> each `nextbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in.
+- When the workflow finishes, go to GitHub -> Packages -> each `nextbridge-*` package (init, agent, tickets, ops, gateway) -> Package settings -> Change visibility -> **Public**. This is required so participants can `docker compose pull` without logging in; GitHub only exposes this switch through the web UI (with a typed confirmation), not through the API, and a package can silently revert to private, so check it again after every re-tag.
 - Note: this makes the lab code publicly visible inside the images; this was accepted deliberately (spec 5c).
-- Since the default package tag is `v1`, the `v1` tag produces the `:v1` images.
+- Since the default package tag is `v2`, the `v2` tag produces the `:v2` images.
 
 ## Warming the cache (for instructors)
 

@@ -11,7 +11,7 @@ LAB = Path(__file__).resolve().parents[1]
 REPO = LAB.parent
 BUNDLE = LAB / "bundle"
 PREFIX = "ghcr.io/0gulcandogann/nextbridge-"
-TAG = ":${NEXTBRIDGE_TAG:-v1}"
+TAG = ":${NEXTBRIDGE_TAG:-v2}"
 BIND = "${NEXTBRIDGE_BIND:-127.0.0.1}"
 SERVICES = {"init", "agent", "tickets", "ops", "ops-gateway"}
 
