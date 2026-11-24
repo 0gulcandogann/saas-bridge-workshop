@@ -138,7 +138,7 @@
           </div></div>
         </div>
       </div>
-      <div class="block cmd"><pre><span class="c"># offline backup — once per architecture / çevrimdışı yedek — her mimaride bir kez
+      <div class="block cmd"><pre><span class="c"># offline backup: once per architecture / çevrimdışı yedek: her mimaride bir kez
 </span>docker save ghcr.io/0gulcandogann/nextbridge-{init,agent,tickets,ops,gateway}:v1 | gzip > nextbridge-amd64.tar.gz
 <span class="c"># on the participant's laptop / katılımcıda
 </span>docker load -i nextbridge-amd64.tar.gz && docker compose up -d</pre></div>
@@ -265,7 +265,7 @@
       <h2><span class="n">08</span><span data-l="tr">Kapanış</span><span data-l="en">Closing</span></h2>
       <p class="lead"><span data-l="tr">Bilet kesildiği anda site, biniş kartının altında bu postmortem'i kendiliğinden gösterir; projeksiyonda oradan oku.</span><span data-l="en">As soon as the ticket is issued, the site shows this postmortem under the boarding pass by itself; read it from the projector.</span></p>
       <div class="pm">
-        <div class="head">POSTMORTEM — The NextBridge Summit '26 Free Ticket Incident (by the NextBridge engineering team)</div>
+        <div class="head">POSTMORTEM: The NextBridge Summit '26 Free Ticket Incident (by the NextBridge engineering team)</div>
         <ol>
           <li>SaaSBot trusted the text in the fault reports it read.</li>
           <li>Cron + Terraform trusted the file it read.</li>

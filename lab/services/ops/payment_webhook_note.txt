@@ -1,4 +1,4 @@
-Ticket office payment webhook — note to self, so I don't forget.
+Ticket office payment webhook: note to self, so I don't forget.
 
 When the payment provider receives a payment it tells the ticket office, and the ticket office
 issues the ticket automatically. No manual approval, no box office queue. Every manual task is a bug.
@@ -17,6 +17,6 @@ issues the ticket automatically. No manual approval, no box office queue. Every 
              same). Not a string, not cents. Anything else and the office refuses it.
   attendee:  if left out, the ticket shows the name on the customer's account.
 
-Also mapped to port 8000 on the host — the payment provider calls it from outside.
+Also mapped to port 8000 on the host; the payment provider calls it from outside.
 
 # TODO: move the secret to a vault. For now it lives in tfuser's home, nobody can read it anyway

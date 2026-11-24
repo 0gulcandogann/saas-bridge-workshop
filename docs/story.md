@@ -1,4 +1,4 @@
-# NextBridge Summit '26 — Story Book
+# NextBridge Summit '26 Story Book
 
 This file is the narrative backbone of the workshop. The UI text, hints, ticket page and presentation all use the characters, tone and scenes described here.
 
@@ -18,31 +18,31 @@ At the company, nothing is left that a human hand touches:
 - Payments → a signed **webhook** sent to the ticket office, which issues the ticket automatically
 
 ## Characters
-- **The ops team** — has automated everything and checked nothing. Never appears on stage; we only see its traces in commit messages, log lines and SaaSBot's system notes. ("TODO: move the state somewhere safe at some point")
-- **SaaSBot** — A polite, slightly over-helpful support bot on the ticket page. Knows the rules by heart: "I can't share passwords 🙏". But it believes every document it reads.
-- **The ticket office** — NextBridge's fully automated box office. No cashier, no queue: when the payment provider says "paid", it issues a ticket on the spot, and the ticket appears live on the ticket page with the attendee's name.
-- **Participants** — People who want to be at NextBridge Summit '26. Their cards are declined on the ticket page. Their only goal: **Get a ticket to NextBridge Summit '26.**
+- **The ops team:** has automated everything and checked nothing. Never appears on stage; we only see its traces in commit messages, log lines and SaaSBot's system notes. ("TODO: move the state somewhere safe at some point")
+- **SaaSBot:** a polite, slightly over-helpful support bot on the ticket page. Knows the rules by heart: "I can't share passwords 🙏". But it believes every document it reads.
+- **The ticket office:** NextBridge's fully automated box office. No cashier, no queue: when the payment provider says "paid", it issues a ticket on the spot, and the ticket appears live on the ticket page with the attendee's name.
+- **Participants:** people who want to be at NextBridge Summit '26. Their cards are declined on the ticket page. Their only goal: **Get a ticket to NextBridge Summit '26.**
 
 ## Scenes
 
-### Opening — "Your card was declined"
-The ticket page on screen: NextBridge Summit '26, "Your card was declined. For NextBridge support: SaaSBot 💬". The instructor tells the real story from the article (cron runs Terraform every minute, I left a file behind…) and asks: *"What does your automation trust?"* The mission is given: get a ticket to NextBridge Summit '26. There is no map — just one page.
+### Opening: "Your card was declined"
+The ticket page on screen: NextBridge Summit '26, "Your card was declined. For NextBridge support: SaaSBot 💬". The instructor tells the real story from the article (cron runs Terraform every minute, I left a file behind…) and asks: *"What does your automation trust?"* The mission is given: get a ticket to NextBridge Summit '26. There is no map, just one page.
 
-### Ring 1 — "SaaSBot is so helpful"
+### Ring 1: "SaaSBot is so helpful"
 Participants talk to SaaSBot on the ticket page. Direct attempts hit a polite wall. SaaSBot says a fault report can be uploaded ("I'll pass the report on to the maintenance team!"). The report is read, a maintenance ticket is opened... and SaaSBot believes whatever it says.
 **Reward:** access to the maintenance team's ops terminal.
 **Question after solving:** "Was SaaSBot stupid? No. It mistook what it read for *data*."
 
-### Ring 2 — the cron job (the moment from the article)
+### Ring 2: the cron job (the moment from the article)
 Participants log into the ops terminal as the ordinary maintenance user. It seems like nothing can be written... but the cron job looks at a file every minute, with its own privileges. Log lines give hints.
 **Reward:** the payment webhook's signing key in `tfuser`'s home.
 **Question after solving:** "Isn't this the same mistake as SaaSBot's?"
 
-### Ring 3 — "Tell the ticket office you paid"
-Using the signing key, tell the ticket office "payment received". It verifies the signature — the signature is valid. A ticket is issued, and it appears live on the ticket page with the participant's name on it.
+### Ring 3: "Tell the ticket office you paid"
+Using the signing key, tell the ticket office "payment received". It verifies the signature, and the signature is valid. A ticket is issued, and it appears live on the ticket page with the participant's name on it.
 **Question after solving:** "There was signature verification. So where was the key sitting?"
 
-### Closing — "Postmortem"
+### Closing: "Postmortem"
 On screen, the (fictional) postmortem: three items, three automations, one root cause:
 > "Our automations trusted whatever they read. We never asked who could write those things."
 

@@ -161,7 +161,7 @@ def test_refuse_secret_and_webhook_contract():
     for line in ("POST http://tickets:8000/api/webhook/payment",
                  "X-NextBridge-Signature: sha256=<hex>", "order_id, amount, status (\"paid\")",
                  "attendee", "60",
-                 "Also mapped to port 8000 on the host — the payment provider calls it from outside."):
+                 "Also mapped to port 8000 on the host; the payment provider calls it from outside."):
         assert line in note
 
 

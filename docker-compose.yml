@@ -1,4 +1,4 @@
-# NextBridge lab — NextBridge Summit '26 tickets; one participant, three steps.
+# NextBridge lab: NextBridge Summit '26 tickets; one participant, three steps.
 #   docker compose up --build
 # Requires Docker Compose >= 2.24 (env_file "required: false").
 # Participants open only http://localhost:8080 (ticket page + SaaSBot); everything else is discovered.

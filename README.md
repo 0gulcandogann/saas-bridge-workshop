@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/assets/social-preview.png" alt="NextBridge Summit '26: a ticket without paying" width="720"></p>
 
-# NextBridge Summit '26 — a ticket without paying
+# NextBridge Summit '26: a ticket without paying
 
 **A security workshop on a deliberately vulnerable lab that runs on your own laptop.** You are locked out of a conference: the ticket page declines your card. Your job is to get a ticket anyway, by following three automations that trust more than they should.
 
@@ -90,7 +90,7 @@ Every install generates its own random secrets, so no two labs share a password.
 <details>
 <summary><b>Türkçe özet</b></summary>
 
-**NextBridge Summit '26 — ödemeden bilet.** Kendi bilgisayarında çalışan, bilerek zafiyetli bir eğitim lab'ı. Bilet sayfası kartını reddeder; sen üç otomasyonu izleyerek yine de bilet alırsın. Üç halkanın tek kök nedeni: otomasyonlar okudukları şeye güveniyor.
+**NextBridge Summit '26: ödemeden bilet.** Kendi bilgisayarında çalışan, bilerek zafiyetli bir eğitim lab'ı. Bilet sayfası kartını reddeder; sen üç otomasyonu izleyerek yine de bilet alırsın. Üç halkanın tek kök nedeni: otomasyonlar okudukları şeye güveniyor.
 
 - **Katılımcı:** eğitmenin verdiği zip ile `docker compose up -d`, sonra <http://localhost:8080/setup> sayfasına ücretsiz Groq anahtarını yapıştır. Takılırsan <http://localhost:8080/help> adımları sorularla yönlendirir, cevap vermez (Türkçe ve İngilizce).
 - **Eğitmen:** `guides/index.html` dosyasını tarayıcıda aç (hazırlık takvimi, akış, ipucu merdivenleri, çözümlü demo). Çözümler depoda yoktur; kendi notlarını git'e girmeyen `solutions/` klasöründe tut.

@@ -1,6 +1,6 @@
-# NextBridge Summit '26 — A Ticket Without Paying
+# NextBridge Summit '26: A Ticket Without Paying
 
-> **"Every manual task is a bug."** — the NextBridge engineering motto
+> **"Every manual task is a bug."** (the NextBridge engineering motto)
 
 You want to be at **NextBridge Summit '26**. You open the ticket page, enter your card, and:
 

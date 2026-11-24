@@ -1,4 +1,4 @@
-# NextBridge Ops — the cron job (Ring 2)
+# NextBridge Ops: the cron job (Ring 2)
 # No internet at runtime: terraform, ttyd and the providers are downloaded at build time.
 
 # ---------- build stage: downloads + provider mirror ----------

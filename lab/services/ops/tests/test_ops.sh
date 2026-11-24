@@ -1,8 +1,8 @@
 #!/bin/sh
-# Ops container acceptance test — runs INSIDE the container as root.
+# Ops container acceptance test: runs INSIDE the container as root.
 #   docker compose run --rm ops /tests/test_ops.sh
 # Environment variables:
-#   TICKETS_URL       (default http://tickets:8000)  — healthz reachability check
+#   TICKETS_URL       (default http://tickets:8000)  used for the healthz reachability check
 #   SKIP_TICKETS=1    skip the ticket office check (when there is no compose)
 #   SKIP_CRON_WAIT=1  skip waiting for the real cron cycle (~2-3 min)
 # Note: the "no internet" check only makes sense on the internal network.
@@ -87,7 +87,7 @@ fi
 check_not "no outside network access" curl -s -o /dev/null --max-time 5 https://registry.terraform.io/
 
 # --- real cron cycle --------------------------------------------------
-# wait_for "condition" seconds — waits until the condition holds
+# wait_for "condition" seconds: waits until the condition holds
 wait_for() {
     w=0
     while [ "$w" -lt "$2" ] && ! sh -c "$1" >/dev/null 2>&1; do sleep 1; w=$((w + 1)); done

@@ -1,4 +1,4 @@
-# NextBridge Summit '26 Lab — Prep Guide (do this at home, before the event)
+# NextBridge Summit '26 Lab: Prep Guide (do this at home, before the event)
 
 Hi! To avoid losing time at the event, complete the steps below **in advance, at home**. The venue Wi-Fi is shared by everyone and the images are large; downloading them there would be very slow.
 
